@@ -59,9 +59,10 @@ def punches():
     lathe = path('M5 39H59M8 44H56M11 47V55M52 47V55M7 34V18H18V34M21 23V31M25 24V30M27 27H42M45 34V23H54V34M55 28H60', 3.2)
     lathe += path('M5 55H17M46 55H58M30 33H40M49 18H54M10 13V9H19V13', 2.6)
     lathe += circle(34, 50, 6, 2.3) + dot(34, 50, 2)
-    insulate = path('M4 30L32 8L60 30M10 32L32 15L54 32V53H10V32M18 33V46H46V33', 3)
-    insulate += path('M18 40H46M25 33V46M39 33V46M23 28L32 22L41 28M8 53H56', 2)
-    insulate += cut('M48 7 Q57 18 49 20 Q55 16 48 7Z')
+    # Roof vents and an inner chamber. Leave a wide band of shadow in the walls.
+    insulate = path('M4 29L32 8L60 29M8 55H56M12 50V30L32 15L52 30V50M24 50V32H40V50', 3.4)
+    insulate += cut('M16 32H20V50H16ZM44 32H48V50H44ZM28 35H36V48H28Z')
+    insulate += circle(32, 25, 2.2, 2.) + path('M47 7V14M53 7V18', 2.4)
     # A meridian quadrant with a single bright transit.
     eph = circle(28, 29, 20, 2.9) + turned(28, 29, -38, '<ellipse rx="27" ry="7.8" stroke="white" stroke-width="2.65" fill="none"/>')
     eph += path('M23 49L18 56H39L33 49M8 8L14 14M42 43L48 49', 3)
@@ -76,8 +77,10 @@ def punches():
     vent = circle(32, 32, 25, 2.5) + dot(32, 32, 4)
     for j in range(5):
         vent += turned(32, 32, j * 72, cut('M-3 -6C-16 -19 -1 -25 9 -19Q17 -15 6 -12Q1 -10 2 -6Z'))
-    camera = path('M5 18H15L19 12H38L43 18H58V46H5ZM10 13H13M18 52L26 46M46 52L38 46', 3)
-    camera += circle(31.5, 32, 10.3, 2.8) + circle(31.5, 32, 5, 1.7) + dot(50, 25, 2.7)
+    # A wooden plate camera with rails, folding bellows and a field tripod.
+    camera = path('M7 8H14V39H7ZM6 42H58M18 15L38 20V30L18 35ZM40 16H46V39H40Z', 3.2)
+    camera += cut('M48 19H56V16H60V33H56V30H48ZM27 45H39L49 60H44L34 48V60H30V48L20 60H16Z')
+    camera += path('M21 16V33M27 17V32M33 18V31M8 4H14', 2.4)
     wire = path('M23 8H34L37 57H20ZM15 57H42M12 19H49M12 33H48M18 12V19M42 12V19M18 26V33M42 26V33', 3.1)
     wire += path('M44 15Q54 9 60 12M43 29Q54 23 60 26M2 17Q10 17 17 14M2 31Q10 31 17 28M23 43H34', 1.8)
     glyphs = [joint, block, lathe, insulate, eph, clock, gauge, vent, camera, wire]
@@ -141,6 +144,26 @@ def instruments():
     g += reflect(star(168, 0, 7) + dot(149, 0, 2.6))
     g += star(0, -129, 12) + star(0, 129, 12)
     write('declination', 382, 298, turned(191, 149, 0, g), 3)
+    # Tempered glass face. Two specular arcs and a shallow concave edge.
+    glass = '''<defs>
+    <radialGradient id="rim">
+      <stop offset="65%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="86%" stop-color="#000000" stop-opacity=".25"/>
+      <stop offset="90%" stop-color="#000000" stop-opacity=".47"/>
+      <stop offset="92%" stop-color="#b6ad99" stop-opacity=".29"/>
+      <stop offset="96%" stop-color="#141719" stop-opacity=".74"/>
+      <stop offset="100%" stop-color="#dedacf" stop-opacity=".1"/>
+    </radialGradient>
+    <linearGradient id="glare" x1=".29" y1=".03" x2=".71" y2=".97">
+      <stop offset="0%" stop-color="#fffeee" stop-opacity=".29"/>
+      <stop offset="39%" stop-color="#c0ceda" stop-opacity=".03"/>
+      <stop offset="68%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#131419" stop-opacity=".29"/>
+    </linearGradient></defs>
+    <circle cx="50" cy="50" r="49.9" fill="url(#glare)"/>
+    <circle cx="50" cy="50" r="49.9" fill="url(#rim)"/>'''
+    glass += cut('M13 22 Q30 -2 59 5 Q35 1 13 22 M21 21 Q32 7 49 9 Q34 10 21 21 M94 61 Q91 80 69 91 Q89 82 94 61', '#f9f4e4')
+    write('glass', 100, 100, glass)
     # The ends of a composing stick are raised just enough to catch the light.
     end = 'M0 -16.5 H54Q61 -16 66 -10Q71 -4 79 -3L83 0L79 3 Q71 4 66 10Q61 16 54 16.5H0'
     band = cut(end, '#11151b') + path(end, .9, '#adafa9')

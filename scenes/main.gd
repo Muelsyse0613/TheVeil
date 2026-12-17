@@ -13,6 +13,7 @@ var reflections=true
 var paper_labels=true
 var entries={}
 var qa_mode=false
+var motion_art=true
 var selected_ledger=0
 var edition_return=-1
 var test_dir=""
@@ -52,6 +53,7 @@ func _ready() -> void:
 	# HUD draws in physical pixels. Keep glyphs from being rasterized twice.
 	get_viewport().oversampling_override=1.
 	qa_mode=OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s") or "--verify-package" in OS.get_cmdline_user_args()
+	motion_art=not qa_mode or "--live-art" in OS.get_cmdline_user_args()
 	test_dir=("res://.work/south/tests/game" if OS.has_feature("editor") and not "--verify-package" in OS.get_cmdline_user_args() else "user://verification") if qa_mode else "user://"
 	WindowFit.prepare(get_window(),not qa_mode or "--fit-window" in OS.get_cmdline_user_args())
 	if "--verify-package" in OS.get_cmdline_user_args():get_window().title="天幕 · 离线验收"
@@ -570,9 +572,11 @@ func dispatch(action: String):
 			sound.action("paper")
 		"field":
 			var branch=game.c.academy.branches[int(arg)]
-			var key=branch.second if branch.first in s.learned or hud.panel.detail==branch.first else branch.first
+			var key=branch.second if hud.panel.detail==branch.first or (branch.first in s.learned and hud.panel.detail!=branch.second) else branch.first
 			dispatch("topic/"+key)
 		"topic":
+			if arg==hud.panel.detail:return
+			hud.specimen_time=0.
 			hud.panel.detail=arg
 			hud.panel.queue_redraw()
 			sound.action("notch")

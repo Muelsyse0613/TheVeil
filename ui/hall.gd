@@ -30,7 +30,7 @@ const IVORY_KEY=preload("res://art/fittings/action.png")
 const STEEL_KEY=preload("res://art/fittings/secondary.png")
 const MAT=preload("res://art/shaders/office.gdshader")
 const LIGHT_BOX=preload("res://art/shaders/meridian.gdshader")
-const IMAGE=preload("res://art/survey/observatory.png")
+const IMAGE=preload("res://art/chamber/room.png")
 const ACADEMIC=["warrant","research","forecast","syllabus"]
 const OFFICES=["ending","ledger","events","agenda","build","network","stock","policy","brief"]
 const TITLES={"syllabus":"研究次序","research":"南岸研究院","forecast":"天幕观测","ledger":"国家账簿","agenda":"待决事项","events":"署中纪事",
@@ -66,7 +66,7 @@ static func resize(u):
 		bg.material.set_shader_parameter("margin",folio_width(u)/u.size.x)
 		bg.material.set_shader_parameter("detailed",u.page!="syllabus")
 	else:bg.material.set_shader_parameter("academy",u.page in ACADEMIC)
-	bg.material.set_shader_parameter("still",u.hud.controller.qa_mode)
+	bg.material.set_shader_parameter("still",not u.hud.controller.motion_art)
 
 static func folio_width(u):
 	return clampf(roundf(u.size.x*.287),414.+(u.text_scale-1.)*84.,510.)

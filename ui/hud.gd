@@ -173,11 +173,13 @@ func tell(msg: String):
 	queue_redraw()
 
 var signal_phase=0.
+var specimen_time=1.
 func _process(delta: float):
-	if visible and panel.page in ["research","warrant"] and not controller.qa_mode:
+	if visible and panel.page in ["research","warrant"] and controller.motion_art:
+		specimen_time=minf(1.,specimen_time+delta)
 		signal_phase+=delta
-		if signal_phase>=.041:
-			signal_phase=0.
+		if signal_phase>=.041 or specimen_time<.2:
+			signal_phase=fmod(signal_phase,.041)
 			panel.queue_redraw()
 	if panel.page=="sound" and preview_name!=controller.sound.audition:
 		preview_name=controller.sound.audition

@@ -19,13 +19,27 @@ float plume(vec2 p) {
 	f=f*f*(3.-2.*f);
 	return mix(mix(grain(i),grain(i+vec2(1.,0.)),f.x),mix(grain(i+vec2(0.,1.)),grain(i+1.),f.x),f.y);
 }
+// Sparse illuminated particles crossing a shaft of skylight. The cells
+// translate with the particles, so they never pop across cell boundaries.
+float specks(vec2 uv, float t){
+	vec2 spot=uv*13.+vec2(t*.103,t*-.074);
+	vec2 cell=floor(spot);
+	float seed=grain(cell+1.);
+	vec2 center=.21+.56*vec2(grain(cell),grain(cell+7.91));
+	center.x+=.124*sin(t*.39+seed*51.);
+	float fall=length(fract(spot)-center);
+	float r=.013+.039*seed*seed;
+	float intensity=.61+.39*cos(t*.57+seed*61.);
+	return intensity*(1.-smoothstep(.0,r,fall));
+}
 void fragment(){
 	vec2 p=UV-.5;
 	vec2 paper=p*vec2(aspect,1.);
 	float tr=still?0.:sin(TIME*.072)*.12;
 	float src=TEXTURE_PIXEL_SIZE.y/TEXTURE_PIXEL_SIZE.x;
 	vec2 scale=min(vec2(1.),vec2(aspect/src,src/aspect));
-	vec2 st=p*scale+.5;
+	// Keep the objective and its rim clear of the last research milestone.
+	vec2 st=(p*scale+.5)*.907+vec2(.010,.087);
 	vec2 dx=vec2(1./(900.*aspect),1./900.)*scale;
 	float lod=max(.15,log2(dx.y/TEXTURE_PIXEL_SIZE.y)+1.55);
 	vec3 negative=textureLod(TEXTURE,st,lod).rgb*.33;
@@ -43,6 +57,10 @@ void fragment(){
 	vec3 tint=room*(.74-.3*smoothstep(.15,.87,d));
 	tint+=vec3(.12,.16,.19)*haze*(.39+.8*light_beam);
 	tint+=vec3(.213,.266,.316)*smoothstep(.3,.8,haze)*light_beam;
+	if (light_beam>.1 && UV.x>.26){
+		float shaft=smoothstep(.1,.92,light_beam)*smoothstep(.26,.47,UV.x);
+		tint+=vec3(.26,.27,.279)*shaft*specks(paper,still?0.:TIME);
+	}
 	float left=detailed?1.-smoothstep(margin-.109,margin+.105,UV.x):0.;
 	tint=mix(tint,tint*.195+vec3(.018,.021,.028),left);
 	float edges=smoothstep(.31,.558,abs(p.y));

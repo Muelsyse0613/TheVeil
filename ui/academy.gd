@@ -7,12 +7,14 @@ const BLOOM=preload("res://art/meridian/bloom.svg")
 const BOUGH=preload("res://art/meridian/bough.svg")
 const PLATE=preload("res://art/meridian/caption.svg")
 const INSTRUMENT=preload("res://art/meridian/declination.svg")
+const FACE=preload("res://art/meridian/glass.svg")
 const LENS=preload("res://art/meridian/optics.svg")
 const PUNCH=preload("res://art/meridian/punches.svg")
 const SILVER=Color("c3cdd2")
 const CHALK=Color("f5f4e9")
 const INK=Color("090d13")
-const FADE=Color("a2a9ac")
+const FADE=Color("949da4")
+const FROST=Color("c8e7fa")
 const SIGNAL=Color("ecbb79")
 const ACQUIRED=Color("76d8d3")
 const RULE=Color("caceca68")
@@ -159,7 +161,7 @@ static func wire(u,src,dst,mode):
 	# A bifurcation is drawn once for each parent. Long diagonals take
 	# their bearing from port to port, never from a label's centre.
 	var focus=mode in ["selected","studied"]
-	var color={"selected":Color("ffcf86"),"studied":ACQUIRED,"onward":Color("eeeae2"),"faint":Color("acb7bba1"),"past":Color("75bfc1cb")}[mode]
+	var color={"selected":Color("ffcf86"),"studied":ACQUIRED,"onward":FROST,"faint":Color("bcc5cacd"),"past":Color("6dc3c5"),"trace":FROST}[mode]
 	var dy=src.y-dst.y
 	var points=[src,src-Vector2(0,dy*.23),dst+Vector2(0,dy*.23),dst]
 	if absf(dst.x-src.x)<1.:points=[src,dst]
@@ -167,12 +169,12 @@ static func wire(u,src,dst,mode):
 	if focus:
 		u.path(points,Color(color,.105),11.)
 		u.path(points,Color(color,.26),6.8)
-	u.path(points,color,3.8 if focus else 2.9)
-	u.path(points,Color("332c28") if focus else Color("15202c"),1.28 if focus else 1.)
-	var top=dst+Vector2(0,6.)
+	u.path(points,color,4.6 if focus else 3.8 if mode!="faint" else 2.65)
+	u.path(points,Color("162832e6") if mode!="selected" else Color("392e1d"),1.28 if focus else .9)
+	var top=dst+Vector2(0,9.)
 	u.path([top+Vector2(-5.,6.),top,top+Vector2(5.,6.)],Color("0f1719af"),3.)
 	u.path([top+Vector2(-5.,6.),top,top+Vector2(5.,6.)],color,1.55)
-	if focus and not u.hud.controller.qa_mode:
+	if focus and u.hud.controller.motion_art:
 		var f=fmod(Time.get_ticks_msec()*.00031,1.)
 		var pos=src.lerp(dst,f)
 		pos.x=lerpf(src.x,dst.x,clampf((f-.23)/.54,0.,1.))
@@ -195,8 +197,11 @@ static func glyph(u,p,ix,r,color,ink,lead,learned):
 		u.tile(LENS,Rect2(p-size*Vector2(.5,44./96.),size),Color(color,.84 if lead else .34 if not learned and color!=FADE else .15))
 	u.disk(p,r+1.,Color("080c11f5"))
 	u.disk(p,r-2.,ink)
-	glow(u,p-Vector2(0,r*.72),2.05*r,1.09*r,Color(color,.13 if lead else .067))
-	u.ring(p,r-.15,color,1.86 if lead or learned else 1.07)
+	u.tile(FACE,Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2.),Color(1.,1.,1.,.96 if lead or learned else .59))
+	if learned:
+		u.ring(p,r-1.9,ACQUIRED,3.1)
+		u.ring(p,r-2.9,Color("153e47ad"),1.)
+	u.ring(p,r-.15,color,1.86 if lead else 1.07)
 	u.ring(p,r-4.4,Color(color,.61),1.08)
 	u.ring(p,r-1.78,Color(color,.77),1.,PI*1.12,PI*1.58)
 	for a in [.987,1.987]:
@@ -204,7 +209,7 @@ static func glyph(u,p,ix,r,color,ink,lead,learned):
 		u.diamond(p2,4.1,color)
 		u.diamond(p2,2.1,INK)
 	punch(u,p+Vector2(0,1),ix,roundf(r*1.28),Color("040609"))
-	punch(u,p-Vector2(0,1),ix,roundf(r*1.28),color)
+	punch(u,p-Vector2(0,1),ix,roundf(r*1.28),CHALK if learned else color)
 
 static func lock(u,p,color):
 	u.ring(p+Vector2(0,-1),4.35,color,1.8,-PI,0.)
@@ -240,21 +245,23 @@ static func cell(u,k,p,key,track,rad,program):
 	var hot=u.hit(Rect2(pos.x-86.,pos.y-r-10,172.,r+plate_h+42.),"topic/"+k)
 	var lit=chosen or hot
 	var muted=missing and not lit and not feed and not queued
-	var color=LIGHT if lit else ACQUIRED if learned else SIGNAL if main or queued or feed else FADE if muted else CHALK
+	var color=LIGHT if chosen else FROST if hot else ACQUIRED if learned else SIGNAL if main or queued or feed else FADE if muted else CHALK
 	var glass=Color("1b252ec4")
-	if learned:glass=Color("153039")
-	if lit:glass=Color("463222")
+	if learned:glass=Color("102833")
+	if chosen:glass=Color("463222")
+	elif hot:glass=Color("233948")
 	if lit:
-		glow(u,pos,252.,233.,Color("ffbb5765") if chosen else Color("eecba943"))
-		glow(u,pos,r*3.37,r*3.37,Color("ffc868bc"))
+		glow(u,pos,252.,233.,Color("ffbb5765") if chosen else Color("c8e7fa56"))
+		glow(u,pos,r*3.37,r*3.37,Color("ffc868bc") if chosen else Color("c8e7fa93"))
 		u.ring(pos,r+4.8,Color(color,.41),1.)
 		for signum in [-1.,1.]:
+			if not chosen:continue
 			var pin=pos+Vector2((r+32.)*signum,-1.)
 			u.path([pin+Vector2(6.*signum,-4.),pin,pin+Vector2(6.*signum,4.)],color,2.)
 	if u.pressed=="topic/"+k:pos.y+=1.
 	glyph(u,pos,index,r,color,glass,lit,learned)
 	var below=pos+Vector2(0.,plate_h)
-	plate(u,below,entry.name,lit,learned,muted)
+	plate(u,below,entry.name,chosen,learned,muted)
 	var spot=pos+Vector2.from_angle(-.21*PI)*(r+1.5)
 	var prog=a.progress[k]
 	if not learned and (main or prog>0):
@@ -266,7 +273,7 @@ static func cell(u,k,p,key,track,rad,program):
 			star(u,pos+Vector2.from_angle(-PI*.5+TAU*phase)*(r+3.2),5.3,CHALK)
 	if learned:seal(u,spot,ACQUIRED,"",1)
 	elif queued:seal(u,spot,SIGNAL,Hall.roman(program.find(k)+1))
-	elif missing:seal(u,spot,Color("9da6ad") if not lit else SIGNAL,"",2)
+	elif missing:seal(u,spot,Color("9da6ad") if not lit else color,"",2)
 	elif prog>0:seal(u,spot,SIGNAL,"",3)
 	if hot and not chosen:
 		var at=below+Vector2(0,34.)
@@ -332,18 +339,18 @@ static func diagram(u,key,program):
 	var rail=roundf(y0-61.)
 	var roots=[Vector2(mid-step*.76,y0).round(),Vector2(mid+step*.76,y0).round()]
 	u.line(Vector2(p.ephemeris.x,rail),Vector2(p.vent.x,rail),Color("080c12ac"),4.2)
-	u.line(Vector2(p.ephemeris.x,rail),Vector2(p.vent.x,rail),SILVER,1.55)
+	u.line(Vector2(p.ephemeris.x,rail),Vector2(p.vent.x,rail),Color("88bebf"),1.95)
 	for j in 2:
 		var start=roots[j]
 		var a=Vector2(start.x,rail)
 		u.line(a,start,Color("05080eba"),3.9)
-		u.line(a,start,SILVER,2.1)
+		u.line(a,start,ACQUIRED,2.7)
 		star(u,a,5.6,CHALK)
 	for k in OPTICS:
 		var state="studied" if k in u.s.learned else "selected"
 		var from=p[k]+Vector2(0,offset-4.)
 		var mode="past" if k in u.s.learned else "faint"
-		if k==track.pin or k in track.prev:mode=state
+		if k==track.pin or k in track.prev:mode="trace" if key!=track.pin and k not in u.s.learned else state
 		elif k in track.after:mode="onward"
 		elif u.page=="warrant" and k in program:mode="selected"
 		var awaits=u.c.tech[k].requires
@@ -363,6 +370,7 @@ static func diagram(u,key,program):
 
 				var kind=mode
 				if k==track.pin and parent in u.s.learned:kind="studied"
+				elif parent in u.s.learned and k in u.s.learned:kind="past"
 				elif k in track.after and parent!=track.pin:kind="faint"
 				wire(u,start,end,kind)
 	for j in 2:
@@ -377,15 +385,17 @@ static func specimen(u,left,high,key):
 	var x=left*.52
 	var title=u.c.tech[key].name
 	var pos=Vector2(roundf(x),roundf(high*.40+64))
-	var scale=(high-131.)/222.
+	var scale=minf(1.11,(high-131.)/222.)
 	var stamp=Vector2(317,247)*scale
 	var d=roundf(SEAT[key][0]*scale*2.03)
 	var c=(pos+Vector2(SEAT[key][1],SEAT[key][2])*scale).round()
 	glow(u,pos,411,337,Color("91918235"))
 	u.tile(INSTRUMENT,Rect2(pos-stamp*.5,stamp),Color("e7c999a5"))
 	glow(u,c+Vector2(0,d*.42),d*1.5,d*.35,Color("020304e5"))
+	var show=smoothstep(0.,.16,u.hud.specimen_time) if u.hud.controller.motion_art else 1.
+	c.y+=roundf((1.-show)*7.)
 	Hall.device(u,c+Vector2(3,6),d*.5,key,Color("01050a93"),true)
-	Hall.device(u,c,d*.5,key,Color(.97,.95,.94),true)
+	Hall.device(u,c,d*.5,key,Color(.97,.95,.94,.36+.64*show),true)
 	Hall.centre(u,Vector2(x,high-18),left-48.,53.," ".join(title.split("")),32,CHALK,u.SERIF)
 
 static func folio(u,key):
@@ -428,11 +438,11 @@ static func folio(u,key):
 		var ready=id in s.learned
 		var r=Rect2(x+59.+i*(l-58.)*.5,row,(l-58.)*.5,44.)
 		var hot=u.hit(r,"topic/"+id)
-		var textcolor=LIGHT if hot else ACQUIRED if ready else CHALK
+		var textcolor=FROST if hot else ACQUIRED if ready else CHALK
 		var at=Vector2(r.position.x+7,r.get_center().y)
 		star(u,at,4.4,textcolor)
 		u.sunk(Rect2(r.position.x+11,row,r.size.x-11,44.),u.c.tech[id].name,16,textcolor,u.SERIF)
-		if hot:u.line(at+Vector2(12,16),at+Vector2(r.size.x-20,16),LIGHT,1.)
+		if hot:u.line(at+Vector2(12,16),at+Vector2(r.size.x-20,16),FROST,1.)
 	controls(u,x,h-329.,l,key)
 
 static func split(r):
