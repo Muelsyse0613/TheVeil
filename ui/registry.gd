@@ -24,15 +24,17 @@ static func paint(u):
 				var a=m.entries[slot]
 				u.section("手动存档" if slot=="manual" else "月初自动存档")
 				if a.error:u.para(a.error,16,u.RUBY if a.error!="暂无存档" else u.SUBTLE)
-				else:u.para(a.msg,17,u.SEPIA)
-				if slot=="manual":u.btn("store","保存当前进度",true)
+				else:
+					u.para(a.msg,17,u.SEPIA)
+					if a.warning:u.para(a.warning,15,u.BURNT)
+				if slot=="manual" and a.error not in [m.Archive.OLD,m.Archive.BLOCKED]:u.btn("store","保存当前进度",true)
 				if not a.error:u.btn("load/"+slot,"读取"+("手动档" if slot=="manual" else "月初档"))
 				u.rule()
 			u.para("每次进入新月份时自动保存，读档后保持暂停。终局保留最后一个月初。",15,u.SUBTLE)
 			u.btn("menu","返回调度台")
 		"overwrite":
 			u.heading="覆盖手动存档"
-			u.body("保存当前进度后，以下手动存档会被替换。")
+			u.body("原件将单独留存，另写当前进度。" if m.entries.manual.error==m.Archive.BAD else "保存当前进度后，以下手动存档会被替换。")
 			u.para(m.entries.manual.get("msg",m.entries.manual.error),17,u.BURNT)
 			u.btn("overwrite_yes","替换手动档",true)
 			u.btn("save","取消")

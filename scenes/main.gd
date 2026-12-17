@@ -287,16 +287,16 @@ func view_data():
 func slot_list():
 	entries.clear()
 	for slot in ["manual","auto"]:
-		var record=archive.open_slot(slot)
+		var record=archive.slot_info(slot)
 		if record.error:
 			entries[slot]={"error":record.error}
 		else:
 			var obj=record.data.state
-			entries[slot]={"error":"","msg":game.date(obj.month).short+" %02d 日   ·   天幕 %d"%[obj.day,obj.seed]}
+			entries[slot]={"error":"","warning":record.get("warning",""),"msg":game.date(obj.month).short+" %02d 日   ·   天幕 %d"%[obj.day,obj.seed]}
 	hud.show_page("save")
 
-func save_here():
-	var err=archive.save("manual",game,view_data(),options())
+func save_here(confirmed:=false):
+	var err=archive.save("manual",game,view_data(),options(),confirmed)
 	if err:hud.tell(err)
 	else:
 		sound.action("seal")
@@ -322,7 +322,7 @@ func load_here(slot: String):
 	selected_ledger=0
 	switch_scene(p.view.area,true,true)
 	selection=p.view.selection
-	hud.tell("恢复至 "+game.date().short+" %02d 日，时间已暂停。"%game.s.day)
+	hud.tell(read.get("warning","")+"恢复至 "+game.date().short+" %02d 日，时间已暂停。"%game.s.day)
 	if game.s.result:hud.show_page("ending")
 
 func new_game(seed_value):
@@ -451,7 +451,7 @@ func dispatch(action: String):
 		"store":
 			if entries.manual.error=="暂无存档":save_here()
 			else:hud.show_page("overwrite")
-		"overwrite_yes":save_here()
+		"overwrite_yes":save_here(true)
 		"load":hud.show_page("restore",arg)
 		"restore_yes":load_here(arg)
 		"new":
