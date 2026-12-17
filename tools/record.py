@@ -6,6 +6,7 @@ and the game's window dimensions intact. Run from any working directory.
 from pathlib import Path
 import argparse
 import json
+from itertools import groupby
 import os
 import re
 import shutil
@@ -50,6 +51,37 @@ def loudness(file, log):
     if integrated < -55. or peak >= 0.:
         raise ValueError(f'Unexpected level, check {log}')
     return integrated, peak
+
+
+def verify_motion(source, report, frames):
+    # On macOS an occluded Movie Maker window can retain the correct timing
+    # while encoding an old framebuffer. A valid stream header alone misses it.
+    rendered = re.search(r'^(\d+) frames at 30 FPS ', report, re.M)
+    if not rendered or int(rendered[1]) != frames:
+        raise ValueError('Lost renders. Record again without other windows covering the game.')
+    hashes = source.with_suffix('.md5')
+    launch(['ffmpeg', '-v', 'error', '-xerror', '-threads', '3', '-i', source, '-an',
+            '-vf', 'scale=200:-2:flags=area', '-f', 'framemd5', '-y', hashes], source.with_suffix('.scan'))
+    pixels = [l.split(',')[-1].strip() for l in hashes.read_text().splitlines() if l and not l.startswith('#')]
+    if len(pixels) != frames:
+        raise ValueError('Decoded and scheduled frame counts differ')
+    moving = {'dependencies', 'research order', 'astrolabe', 'arrival at Central', 'valley', 'coal',
+              'old river crossing', 'packet', 'charter', 'building', 'town', 'restored crossing',
+              'mirror pass', 'forecast', 'fifth anniversary'}
+    cuts = re.findall(r'^REEL (\S+) (.+?) month=', report, re.M)
+    expected = moving if 'inland sea' in dict(cuts).values() else {'dependencies', 'research order', 'astrolabe'}
+    if not cuts or cuts[-1][1] != 'end' or expected.difference(name for _, name in cuts):
+        raise ValueError('Missing shot cues')
+    for (start, name), (end, _) in zip(cuts, cuts[1:]):
+        if name not in moving:
+            continue
+        sequence = pixels[round(30*float(start)):round(30*float(end))]
+        if not sequence:
+            raise ValueError(f'Empty shot: {name}')
+        longest = max(sum(1 for _ in entries) for _, entries in groupby(sequence))
+        if longest > 4:
+            raise ValueError(f'Frozen camera in {name} for {longest} frames')
+    print(f'Decoded {frames} frame fingerprints, checked {len(expected)} moving shots', flush=True)
 
 
 def compress(source, output, size, frames):
@@ -106,6 +138,7 @@ def main():
             if not result or (mode == 'tour' and int(result.group(2)) != 57):
                 raise RuntimeError(f'Incomplete recording in {dst}')
             print(result[0], flush=True)
+            verify_motion(source, data, int(result.group(1)))
             compress(source, dst/(mode+'.mp4'), size, int(result.group(1)))
 
 

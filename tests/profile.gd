@@ -2,6 +2,9 @@ extends SceneTree
 ## Wall-clock frame intervals on a real window. Leave the simulation, current
 ## camera effects, ambient sound and interface active. Output is attenuated
 ## on a private bus. Do not run at the same time as captures or other 3D tests.
+## A backgrounded game can skip rendering or pause in the OS compositor.
+## Check actual drawn frames and focus alongside the SceneTree step count.
+## Use `timestamps` only to diagnose passes. GPU profiling can change the pacing.
 var main
 var errors=0
 var args=OS.get_cmdline_user_args()
@@ -9,6 +12,9 @@ var count=240
 var total=0
 var mix=-1
 var pixels=Vector2i.ZERO
+var metering="timestamps" in args
+var missed=0
+var lost_focus=0
 
 func _initialize():
 	call_deferred("run")
@@ -28,6 +34,8 @@ func measure(title,n):
 	var x0=train.position.x if train else 0.
 	var calls=0.
 	var primitives=0.
+	var focus_out=0
+	var draw_start=Engine.get_frames_drawn()
 	var first=Time.get_ticks_usec()
 	var stamp=first
 	for j in n:
@@ -35,20 +43,27 @@ func measure(title,n):
 		var now=Time.get_ticks_usec()
 		times.append((now-stamp)*.001)
 		stamp=now
-		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
+		if not root.has_focus():focus_out+=1
+		if metering:gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
 		calls+=Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		primitives+=Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 	var elapsed=(stamp-first)*.000001
 	total+=n
 	times.sort()
 	gpu.sort()
-	var output={"series":title,"skin":main.hud.skin,"quality":main.reflections,"size":str(pixels),
+	var rendered=Engine.get_frames_drawn()-draw_start
+	missed+=maxi(n-rendered,0)
+	lost_focus+=focus_out
+	var output={"series":title,"drawn":rendered,"unfocused":focus_out,"skin":main.hud.skin,"quality":main.reflections,"size":str(pixels),
 		"frames":n,"seconds":snappedf(elapsed,.01),"fps":snappedf(n/elapsed,.1),
-		"GPU_ms":quantile(gpu,.5),"GPU_p95":quantile(gpu,.95),"p50":quantile(times,.5),"p95":quantile(times,.95),"p99":quantile(times,.99),
+		"p50":quantile(times,.5),"p95":quantile(times,.95),"p99":quantile(times,.99),
 		"peak":quantile(times,1.),"over33":times.filter(func(v):return v>1000./30.).size(),
 		"draws":roundi(calls/n),"primitives":roundi(primitives/n),
 		"GPU_MB":roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.),
 		"static_MB":roundi(Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.)}
+	if metering:
+		output["GPU_ms"]=quantile(gpu,.5)
+		output["GPU_p95"]=quantile(gpu,.95)
 	if train:output.travel=snappedf(x0-train.position.x,.001)
 	if title=="train":
 		if not train or not train.visible or output.travel<1.:errors+=1
@@ -71,13 +86,13 @@ func run():
 		output.volume_db=-80.
 		AudioServer.add_bus_effect(mix,output)
 		for p in main.sound.outputs():p.bus="MixedTest"
-	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
+	if metering:RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
 	await wait_frames(30)
 	await RenderingServer.frame_post_draw
 	pixels=root.get_texture().get_image().get_size()
 	print("HOST ",OS.get_name()," ",OS.get_version()," ",RenderingServer.get_video_adapter_name(),
 		" ",RenderingServer.get_current_rendering_driver_name()," scale=",DisplayServer.screen_get_scale(),
-		" size=",pixels," mixed=",mix>=0," motion=",main.motion_art)
+		" size=",pixels," mixed=",mix>=0," motion=",main.motion_art," timestamps=",metering)
 	var g=main.game
 	await measure("map",count)
 	main.dispatch("research")
@@ -124,6 +139,10 @@ func run():
 	main.sound.stop_all()
 	await create_timer(.28).timeout
 	if mix>=0:AudioServer.remove_bus(mix)
+	print("VISIBILITY missed=",missed," unfocused=",lost_focus)
+	if missed or lost_focus:
+		print("INCOMPLETE Window lost focus or skipped rendering. Re-run the foreground sample.")
+		errors+=1
 	print("PROFILE frames=",total," errors=",errors)
 	quit(1 if errors else 0)
 
