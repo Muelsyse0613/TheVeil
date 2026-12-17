@@ -156,6 +156,10 @@ func fit_sheet(new_height,old_page,old_detail):
 	if hud.modal:position.y=round((hud.size.y-size.y)*.5)
 	hud.queue_redraw()
 
+# Keep a quoted amount with its unit. This matters when the player enlarges
+# type and a six-month forecast would otherwise break after the numeral.
+static var quantity_tail=RegEx.create_from_string(r"(?:[+−-]?[0-9]+(?:[.][0-9]*)? *(?:个月?|[年月日人镑格批份座次项点包台天节站卷%])?|[IVX]+|F[0-9]*)[，。！？、；：）】」』”’…％]*$")
+
 func wrap_lines(msg: String, font: Font, pt: int, aw: float) -> Array:
 	var result=[]
 	var current=""
@@ -168,11 +172,10 @@ func wrap_lines(msg: String, font: Font, pt: int, aw: float) -> Array:
 			# Keep terminal marks and closing brackets with the preceding word.
 			var cut=current.length()
 			if ch in "，。！？、；：）】」』”’…％" and cut>1:cut-=1
-			if current[-1] in "（【「『“‘" and cut>1:cut-=1
-			if ch.is_valid_int():
-				var i=cut
-				while i>1 and current[i-1].is_valid_int():i-=1
-				if i>1:cut=i
+			var amount=quantity_tail.search(current+ch)
+			if amount and amount.get_start()>0:
+				cut=mini(cut,amount.get_start())
+			while cut>1 and current[cut-1] in "（【「『“‘":cut-=1
 			result.append(current.left(cut).strip_edges())
 			current=current.substr(cut)
 		if ch==" " and not current:continue

@@ -29,6 +29,17 @@ func _run():
 	var p=main.hud.panel
 	var g=main.game
 	var lab=g.s.academy
+	for amount in ["6 个月","12 格","−1 镑","8 批","II","F1"]:
+		var prefix="下月预计"
+		var msg=prefix+" "+amount+"。"
+		var width=p._size(p.SANS,21,prefix+" "+amount.left(1)).x+.2
+		var lines=p.wrap_lines(msg,p.SANS,21,width)
+		expect("preserve "+amount,[prefix,amount+"。"],lines)
+	for k in g.c.tech:
+		var size=roundi(16.*p.text_scale)
+		var width=p.Hall.folio_width(p)-79.
+		var lines=p.wrap_lines(g.c.tech[k].effect,p.SANS,size,width)
+		expect("effect fits "+k,true,lines.size()<=3 and lines.all(func(line):return not line[0] in "，。！？、；：" and p._size(p.SANS,size,line).x<=width+.01))
 	await key(KEY_R)
 	expect("full screen",true,p.wide)
 	expect("pause",true,g.paused)
