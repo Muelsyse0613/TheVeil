@@ -17,6 +17,7 @@ var motion_art=true
 var selected_ledger=0
 var edition_return=-1
 var handbook_return={}
+var research_bookmark={}
 var test_dir=""
 var sound=preload("res://audio/soundscape.gd").new()
 var click_origin=Vector2.ZERO
@@ -151,6 +152,16 @@ func clear_sheet_margin():
 	target_aside=0.
 
 func frame_inspection():
+	# The full-page glass and paper surfaces are opaque. Do not shade
+	# a district or a second atlas behind them. A crisis report still
+	# needs its live inset, and F2 can reveal the world at any point.
+	var covered=hud.visible and hud.panel.visible and hud.panel.wide and current_page!="brief"
+	if view=="W":
+		atlas.sheet.visible=not covered
+	elif district and district.visible==covered:
+		district.visible=not covered
+		district.optics.set_process(not covered)
+		if not covered:district.optics.update()
 	if view=="W" and (current_page=="brief" or atlas.incident_view):update_camera()
 	# Keep the chosen structure in the open part of the map while its sheet is
 	# present. This is a composition offset, never a mutation of the saved camera.
@@ -240,6 +251,7 @@ func refresh():
 	if district.traffic:district.traffic.animate(0.,(game.s.day-1.+game.s.part)/game.c.calendar.days,game.speed)
 
 func on_month(report):
+	research_bookmark.clear()
 	selected_ledger=0
 	sound.events(game.s,true)
 	hud.toast_time=0.
@@ -326,6 +338,7 @@ func load_here(slot: String):
 	apply_options(p.options,false)
 	selected_ledger=0
 	switch_scene(p.view.area,true,true)
+	research_bookmark.clear()
 	selection=p.view.selection
 	hud.tell(read.get("warning","")+"恢复至 "+game.date().short+" %02d 日，时间已暂停。"%game.s.day)
 	if game.s.result:hud.show_page("ending")
@@ -344,6 +357,7 @@ func new_game(seed_value):
 	previous="A"
 	selected_ledger=0
 	switch_scene("W",true,true)
+	research_bookmark.clear()
 	hud.tell("新一局    天幕 %d    复兴历 %s"%( [seed_value,game.date().short] ))
 
 func option(key):
@@ -428,6 +442,16 @@ func dispatch(action: String):
 	var id=pair[0]
 	var arg=pair[1] if pair.size()>1 else ""
 	var s=game.s
+	if current_page=="research" and hud.panel.detail in game.c.tech:
+		research_bookmark={"month":s.month,"key":hud.panel.detail}
+	# Clicking the active research in the footer focuses it even when
+	# it is already selected. R itself always toggles the chart.
+	if id=="research" and current_page=="research":
+		if not arg:dispatch("close")
+		else:dispatch("topic/"+arg)
+		return
+	if id=="research" and not arg and research_bookmark.get("month",-1)==s.month:
+		arg=research_bookmark.key
 	if id in ["help","leaf"] or (current_page=="help" and id=="close"):pass
 	elif current_page=="ending" and id in ["ledger","report"]:
 		edition_return=int(hud.panel.detail) if hud.panel.detail.is_valid_int() else 0
@@ -759,6 +783,11 @@ func _input(event: InputEvent):
 	if leaving:
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:
+		if hud.visible and current_page and not moving and not hud.panel.drag_gain and not hud.drag_gate:
+			dispatch("close")
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			# Repair an interrupted drag before hit testing a fresh press.
@@ -797,7 +826,11 @@ func _input(event: InputEvent):
 			KEY_1:dispatch("layer/lands")
 			KEY_2:dispatch("layer/lines")
 			KEY_3:dispatch("layer/goods")
-			KEY_R:dispatch("research")
+			KEY_R:
+				var reveal=not hud.visible and current_page=="research"
+				hud.visible=true
+				if reveal:frame_inspection()
+				else:dispatch("research")
 			KEY_N:
 				if current_page!="help":dispatch("next")
 			KEY_F1:

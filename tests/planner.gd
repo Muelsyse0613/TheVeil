@@ -2,6 +2,16 @@ extends "res://tests/drive.gd"
 const Desk=preload("res://ui/academy.gd")
 const Order=preload("res://sim/academy.gd")
 
+func back():
+	for down in [true,false]:
+		var mouse=InputEventMouseButton.new()
+		mouse.button_index=MOUSE_BUTTON_RIGHT
+		mouse.pressed=down
+		mouse.position=Vector2(790,250)
+		root.push_input(mouse,true)
+	inputs+=1
+	await frames(2)
+
 func main_buttons(panel):
 	var topics=[]
 	for it in panel.hits:
@@ -22,6 +32,11 @@ func _run():
 	await key(KEY_R)
 	expect("full screen",true,p.wide)
 	expect("pause",true,g.paused)
+	expect("hidden map",false,main.atlas.sheet.visible)
+	await key(KEY_F2)
+	expect("map under chart",true,main.atlas.sheet.visible)
+	await key(KEY_ESCAPE)
+	expect("reopen chart",false,main.atlas.sheet.visible)
 	main_buttons(p)
 	await shot("institute")
 	await b("field/2")
@@ -32,6 +47,13 @@ func _run():
 	expect("return to stars","ephemeris",p.detail)
 	await key(KEY_UP)
 	expect("cross branch target","joint",p.detail)
+	await key(KEY_R)
+	expect("toggle after changing selection","",main.current_page)
+	await key(KEY_R)
+	expect("same month bookmark","joint",p.detail)
+	await key(KEY_F2)
+	await key(KEY_R)
+	expect("chart visible again",true,main.hud.visible and main.current_page=="research" and not main.atlas.sheet.visible)
 	var path=Desk.focus(p,p.detail)
 	expect("prerequisites",["ephemeris","clock"],path.prev)
 	await shot("dependency")
@@ -53,6 +75,8 @@ func _run():
 	await b("do/study/clock")
 	await b("next")
 	expect("initial",2,lab.progress.clock)
+	await b("research/clock")
+	expect("active topic stays open","research",main.current_page)
 	await b("topic/joint")
 	await b("do/grant///2")
 	var route=Order.program(g.s,g.c,"joint")
@@ -66,6 +90,9 @@ func _run():
 	await key(KEY_ESCAPE)
 	expect("cancel free",true,original==g.s)
 	expect("restores selection","joint",p.detail)
+	await b("plan/program/joint")
+	await back()
+	expect("secondary click retreats",true,main.current_page=="research" and p.detail=="joint" and original==g.s)
 	await b("plan/program/joint")
 	await b("send",true)
 	expect("active","clock",lab.main)
@@ -128,4 +155,17 @@ func _run():
 	expect("cleared",[],lab.queue)
 	await key(KEY_ESCAPE)
 	expect("leave","",main.current_page)
+	expect("atlas returns",true,main.atlas.sheet.visible)
+	await b("next")
+	await key(KEY_TAB)
+	await key(KEY_R)
+	expect("turnover follows research","",p.detail)
+	expect("district hidden",false,main.district.visible)
+	expect("mirror idle",false,main.district.optics.is_processing())
+	await key(KEY_F2)
+	expect("temporary district view",true,main.district.visible)
+	await key(KEY_F2)
+	expect("temporary view ended",false,main.district.visible)
+	await back()
+	expect("district restored",true,main.district.visible and main.district.optics.is_processing())
 	done("PLANNER")

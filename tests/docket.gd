@@ -27,7 +27,7 @@ func _run():
 	await b("brief/bridge-ac")
 	await shot("flood")
 	var p=main.hud.panel
-	expect("map visible",true,main.atlas.incident_view)
+	expect("map visible",true,main.atlas.incident_view and main.atlas.sheet.visible)
 	var chart=Rect2(Vector2.ZERO,p.size*Vector2(.49,.36))
 	for k in ["A","C",main.selection]:expect("map fits "+k,true,chart.has_point(main.atlas.project(main.atlas.points[k])))
 	expect("multi-page",2,p.turns.size())
