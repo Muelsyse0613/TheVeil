@@ -57,7 +57,7 @@ void vertex(){
 	else if (k==17||k==15){layer=5;repeat_size=1.48;mean=.408;bump=1.21;}
 	else if(k==3 || k==12){layer=6;repeat_size=9.5;mean=.37;amount=.92;bump=1.07;}
 	else if(k==20){layer=7; repeat_size=4.1;mean=.431;bump=1.29;}
-	else if(k==19){layer=8; repeat_size=1.8;mean=.52;bump=1.24;amount=1.;}
+	else if(k==19){layer=8; repeat_size=1.8;mean=.52;bump=.98;amount=1.;}
 	else if(k==9||k==6||k==23||k==29||k==24){
 		layer=10;repeat_size=2.26;mean=.27;metal=(k==6?.72:.48);
 		amount=(k==6 || k==23?.14:(k==29?.59:.34));bump=amount;
@@ -99,6 +99,9 @@ void fragment(){
 		c*=mix(vec3(1.),min(factor,vec3(3.65)),amount)*mix(.39,1.,occ);
 		rough=mix(.76,detail.a,.86);
 		relief=vec3(detail.xy,1.);
+		// Only the gravel source has biased tangent channels. Recenter at
+		// its measured mean before wet lighting magnifies the road normal.
+		if (k==19) relief.xy=vec2(.5)+clamp((detail.xy-vec2(.7212,.7189))*1.4,vec2(-.25),vec2(.25));
 		depth=bump;
 		if (k==8||k==17||k==19||k==15){
 			float damp=wet*smoothstep(.23,.67,grain(pos.xz*.56));
