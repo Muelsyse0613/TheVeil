@@ -21,6 +21,7 @@ var last_change=-1.
 var wind=0.
 var last_loco_pos: Vector3
 var engine_cloud: Node3D
+var mill_cloud: Node3D
 var sparks: Node3D
 var clear_ice: Node3D
 var sky_value=0.
@@ -79,6 +80,9 @@ func _lighting_map(locations: Array):
 	zone.water.set_shader_parameter("gap",2.16-zone.layout.water)
 
 func update_lights():
+	# Fuel can run out or be replenished without any lamp group changing.
+	if mill_cloud and zone.traffic:
+		mill_cloud.visible=not zone.traffic.public.get("idle",false)
 	var ids=[]
 	var grouped=zone.layout.props.get("group_lights",{})
 	for id in grouped:
@@ -123,7 +127,9 @@ func setup(district):
 		for key in grouped:
 			if key not in zone.groups:continue
 			if type=="group_lights":_billboards(zone.groups[key],grouped[key],glows,1)
-			else:_billboards(zone.groups[key],grouped[key],plumes,29)
+			else:
+				var smoke=_billboards(zone.groups[key],grouped[key],plumes,29)
+				if key=="done_mill":mill_cloud=smoke
 	_billboards(self,lights,glows,1)
 	_billboards(self,zone.layout.steam,plumes,29)
 	if zone.train:

@@ -2,6 +2,7 @@ extends Node3D
 ## Visual schedules. No station, actor, tween, or callback here can issue freight.
 var zone
 var elapsed=0.
+var mill_elapsed:=0.
 var train_start=Vector3.ZERO
 var folk=[]
 var gear=[]
@@ -97,9 +98,13 @@ func _people():
 func animate(delta: float, phase: float, speed: float):
 	elapsed+=delta
 	clock+=delta
+	# Keep the ironworks flywheel at its stopped angle through a fuel shortage.
+	# The mine's sheaves and the irrigation pump have their own drives.
+	if not public.get("idle",false):mill_elapsed+=delta
 	for g in gear:
-		if zone.region=="C":g[0].rotation.z=sin(.27*elapsed)*1.54
-		else:g[0].rotation.z=fposmod(elapsed*g[1],TAU)
+		var drive_time=mill_elapsed if g[0].get_parent()==zone.groups.get("done_mill") else elapsed
+		if zone.region=="C":g[0].rotation.z=sin(.27*drive_time)*1.54
+		else:g[0].rotation.z=fposmod(drive_time*g[1],TAU)
 	if clock>1./33.:
 		_people()
 		clock=0.
