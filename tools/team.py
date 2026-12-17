@@ -18,6 +18,7 @@ SCOPES = {
                  'tests/frontier.gd*', 'docs/02/FRONTIER.md'],
     'annex': ['tools/model/annex*.py', 'art/models/annex*', 'tests/annex.gd*', 'docs/02/ANNEX.md'],
     'sound': ['audio/soundscape.gd', 'audio/ambience*', 'tools/ambience*.py', 'tests/acoustics.gd*', 'docs/02/SOUND.md'],
+    'survey': ['tools/survey/*', 'art/survey/*', 'docs/02/PHOTOS.md'],
     'integration': []
 }
 

@@ -12,7 +12,12 @@ const GROUPS={
 }
 const NOTICES=["telegraph","alarm","arrival"]
 const MUSIC=["reconnected","wintered","collapse"]
-const LOOPS=["quayside","backwater","valley_wind","flywheel","valves","windmill","wheels","steam","study","platform"]
+const ADDITIONS=["wash","piston","rafters","orrery"]
+const LOOPS=["quayside","backwater","valley_wind","flywheel","valves","windmill","wheels","steam","study","platform"]+ADDITIONS
+const MOVING=["steam","wheels","piston","wash"]
+const DESKS=["ledger","agenda","build","network","stock","events","ending","policy"]
+const WIND={"A":.124,"B":.191,"C":.189,"D":.223,"F":.153,"G":.195,
+	"H":.146,"I":.221,"J":.206,"K":.181,"L":.188,"M":.157}
 const WIDE=["valley_wind","study"]
 const PREVIEWS=["paper","lever","seal","telegraph","alarm","arrival","quayside","wintered"]
 const TRIM={"touch":-8.0,"lever":-7.6,"latch":-6.6,"notch":-7.2,"paper":-6.9,
@@ -21,7 +26,7 @@ const TRIM={"touch":-8.0,"lever":-7.6,"latch":-6.6,"notch":-7.2,"paper":-6.9,
 const SPACING={"touch":.154,"notch":.116,"paper":.23,"seal":.28,"mail":.34,"atlas":.43,"calendar":1.05}
 const CUE_FLAGS={"plates":"telegraph","founded":"arrival","risk":"alarm","review":"wintered"}
 const LISTENERS={"A":Vector3(-14.7,1.,1.48),"B":Vector3(-.5,1.,3.6),
-	"C":Vector3(13.35,1.,2.5),"E":Vector3(8.2,1.,1.85)}
+	"C":Vector3(13.35,1.,2.5)}
 const SILENT=-88.
 var beds={}
 var samples={}
@@ -52,6 +57,14 @@ var rng=RandomNumberGenerator.new()
 var variants={}
 var blocked={}
 var touch_time=-1.
+var interior:=""
+var had_packet:=false
+var packet_last:=Vector3.ZERO
+var packet_speed:=0.
+
+func office(page:String):
+	# A side sheet retains the district air. Only a full page enters the hall.
+	interior=page if page in DESKS or page in ["research","forecast"] else ""
 
 func setup(silent):
 	demo_silent=silent or DisplayServer.get_name()=="headless"
@@ -65,7 +78,8 @@ func setup(silent):
 		auditions.append(_voice())
 	event=foreground.front()
 	for id in LOOPS:
-		var sample:AudioStreamWAV=load("res://audio/"+id+".wav")
+		var folder="res://audio/ambience/" if id in ADDITIONS else "res://audio/"
+		var sample:AudioStreamWAV=load(folder+id+".wav")
 		var b
 		if id in WIDE:
 			b=AudioStreamPlayer.new()
@@ -110,11 +124,16 @@ func quiet(value: bool):
 	if muted:
 		for p in voices:p.stop()
 		audition=""
-		for k in beds:
-			beds[k].volume_db=SILENT
-			mix[k]=0.
-			beds[k].stop()
+		_stop_beds()
 	_clear_gates()
+
+func _stop_beds():
+	had_packet=false
+	had_train=false
+	for k in beds:
+		beds[k].volume_db=SILENT
+		mix[k]=0.
+		beds[k].stop()
 
 func _clear_gates():
 	blocked.clear()
@@ -124,6 +143,7 @@ func _clear_gates():
 func set_level(key:String,amount:int):
 	if not key in DEFAULTS:return
 	levels[key]=clampi(amount,0,100)
+	if key=="world" and not levels.world:_stop_beds()
 	for p in voices:
 		if p.playing and p.get_meta("section")==key:
 			if levels[key]==0:p.stop()
@@ -239,6 +259,8 @@ func events(s,monthly:bool):
 func reset(s):
 	watched=s.flags.duplicate()
 	last_event=""
+	had_packet=false
+	had_train=false
 	_clear_gates()
 	for p in voices:
 		if p.playing:p.set_meta("release",true)
@@ -273,7 +295,23 @@ func _source(key,amount,at:Vector3,spread=.5):
 	var inside=1.-smoothstep(.31,.93+spread*.32,radius)
 	var close=lerpf(.72,1.55,proximity)*lerpf(1.,.57,smoothstep(.09,.71,radius))
 	var audible=lerpf(.08+spread*.23,1.,inside)
-	field[key]=[amount*audible*lerpf(close,1.,spread*.59),clampf(rel.x*2.,-.98,.98)*(1.-.58*spread)]
+	# Close, bright sounds disappear sooner than the darker engine or a whole
+	# waterfront. Moving boats can leave the frame by several camera widths.
+	if key in MOVING:
+		audible*=1.-smoothstep(.54,1.2+spread*.9,radius)
+	if key in ["wash","valves","orrery"]:
+		audible*=lerpf(.69,1.11,proximity)*lerpf(.44,1.,inside)
+	var gain=amount*audible*lerpf(close,1.,spread*.59)
+	if gain<.0001:return
+	var side=clampf(rel.x*2.,-.98,.98)*(1.-.58*spread)
+	if field.has(key):
+		# One bed for several groups of the same kind. Pan around the acoustic
+		# centre of mass, so an outlying camp cannot silence the station.
+		var old=field[key]
+		var total=gain*gain+old[0]*old[0]
+		side=lerpf(old[1],side,gain*gain/total)
+		gain=sqrt(total)
+	field[key]=[gain,side]
 
 func _train(delta,zone,game):
 	if not zone.train or not zone.train.visible:
@@ -295,47 +333,162 @@ func _train(delta,zone,game):
 		_source("wheels",(.337 if high else .412)*powered,p+Vector3(5.6,.5,0),.27)
 	beds.wheels.pitch_scale=lerpf(.905,1.075,smoothstep(0.,6.5,velocity))
 
+func _at(zone,site:String,key:String,amount:float,spread:float,height:float=1.7):
+	if zone.points.has(site):
+		_source(key,amount,zone.points[site]-Vector3.UP*height,spread)
+
+func _rotor(zone,group:String,site:String,key:String,amount:float):
+	var rotors=zone.layout.props.get("group_rotors",{}).get(group,[])
+	if rotors:
+		var r=rotors[0]
+		_source(key,amount,Vector3(r[1],r[2],r[3]),.16)
+	else:
+		_at(zone,site,key,amount,.16)
+
+func _packet(delta,zone,frozen:bool):
+	if frozen or not "ferry" in zone.visible_projects or not zone.points.has("bay_packet"):
+		had_packet=false
+		packet_speed=0.
+		return
+	# Track real displacement, including bend and stops, independently of the
+	# calendar speed. Only horizontal travel drives the paddle splash.
+	var p:Vector3=zone.points.bay_packet-Vector3.UP*2.05
+	var step=Vector2(p.x-packet_last.x,p.z-packet_last.z)
+	if had_packet and delta>.0001:
+		var speed=step.length()/delta
+		if speed>7.:speed=0. # new save, scene or return to mooring
+		packet_speed=lerpf(packet_speed,speed,1.-exp(-delta*6.8))
+	else:packet_speed=0.
+	had_packet=true
+	packet_last=p
+	var way=smoothstep(.10,3.26,packet_speed)
+	var engine=beds.piston
+	engine.pitch_scale=lerpf(.92,1.022,way)
+	_source("piston",.062+.147*way,p+Vector3.UP*.67,.29)
+	if way>.002:
+		# Spray follows the stern on either leg. Its higher frequencies fall
+		# away earlier than the drive below decks.
+		var astern=Vector3(step.x,0.,step.y).normalized()*1.32
+		_source("wash",.196*way,p-astern,.22)
+
+func _works(zone,industry:float,people:float):
+	var built=zone.visible_projects
+	var idle=zone.traffic.public.get("idle",false)
+	if "mill" in built and not idle:
+		var group="bay_engine" if zone.region=="F" else "done_mill"
+		_rotor(zone,group,"mill","flywheel",.178*industry)
+		_at(zone,"mill","valves",.088*industry,.17,2.76)
+	if "mine" in built:
+		_rotor(zone,"done_mine","mine","valves",.117*industry)
+	if "farm" in built and zone.region in ["H","F"]:
+		_rotor(zone,"done_farm","farm","windmill",.098*industry)
+	if "depot" in built:_at(zone,"depot","platform",.057*people,.32)
+	if "town" in built and zone.region in ["F","K"]:
+		_at(zone,"town","platform",.088*people,.47,3.2)
+	if "camp" in built and "town" not in built:
+		_at(zone,"camp","platform",.033*people,.31)
+	# The arcades add pedestrians only where leases have actually filled.
+	for plot in built:
+		if plot.begins_with("block") and built[plot]=="market":
+			_at(zone,plot,"platform",.046*people,.30,2.85)
+	for job in zone.site_jobs:
+		if job=="hub" and "depot" in zone.site_jobs:continue
+		_at(zone,job,"rafters",.064*industry,.32)
+		_at(zone,job,"platform",.051*people,.27)
+
+func _post(zone,people:float):
+	if "station" in zone.visible_projects:
+		_at(zone,"station","platform",.126*people,.32,3.4)
+	elif not "station" in zone.site_jobs:
+		_at(zone,"station","rafters",.147,.28,2.87)
+
+func _observatory(zone,night:float):
+	if "observatory" in zone.visible_projects:
+		_at(zone,"observatory","orrery",.089+night*.024,.24)
+	elif not "observatory" in zone.site_jobs:
+		_at(zone,"armillary" if zone.region=="J" else "plate","rafters",.094,.3)
+
 func _spatial(delta,zone,camera,game):
 	lens=camera
 	viewport_size=get_viewport().get_visible_rect().size
 	proximity=1.-smoothstep(12.,58.,camera.size)
-	if zone==null:
-		field={"study":[.093,0.]}
+	field.clear()
+	if interior or zone==null:
+		# The measured room stays on the same playback head when changing
+		# documents. No turn or hammer sound is generated by entering here.
+		field.study=[.093 if not interior else .104,0.]
+		if interior in ["research","forecast"]:
+			field.study[0]=.066
+			field.orrery=[.103 if interior=="research" else .077,.19]
+		elif interior=="ending":
+			field.study[0]=.057
 		had_train=false
-		region="W"
+		had_packet=false
+		region="W" if zone==null else zone.region
 		return
 	var id=zone.region
 	var night=zone.atmosphere.night if zone.atmosphere else 0.
 	var industry=1.-.47*night
-	field.clear()
+	var people=1.-.94*night
+	var ice:bool=zone.traffic.public.get("frozen",false)
+	var built=zone.visible_projects
+	var idle=zone.traffic.public.get("idle",false)
 	_train(delta,zone,game)
-	if id in LISTENERS and (id!="C" or zone.groups.done_town.visible):
-		var population=.084 if id in ["A","E"] else .047
-		_source("platform",population*(1.-.94*night),LISTENERS[id],.34)
-	field.valley_wind=[{"A":.124,"B":.217,"C":.19,"D":.262,"F":.164,"G":.19,"I":.248,"J":.211}.get(id,.163)*(1.+.08*night),0.]
+	if id!="F":had_packet=false
+	if id in LISTENERS and (id!="C" or "town" in built):
+		_source("platform",(.084 if id=="A" else .047)*people,LISTENERS[id],.34)
+	var air=WIND.get(id,.163)*(1.+.08*night)
+	# Retain the width of the surrounding hills as the lens comes down, but
+	# leave room for the object in front of the listener.
+	field.valley_wind=[air*lerpf(1.,.74,proximity*proximity),0.]
+	_works(zone,industry,people)
 	match id:
 		"A":
-			_source("quayside",.195,Vector3(2.,0.,-3.),.82)
-			_source("backwater",.081*industry,Vector3(-2.,0.,12.3),.44)
-			_source("flywheel",.155*industry,Vector3(-19.3,2.8,-13.),.12)
-			_source("valves",.052*industry,Vector3(4.6,1.,-1.53),.23)
+			_source("quayside",.191,Vector3(2.,0.,-3.),.82)
+			_source("backwater",(.022 if ice else .081)*industry,Vector3(-2.,0.,12.3),.44)
+			if not idle:
+				_source("valves",.057*industry,Vector3(4.6,1.,-1.53),.23)
+				if "home" in built:_at(zone,"home","flywheel",.107*industry,.15)
 		"B":
 			_source("windmill",.156*industry,Vector3(-6.98,6.2,-14.375),.19)
-			_source("backwater",.13,Vector3(-9.,.35,3.),.75)
+			_source("backwater",.025 if ice else .13,Vector3(-9.,.35,3.),.75)
 		"C":
-			_source("flywheel",.19*industry,Vector3(-18.07,6.,-8.8),.2)
-			_source("valves",.127*industry,Vector3(-8.91,7.,-8.8),.16)
+			# The existing headframe keeps turning independently of the mill.
+			_source("valves",.118*industry,Vector3(-8.91,7.,-8.8),.16)
 		"D":
-			_source("backwater",.154,Vector3(-3.,.1,7.1),.81)
-			if game.s.regions.D.job:_source("valves",.083*industry,zone.points.plate,.26)
-		"F","H":
-			var open=not game.date().ice
-			_source("backwater",.17 if open else .043,zone.points.get("ferry",Vector3.ZERO),.82)
-			if open and "ferry" in zone.visible_projects:_source("steam",.046,zone.points.get("ferry",Vector3.ZERO),.24)
+			_source("backwater",.021 if ice else .116,Vector3(-3.,.1,7.1),.81)
+			_observatory(zone,night)
+		"F":
+			if not ice:
+				_source("backwater",.112 if "ferry" in built else .159,Vector3(-1.85,-.76,8.98),.82)
+			elif "ferry" in built:_at(zone,"ferry","rafters",.064,.29)
+			if "ferry" not in built and "ferry" not in zone.site_jobs:
+				_at(zone,"ferry","rafters",.082,.26)
+			elif "ferry" in built and not ice:
+				_at(zone,"ferry","platform",.063*people,.34)
+			_packet(delta,zone,ice)
+		"G":
+			_at(zone,"bridge","backwater",.023 if ice else .17,.78,5.8)
+			if "bridge" in built or "temp" in built:
+				_at(zone,"bridge" if "bridge" in built else "temp","platform",.048*people,.27)
+			else:_at(zone,"tollhouse","rafters",.083,.25)
+		"H":
+			if ice:_at(zone,"sluice","rafters",.063,.26,3.38)
+			else:_at(zone,"sluice","backwater",.176,.75,3.38)
+			if "ferry" in built and not ice:
+				_at(zone,"ferry","wash",.075,.59)
+				_at(zone,"ferry","platform",.052*people,.31)
+		"I":
+			_post(zone,people)
+		"J":
+			_at(zone,"span","backwater",.012 if ice else .101,.65)
+			_observatory(zone,night)
 		"K":
-			if "mine" in zone.visible_projects:_source("flywheel",.165*industry,zone.points.get("mine",Vector3.ZERO),.17)
-		"G","J":_source("backwater",.102,zone.points.get("bridge",Vector3.ZERO),.76)
-		"L","M":_source("quayside",.216,Vector3(2.,0.,3.),.86)
+			if "mine" not in built and "mine" not in zone.site_jobs:
+				_at(zone,"kiln","rafters",.081,.24)
+		"L","M":
+			_post(zone,people)
+			_at(zone,"causeway" if id=="L" else "quay","quayside",.224,.89)
 	region=id
 
 func tick(delta,zone,camera,game):
@@ -343,13 +496,19 @@ func tick(delta,zone,camera,game):
 	if demo_silent or muted:return
 	_envelopes(delta)
 	_spatial(delta,zone,camera,game)
-	var room=_gain("world")*duck
+	# Avoid additive surges in a crowded district while preserving the
+	# relation of local sources to each other and the foreground voices.
+	var power:=0.
+	for source in field.values():power+=source[0]*source[0]
+	var room=_gain("world")*duck*minf(1.,.356/sqrt(maxf(.0001,power)))
 	for key in LOOPS:
 		var source=field.get(key,[0.,0.])
 		var target=source[0]*room
 		var p=beds[key]
-		var moving=key in ["steam","wheels"]
-		var k=1.-exp(-delta*(5.8 if moving else 2.72))
+		var moving=key in MOVING
+		var rate=5.8 if moving else 2.72
+		if target<mix[key] and (event.playing or audition):rate=maxf(rate,8.)
+		var k=1.-exp(-delta*rate)
 		mix[key]=lerpf(mix[key],target,k)
 		if levels.world==0:mix[key]=0.
 		if mix[key]<.00019 and target<.00019:
