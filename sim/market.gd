@@ -119,6 +119,10 @@ static func run(s,c,r):
 				if stage=="buffer":goal+=bill.buffer
 				exchange(s,c,r,id,k,goal,stage)
 				if stage!="buffer":
+					# A works cannot fire its boiler without fed workers. A
+					# coal-first order may already have used the last wagon.
+					if stage=="factory" and k=="coal":
+						if here.stock.food<r.regions[id].goods.food.basic:continue
 					unseal(here,bill,k,1 if stage=="household" else 2)
 	for id in order:
 		var land=s.regions[id]

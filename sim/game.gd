@@ -1,6 +1,7 @@
 extends RefCounted
 ## One writer. Every player action passes through quote() before it can be
 ## recorded. No display, audio or pacing value participates in the simulation.
+const Annual=preload("res://sim/annual.gd")
 const Calendar=preload("res://sim/calendar.gd")
 const Net=preload("res://sim/network.gd")
 const Expedition=preload("res://sim/expedition.gd")
@@ -68,6 +69,7 @@ func start(seed_value: int) -> bool:
 			"lack":0,"prices":{"food":1,"coal":1},"opened":{"food":0,"coal":0}}
 	Towns.register(s,c)
 	Academy.register(s,c)
+	Annual.register(s)
 	decisions=[]
 	reports=[]
 	events=[]
@@ -186,6 +188,7 @@ func _close(state: Dictionary) -> Dictionary:
 	state.hires={}
 	Expedition.finish(state,c,report)
 	Academy.finish(state,c,report)
+	Annual.account(state,c,report)
 	state.expenses=[]
 	state.spent=0
 	if not state.result:
@@ -194,6 +197,16 @@ func _close(state: Dictionary) -> Dictionary:
 		state.sky=Calendar.next(state.sky,state.month,c)
 	Academy.connect_stations(state,c)
 	return report
+
+func alert_levels()->Dictionary:
+	var urgent={}
+	for d in issues():
+		if d.rank>=70:
+			var severity=2 if d.due==s.month else 1
+			if d.kind=="bridge" and not preview().net[d.route].cap:severity=3
+			if preview().streak>=c.economy.collapse_after or preview().morale<=0:severity=4
+			urgent[d.key]=severity
+	return urgent
 
 func _settle():
 	var report=_close(s)
@@ -204,16 +217,13 @@ func _settle():
 		events.append(line)
 	if s.result:paused=true
 	if report.news and auto_pause:paused=true
+	if not replaying and not s.result and report.month==s.flags.get("review",0):
+		notice="ending"
+		paused=true
 	clear_cache()
 	if not replaying:
 		if auto_pause and not s.result:
-			var urgent={}
-			for d in issues():
-				if d.rank>=70:
-					var severity=2 if d.due==s.month else 1
-					if d.kind=="bridge" and not preview().net[d.route].cap:severity=3
-					if preview().streak>=c.economy.collapse_after or preview().morale<=0:severity=4
-					urgent[d.key]=severity
+			var urgent=alert_levels()
 			for key in urgent:
 				if urgent[key]>_registered.get(key,0):paused=true
 			_registered=urgent

@@ -1,0 +1,102 @@
+{
+  "north": {
+    "1": ["move/G/science", "study/clock", "program/joint"],
+    "2": ["survey/G"],
+    "3": ["build/G/camp"],
+    "4": ["build/G/bridge", "move/D/science"],
+    "5": ["survey/D"],
+    "6": ["build/D/camp", "return/A"],
+    "7": ["build/D/observatory"],
+    "8": ["move/K/science"],
+    "10": ["survey/K"],
+    "11": ["return/A", "build/K/camp"],
+    "12": ["build/K/mine"],
+    "15": ["found/K/industry/2/B/0"],
+    "18": ["pontoon/ac", "hire/ca", "build/ac/repair"],
+    "21": ["build/ck/pave"],
+    "24": ["recognize/C"],
+    "42": ["build/ab/repair", "pontoon/ab"]
+  },
+  "west": {
+    "1": ["move/F/science", "build/A/home", "build/C/bunker"],
+    "2": ["target/C/coal/16", "budget/C/coal/64"],
+    "3": ["survey/F"],
+    "4": ["build/F/camp", "return/A"],
+    "5": ["build/F/ferry"],
+    "6": ["build/F/bunker"],
+    "7": ["found/F/farm/3/A/0", "budget/C/coal/0", "transfer/C/coal/6/F/reserve", "transfer/C/coal/3/F/reserve", "release/F/coal/2"],
+    "8": ["transfer/C/coal/7/F/reserve"],
+    "12": ["build/fb/pave"],
+    "13": ["target/F/coal/8"],
+    "14": ["build/F/farm", "move/K/science"],
+    "16": ["survey/K"],
+    "17": ["return/A"],
+    "18": ["pontoon/ac", "hire/ca", "build/ac/repair"],
+    "23": ["build/K/camp"],
+    "25": ["build/K/mine"],
+    "29": ["build/ck/pave"],
+    "33": ["found/K/industry/2/B/0"],
+    "35": ["recognize/C"],
+    "42": ["build/ab/repair", "pontoon/ab"]
+  },
+  "continent": {
+    "1": ["move/K/science", "study/gauge", "append/insulate", "append/joint", "build/C/mine", "build/B/farm", "build/A/home", "govern/A/guide", "focus/A/transfer", "govern/B/guide", "focus/B/transfer"],
+    "3": ["survey/K"],
+    "4": ["move/M/science", "build/K/camp"],
+    "5": ["survey/M", "build/K/mine"],
+    "6": ["return/A"],
+    "7": ["move/F/science"],
+    "8": ["found/K/industry/2/B/0"],
+    "9": ["survey/F"],
+    "10": ["move/H/science"],
+    "11": ["survey/H", "recognize/C"],
+    "12": ["move/I/science"],
+    "13": ["build/ca/pave"],
+    "14": ["survey/I"],
+    "15": ["move/L/science", "build/ck/pave", "build/F/camp"],
+    "16": ["build/F/farm"],
+    "17": ["survey/L"],
+    "18": ["return/A", "pontoon/ac"],
+    "19": ["build/fb/pave"],
+    "20": ["move/G/science"],
+    "21": ["survey/G"],
+    "22": ["move/D/science", "build/F/ferry"],
+    "24": ["survey/D"],
+    "25": ["move/J/science"],
+    "27": ["survey/J"],
+    "28": ["return/A", "found/F/farm/2/A/0"],
+    "30": ["build/G/camp", "build/M/camp"],
+    "31": ["build/G/bridge", "build/H/camp"],
+    "33": ["build/H/farm", "build/I/camp"],
+    "34": ["build/L/camp", "build/J/camp"],
+    "35": ["build/D/camp"],
+    "37": ["build/dj/pave"],
+    "40": ["build/D/observatory"],
+    "42": ["build/ab/repair", "pontoon/ab"],
+    "44": ["build/J/observatory"]
+  },
+  "repair": {
+    "18": ["build/ac/repair"],
+    "42": ["build/ab/repair"]
+  },
+  "pontoon": {
+    "18": ["pontoon/ac"],
+    "42": ["pontoon/ab"]
+  },
+  "passive": {},
+  "first_only": {
+    "18": ["build/ac/repair"]
+  },
+  "late": {
+    "20": ["hire/ca", "commodity/coal"],
+    "42": ["pontoon/ab"]
+  },
+  "last_chance": {
+    "21": ["hire/ca", "commodity/coal"],
+    "42": ["pontoon/ab"]
+  },
+  "ration": {
+    "1": ["ration"],
+    "18": ["pontoon/ac", "hire/ca", "build/ac/repair"]
+  }
+}

@@ -95,4 +95,29 @@ func _initialize():
 		var t=h.reports[j]
 		print("CRISIS m",t.month," streak=",t.streak," missing=",t.missing," temporary=",t.net.ac.cap," A=",t.regions.A.shortage)
 	check(not h.s.result and h.preview().net.ac.cap==h.c.routes.ac.cap,"full recovery")
+	stranded()
 	finish("MARKET")
+
+func stranded():
+	var west=JSON.parse_string(FileAccess.get_file_as_string("res://tests/winter_routes.json")).west
+	for industry in [false,true]:
+		var g=Game.new(41)
+		for m in range(1,9):
+			for code in west[str(m)]:
+				var cmd=g.read_code(code)
+				issue(g,cmd.op,cmd.id,cmd.arg,cmd.opts)
+			step(g)
+		var f=g.s.regions.F
+		check(f.reserve.coal==16 and f.policy.coal.auto==2,"industrial reserve ready")
+		var snapshot=g.s.duplicate(true)
+		for op in ["budget","release","target"]:
+			check(not g.order(op,"F","coal").is_empty() and g.s==snapshot,"missing amount "+op)
+		issue(g,"commodity","coal")
+		if industry:
+			issue(g,"govern","F","guide")
+			issue(g,"focus","F","industry")
+		step(g)
+		var report=g.reports.back().regions.F
+		var coal=report.goods.coal
+		check(report.goods.food.missing>0 and not coal.worked and report.stopped>0,"factory offline")
+		check(coal.released==3 and coal.stock==0 and f.reserve.coal==13,"release for heating only")

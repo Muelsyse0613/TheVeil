@@ -65,7 +65,7 @@ static func quote(s,c,op,id,arg,opt)->Dictionary:
 		var r=s.regions[id]
 		var cap=capacity(s,c,id,arg)
 		if not cap:return {"error":"需先建造"+c.works[m.goods[arg].store].name+"。"}
-		var amount=opt.get("n",0)
+		var amount=opt.get("n",0 if op=="revoke" else null)
 		if not amount is int:return {"error":"数量须为整数。"}
 		var policy=r.policy[arg]
 		q.scope=c.regions[id].name+"  /  "+c.works[m.goods[arg].store].name
