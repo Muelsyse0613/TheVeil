@@ -96,6 +96,7 @@ static func warehouses(u,item):
 		var manage="reserves/"+k+"/"+item
 		var cap=Dispatch.capacity(s,u.c,k,item)
 		var label="建"+goods.short+"库" if not cap else "%d / %d   ·   "%[land.reserve[item],cap]+m.release[land.policy[item].auto]
+		if land.policy[item].get("idle",false):label="已封存  ·  启用"
 		if land.job.get("id","")==key:label="建设中  ·  %d 月"%land.job.left
 		H.link(u,slot.grow_individual(-8.,-2.,-8.,-2.),manage,label,false,16)
 		if show_notes:

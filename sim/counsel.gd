@@ -175,14 +175,20 @@ static func options(g,d):
 			for edge in s.halts:
 				if k in [g.c.routes[edge].a,g.c.routes[edge].b]:ways.append("halt/"+edge)
 		"funds":
-			if s.academy.main:ways.append("shelve")
-			for edge in s.links:
-				if edge in s.halts or not g.c.routes[edge].has("parallel"):continue
-				if g.quote("halt",edge).get("maint_delta",0)<0:ways.append("halt/"+edge)
+			# Offer cuts that leave traffic alone before suspended links.
 			for loc in g.places("owned"):
 				for item in Dispatch.GOODS:
 					var bill=g.preview().regions[loc].goods[item]
 					if bill.bought:ways.append("budget/"+loc+"/"+item+"/0")
+					if bill.bank or not Dispatch.capacity(s,g.c,loc,item):continue
+					if g.quote("mothball",loc,item).get("maint_delta",0)<0:
+						ways.append("mothball/"+loc+"/"+item)
+			if s.academy.main:ways.append("shelve")
+			if not "gauge" in s.learned and not s.academy.main and s.treasury>=g.c.academy.budget[s.academy.grant].price:
+				ways.append("study/gauge")
+			for edge in s.links:
+				if edge in s.halts:continue
+				if g.quote("halt",edge).get("maint_delta",0)<0:ways.append("halt/"+edge)
 		"civil":ways.append("ration")
 		"petition":ways.append_array(["recognize/"+k,"defer/"+k])
 		"survey":
@@ -192,6 +198,7 @@ static func options(g,d):
 			for key in s.halts:ways.append("halt/"+key)
 	if good:
 		var tag=k+"/"+good
+		if r.policy[good].get("idle",false):ways.append("mothball/"+tag)
 		var current=g.preview().regions[k].goods[good]
 		var needed=current.missing+current.stopped
 		if needed and d.kind in ["supply","ice"]:

@@ -37,6 +37,13 @@ static func offer(u,q):
 		u.btn("send","批准这条研究路线",true)
 		u.btn("cancel","再想一想")
 		return
+	var order=u.hud.controller.draft
+	if not q.error and order.op in ["halt","mothball"]:
+		var v=u.game.trial(order.op+"/"+order.id+"/"+order.arg).after
+		u.row("月底国库","%d → %d 镑"%[u.report.closing,v.closing],u.BURNT)
+		u.row("民生缺粮","%d → %d 批"%[u.report.missing.food,v.missing.food])
+		u.row("民生缺煤","%d → %d 批"%[u.report.missing.coal,v.missing.coal])
+		u.row("工业停工","%d → %d 批"%[u.report.stopped,v.stopped])
 	if q.get("slot","").begins_with("block"):u.row("动工地块",u.Hall.roman(q.extra.lot+1)+" 号街区")
 	if q.cost or q.months:
 		u.row("签发价","%d 镑"%q.cost,u.BURNT)
@@ -165,6 +172,11 @@ static func reserves(u,k,item):
 	u.eyebrow=u.game.region_name(k)+"  /  国家储备"
 	u.heading=u.c.works[good.store].name
 	u.choices(["reserves/"+k+"/food","reserves/"+k+"/coal"],["粮库","煤库"],int(item=="coal"))
+	if cur.get("idle",false):
+		u.para("仓库封存期间不收储。原定目标 %d 批，每月预算 %d 镑。"%[cur.target,cur.budget],17,u.BURNT)
+		u.btn("plan/mothball/"+token,"启用仓库",true)
+		u.pair("supply/"+k,"本地市场","stock/"+item,"各地库存")
+		return
 	if not total:
 		u.para("还没有设立国储。当地有 %d 批民间%s，按市价交易。"%[a.stock[item],good.name],17)
 		if a.job:job(u,k)
@@ -201,6 +213,10 @@ static func reserves(u,k,item):
 	ids=[]
 	for n in 3:ids.append("do/release/"+token+"/"+str(n))
 	u.choices(ids,m.release,cur.auto)
+	if not a.reserve[item]:
+		var idle=u.game.quote("mothball",k,item)
+		if not idle.error:u.btn("plan/mothball/"+token,"封存空库    ·    每月省 %d 镑"%(-idle.maint_delta))
+		else:u.para(idle.error,15,u.SUBTLE)
 	u.para("先保居民和工场，再按预算收储可售余量。开仓当月不会买回。保生产包含居民优先救济。",15,u.SUBTLE)
 	u.pair("supply/"+k,"本地市场","stock/"+item,"各地库存")
 

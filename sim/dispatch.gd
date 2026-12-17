@@ -4,11 +4,11 @@ extends RefCounted
 const Net=preload("res://sim/network.gd")
 const Works=preload("res://sim/works.gd")
 const GOODS=["food","coal"]
-const ORDERS=["target","budget","release","open","transfer","revoke","priority","commodity","hire","halt","ration"]
+const ORDERS=["target","budget","release","open","transfer","revoke","priority","commodity","hire","halt","ration","mothball"]
 
 static func capacity(s,c,k,item)->int:
 	var r=s.regions[k]
-	if not c.markets.goods[item].store in r.built:return 0
+	if not c.markets.goods[item].store in r.built or r.policy[item].get("idle",false):return 0
 	var extra=c.markets.vent if item=="food" and "vent" in s.learned else 0
 	if item=="food" and "wing" in r.built:extra+=c.towns.wing
 	return c.markets.warehouse+extra
@@ -37,13 +37,13 @@ static func quote(s,c,op,id,arg,opt)->Dictionary:
 		if op=="halt":
 			q.title="恢复货运" if id in s.halts else "暂停货运"
 			q.effect="本段所有大宗供给按新状态结算，不改变人员通行条件。"
-			if c.routes[id].has("parallel"):
+			if id in s.links:
 				var copy=s.duplicate(true)
 				var at=Works.location(c,id,"rail")
 				if id in copy.halts:copy.halts.erase(id)
 				else:copy.halts[id]=true
 				q.maint_delta=Works.maintenance(copy,c,at)-Works.maintenance(s,c,at)
-				q.effect+=" 支线封存期间免维护费。本月维护开支变化 %+d 镑。"%q.maint_delta
+				q.effect+=" 停运期间免本段增建部分的维护费，每月变化 %+d 镑。"%q.maint_delta
 		else:
 			if not e.cap:return {"error":"断路或封冻时不能征用。"}
 			if id in s.hires:return {"error":"本月已经征用。"}
@@ -64,6 +64,23 @@ static func quote(s,c,op,id,arg,opt)->Dictionary:
 		if not id in s.regions or not s.regions[id].owned or not arg in GOODS:return {"error":"无法在此处办理收储。"}
 		var r=s.regions[id]
 		var cap=capacity(s,c,id,arg)
+		var store=m.goods[arg].store
+		var closed=r.policy[arg].get("idle",false)
+		if op=="mothball":
+			if not store in r.built:return {"error":"需要已经建成的国家仓库。"}
+			if arg=="food" and r.job.get("id","")=="wing":return {"error":"粮库正在扩建。"}
+			if r.reserve[arg]:return {"error":"仓里还有储备，需先开仓或调出。"}
+			for w in s.transfers:
+				if w.dest==id and w.good==arg and not w.relief:return {"error":"已有调拨单要求本库收货。"}
+			var copy=s.duplicate(true)
+			copy.regions[id].policy[arg].idle=not closed
+			q.maint_delta=Works.maintenance(copy,c,id)-Works.maintenance(s,c,id)
+			q.scope=c.regions[id].name+"  /  "+c.works[store].name
+			q.title=("启用" if closed else "封存")+c.works[store].name
+			q.effect="本月起按原定目标收储，恢复仓库维护。" if closed else "停收国储，停止支付本库维护费。保留目标和预算，随时可重新启用。当地民间交易照常进行。"
+			q.effect+=" 本月维护开支变化 %+d 镑。"%q.maint_delta
+			return q
+		if closed:return {"error":"国储仓库已封存，请先启用。"}
 		if not cap:return {"error":"需先建造"+c.works[m.goods[arg].store].name+"。"}
 		var amount=opt.get("n",0 if op=="revoke" else null)
 		if not amount is int:return {"error":"数量须为整数。"}
@@ -112,6 +129,10 @@ static func issue(s,op,id,arg,opt,q):
 			if s.halts.has(id):s.halts.erase(id)
 			else:s.halts[id]=true
 		"hire":s.hires[id]=true
+		"mothball":
+			var policy=s.regions[id].policy[arg]
+			if policy.get("idle",false):policy.erase("idle")
+			else:policy.idle=true
 		"transfer":s.transfers.append(q.warrant)
 		"revoke":
 			for i in range(s.transfers.size()-1,-1,-1):

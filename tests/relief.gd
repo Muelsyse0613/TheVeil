@@ -152,4 +152,127 @@ func _initialize():
 	industry()
 	industry(true)
 	branch()
+	empty_store()
+	deficit()
 	finish("RELIEF")
+
+# Expansion without sufficient recurring income. All projects use the normal order API.
+const OVERBUILD={
+	1:["build/A/home","build/B/farm","build/C/mine","study/vent","move/G/science"],
+	2:["survey/G"],
+	3:["build/ca/pave","build/ba/pave","move/D/science"],
+	5:["study/insulate","survey/D"],
+	6:["move/J/science"],
+	8:["survey/J"],
+	9:["move/K/science"],
+	10:["survey/K"],
+	11:["move/M/science"],
+	12:["survey/M"],
+	13:["return/A"],
+	14:["move/L/science"],
+	16:["survey/L"],
+	17:["move/F/science"],
+	18:["build/ac/repair","survey/F"],
+	19:["move/H/science"],
+	20:["survey/H"],
+	21:["move/I/science"],
+	23:["survey/I"],
+	24:["return/A"],
+	42:["build/ab/repair"],
+	65:["build/G/camp"],
+	66:["build/K/camp"],
+	67:["build/H/camp"],
+	68:["build/I/camp"],
+	69:["build/M/camp"],
+	70:["build/L/camp"],
+	71:["build/F/camp"],
+	72:["build/J/camp"],
+	73:["build/D/camp"],
+	74:["build/G/bridge"],
+	75:["build/F/ferry"],
+	76:["build/H/ferry"],
+	77:["build/M/station"],
+	78:["build/L/station"],
+	79:["build/I/station"],
+	80:["build/K/mine"],
+	81:["build/H/farm"],
+	82:["build/F/farm"],
+	83:["build/ag/pave"],
+	84:["build/fb/pave"],
+	85:["build/ck/pave"],
+	86:["build/hf/pave"],
+	87:["build/ih/pave"],
+	88:["build/if/pave"],
+	89:["build/gh/pave"],
+	90:["build/gb/pave"],
+	91:["build/gc/pave"],
+	92:["build/dj/pave"],
+	93:["build/jk/pave"],
+	94:["build/bl/pave"],
+	95:["build/lf/pave"],
+	96:["build/am/pave"],
+	97:["build/mc/pave"],
+	98:["build/mk/pave"],
+	99:["build/A/granary"],
+	100:["build/B/granary"],
+	101:["build/A/bunker"],
+	102:["build/B/bunker"],
+	103:["build/C/granary"],
+	110:["govern/A/guide","focus/A/industry","govern/B/guide","focus/B/industry","study/gauge"]
+}
+
+func empty_store():
+	var g=Game.new()
+	month(g,["build/A/bunker","build/C/bunker","build/ba/pave"])
+	month(g,["target/C/coal/16","budget/C/coal/64"])
+	var dest=g.s.regions.A
+	check(g.s.regions.C.reserve.coal>0 and not dest.reserve.coal,"origin full, destination empty")
+	check(g.order("mothball","C","coal")!="","no sequestration of goods")
+	command(g,"transfer/C/coal/1/A/reserve")
+	check(g.order("mothball","A","coal")!="","keep receiving warehouse")
+	command(g,"revoke/C/coal")
+	command(g,"target/A/coal/12")
+	var base=g.preview()
+	var q=g.trial("mothball/A/coal")
+	check(not q.quote.error and q.after.maint==base.maint-1,"preview saves a pound")
+	command(g,"mothball/A/coal")
+	check(g.preview()==q.after and not g.preview().regions.A.goods.coal.bought,"do not fill inactive store")
+	check(g.order("transfer","C","coal",{"n":1,"to":"A","relief":false})!="","deny incoming")
+	check(g.order("target","A","coal",{"n":8})!="","cannot edit idle warehouse")
+	check(not g.quote("transfer","C","coal",{"n":1,"to":"A","relief":true}).error,"relief still available")
+	command(g,"mothball/A/coal")
+	check(g.preview()==base and dest.policy.coal.target==12,"resume all policies")
+	var fee=g.preview().maint
+	command(g,"halt/ba")
+	check(g.preview().net.ba.foot and not g.preview().net.ba.cap and g.preview().maint==fee-1,"road not freight")
+	command(g,"halt/ba")
+	check(g.preview().maint==fee,"restart road")
+	step(g)
+
+func deficit():
+	var g=Game.new(41)
+	for i in range(1,111):month(g,OVERBUILD.get(i,[]))
+	check(g.s.treasury<0 and g.preview().lab.hold and g.issue("funds"),"maintenance trap")
+	var baseline=g.s.treasury
+	var savings=[]
+	for j in 24:
+		var r=g.preview()
+		var target=r.base+r.maint+7
+		if r.tax>=target:break
+		var chosen=""
+		for code in Advice.options(g,g.issue("funds")):
+			if not code.begins_with("mothball/") and not code.begins_with("halt/"):continue
+			var trial=g.trial(code)
+			if trial.quote.error:continue
+			var b=trial.after
+			if b.tax>=r.tax and b.missing==r.missing and b.stopped==r.stopped and b.maint<r.maint:
+				chosen=code
+				break
+		if not chosen:break
+		savings.append(chosen)
+		command(g,chosen)
+	print("MAINTENANCE before=",baseline," costs=",g.preview().base+g.preview().maint," tax=",g.preview().tax," cuts=",savings)
+	check(g.preview().tax>g.preview().base+g.preview().maint,"viable monthly income")
+	step(g,20)
+	print("MAINTENANCE after=",g.s.treasury," tech=",g.s.learned)
+	check(not g.s.result and g.s.treasury>0 and g.s.learned.has("gauge"),"return to balanced accounts and finish studies")

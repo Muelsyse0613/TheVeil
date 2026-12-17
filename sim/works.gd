@@ -83,11 +83,12 @@ static func maintenance(s: Dictionary,c: Dictionary,k: String)->int:
 	var r=s.regions[k]
 	var value=0
 	for p in r.built:
+		if p in ["granary","bunker","wing"] and r.policy["coal" if p=="bunker" else "food"].get("idle",false):continue
 		if p in c.works:value+=c.works[p].maint
 	for edge in s.links:
 		var line=c.routes[edge]
 		if (line.a if line.b=="A" else line.b)!=k:continue
-		if line.has("parallel") and edge in s.halts:continue
+		if edge in s.halts:continue
 		var kind=s.links[edge]
 		value+=c.works[kind].maint
 		if kind=="signal" and line.has("parallel"):value+=c.works.rail.maint

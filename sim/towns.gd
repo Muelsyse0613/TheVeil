@@ -121,6 +121,7 @@ static func quote(s,c,op,k,arg,opt)->Dictionary:
 			if wing:
 				if not civ.quay or not k in t.quay or "wing" in r.built:return {"error":"需先为粮库留出空闲河岸。"}
 				if not "granary" in r.built:return {"error":"需先建成国家粮库。"}
+				if r.policy.food.get("idle",false):return {"error":"请先启用粮库。"}
 				index=t.quay[k]
 				arg="wing"
 			elif civ.mode!="take" or not arg in STREETS:return {"error":"请先接管街区建设。"}

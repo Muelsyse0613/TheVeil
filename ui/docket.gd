@@ -240,15 +240,17 @@ static func name_for(u,cmd,q):
 		"halt":return ("启用" if cmd.id in u.s.halts else "封存")+u.c.routes[cmd.id].name
 		"build":return q.scope+"  ·  "+q.title if cmd.arg!="repair" else q.title
 		"transfer":return u.game.region_name(cmd.id)+"  ·  "+q.title
+		"mothball":return u.game.region_name(cmd.id)+"  ·  "+q.title
 		"budget":return u.game.region_name(cmd.id)+"暂停收储"+u.c.markets.goods[cmd.arg].name
 	return q.title
 
 static func when(u,cmd,q):
+	if cmd.op=="study":return "本月起拨款"
 	if cmd.op=="defer":return "半年后再议"
 	if cmd.op=="hire":return "仅限本月"
 	if cmd.op=="pontoon":return "下月起共 %d 月"%q.duration
 	if q.months:return "%d 月后完成"%q.months
-	if cmd.op=="halt" and q.get("maint_delta",0):return "月维护 %+d"%q.maint_delta
+	if cmd.op in ["halt","mothball"] and q.get("maint_delta",0):return "月维护 %+d"%q.maint_delta
 	return "本月生效"
 
 static func cases(u,d):
@@ -266,7 +268,8 @@ static func cases(u,d):
 			continue
 		var item={"error":"","title":name_for(u,cmd,q),"term":when(u,cmd,q),"data":preview.after,"code":code,
 			"price":q.cost,"note":q.effect,"benefit":false}
-		if cmd.op=="target":
+		if cmd.op=="study":item.note=u.c.tech[cmd.id].effect
+		elif cmd.op=="target":
 			var line=preview.after.regions[cmd.id].goods[cmd.arg]
 			item.note="按现有预算，可收储 %d 批，支付 %d 镑。"%[line.bought,line.cost]
 		elif cmd.arg=="repair":item.note="委托当地承包商永久修桥。施工期间仍需安排救援。"
