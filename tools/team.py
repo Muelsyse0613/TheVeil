@@ -12,10 +12,11 @@ SCOPES = {
     'chart': ['art/atlas02/*', 'tools/cartography/*', 'scenes/world/plate.gd*',
               'tests/plate.gd*', 'docs/02/CARTOGRAPHY.md'],
     'elm': ['tools/model/elm*.py', 'art/models/region_F.*', 'art/models/elm*',
-            'scenes/regions/elm_river.gd*', 'docs/02/ELM.md'],
+            'scenes/regions/elm_river.gd*', 'tests/elm.gd*', 'docs/02/ELM.md'],
     'frontier': ['tools/model/frontier*.py', 'art/models/region_[GHIJKLM].*',
-                 'art/models/frontier*', 'docs/02/FRONTIER.md'],
-    'annex': ['tools/model/annex*.py', 'art/models/annex*', 'docs/02/ANNEX.md'],
+                 'art/models/frontier*', 'tests/frontier.gd*', 'docs/02/FRONTIER.md'],
+    'annex': ['tools/model/annex*.py', 'art/models/annex*', 'tests/annex.gd*', 'docs/02/ANNEX.md'],
+    'sound': ['audio/soundscape.gd', 'audio/ambience*', 'tools/ambience*.py', 'tests/acoustics.gd*', 'docs/02/SOUND.md'],
     'integration': []
 }
 
