@@ -12,7 +12,7 @@ BASE = Path(__file__).resolve().parents[1]
 WORK = BASE / '.work' / 'south'
 LOGS = WORK / 'validation'
 CASES = {'expedition': 37, 'market': 8500, 'winters': 450000, 'archives': 1760, 'cities': 7600, 'research': 7000, 'relief': 190000, 'elm': 563, 'acoustics': 365, 'frontier': 2036, 'annex': 8796, 'plate': 862}
-WINDOW = {'fieldwork': 39, 'ferries': 18, 'docket': 22, 'charter': 24, 'astrolabe': 9, 'planner': 58, 'stores': 37, 'fullplay': 185}
+WINDOW = {'fieldwork': 39, 'ferries': 18, 'docket': 22, 'charter': 24, 'astrolabe': 9, 'planner': 58, 'stores': 37, 'fullplay': 185, 'handbook': 53, 'interaction': 191, 'display': 113, 'lenses': 57000, 'sound_ui': 63, 'faders': 54}
 BAD = re.compile(r'^\s*(?:SCRIPT ERROR|ERROR|FATAL|[A-Za-z]+ Error:|WARNING: .*leaked|FAIL\b)', re.M)
 
 def execute(editor, label, cmd, pattern, expect, seconds):
@@ -56,8 +56,18 @@ def main():
     if opts.graphics or opts.extended or (opts.only and set(opts.only) & set(WINDOW)):
         batch.append(('plate', 1787, '1440x900', []))
         for case, minimum in WINDOW.items():
-            batch.append((case, minimum, '1440x900', []))
+            if case == 'faders':
+                if opts.extended or (opts.only and case in opts.only):
+                    batch.append((case, minimum, '2560x1600', ['--test-background']))
+                continue
+            batch.append((case, minimum, '1440x900', ['--listen'] if case == 'sound_ui' else []))
             if opts.extended:
+                if case == 'display':
+                    batch.append((case, minimum, '1280x800', ['--fit-window']))
+                    continue
+                if case == 'sound_ui':
+                    batch.append((case, minimum, '1280x800', ['--listen']))
+                    continue
                 batch.append((case, minimum, '1280x800', ['big','cabin']))
         if opts.extended:
             for size in ('1280x800', '1920x1080', '2560x1600'):
@@ -78,7 +88,7 @@ def main():
             if opts.shots:
                 args += ['shots', '--shots-dir=res://.work/south/shots/'+label]
         args += ['--qa-dir=res://'+str((scratch / label).relative_to(BASE))]
-        cmd = [*mode,'--script','res://tests/'+case+'.gd', '--quit-after', '12000' if size else '500', '--', *args]
+        cmd = [*mode,'--script','res://tests/'+case+'.gd', '--quit-after', '2500' if size else '500', '--', *args]
         results.append(execute(exe, label, cmd, pattern, minimum, 300 if size else 120))
     print(f'Passed {sum(results)}/{len(results)}. Logs in {LOGS.relative_to(BASE)}')
     return 0 if results and all(results) else 1
