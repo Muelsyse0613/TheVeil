@@ -1,0 +1,45 @@
+;FFMETADATA1
+title=天幕 · 北线回电　原声试听
+album=天幕 · 北线回电
+artist=天幕
+comment=Godot 游戏内立体声混音，按原比例增加 8 dB 并在首尾淡入淡出。
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=5580
+title=拆信、翻账与点选
+[CHAPTER]
+TIMEBASE=1/1000
+START=5580
+END=11400
+title=调速、展图与签发
+[CHAPTER]
+TIMEBASE=1/1000
+START=11400
+END=15100
+title=首次回电与重读
+[CHAPTER]
+TIMEBASE=1/1000
+START=15100
+END=24000
+title=列车进站与码头
+[CHAPTER]
+TIMEBASE=1/1000
+START=24000
+END=29000
+title=矿场与蒸汽机
+[CHAPTER]
+TIMEBASE=1/1000
+START=29000
+END=34000
+title=断供预警
+[CHAPTER]
+TIMEBASE=1/1000
+START=34000
+END=39900
+title=北线汽笛
+[CHAPTER]
+TIMEBASE=1/1000
+START=39900
+END=52350
+title=钢琴、中提琴与大提琴

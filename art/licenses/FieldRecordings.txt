@@ -1,0 +1,126 @@
+North Line | Recording credits
+
+Sound design and original ending cues by the North Line project.
+The following excerpts and measured impulse responses are licensed CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+Public HQ renditions on Freesound, edited and mixed offline.
+
+Wood_Knocks_Muffled_1.aif | RutgerMuller
+https://freesound.org/people/RutgerMuller/sounds/104002/
+
+turning pages book slow quickly.wav | jephwallace
+https://freesound.org/people/jephwallace/sounds/318615/
+
+Inside a traditional Dutch windmill, 2 | pcwvdmark
+https://freesound.org/people/pcwvdmark/sounds/345846/
+
+Antique fireplace clock bell one strike | Kinoton
+https://freesound.org/people/Kinoton/sounds/347139/
+
+Forest, Winter, Light Wind | Kinoton
+https://freesound.org/people/Kinoton/sounds/352436/
+
+Typewriter - single key - type 3.wav | yottasounds
+https://freesound.org/people/yottasounds/sounds/380136/
+
+Typewriter - single key - type 2.wav | yottasounds
+https://freesound.org/people/yottasounds/sounds/380137/
+
+Typewriter - single key - type 1.wav | yottasounds
+https://freesound.org/people/yottasounds/sounds/380138/
+
+traditional stamp.wav | I.fekry
+https://freesound.org/people/I.fekry/sounds/470710/
+
+R20-46-Train Wheels Clicking on Tracks.wav | craigsmith
+https://freesound.org/people/craigsmith/sounds/480826/
+
+Mechanical Switch | Crinkem
+https://freesound.org/people/Crinkem/sounds/496328/
+
+Recording - Steam Train moving past | Dan_AudioFile
+https://freesound.org/people/Dan_AudioFile/sounds/574786/
+
+Paper, book, turning, flipping pages, 2011.wav | TRP
+https://freesound.org/people/TRP/sounds/577292/
+
+Closing an Old Book | Kawgrim
+https://freesound.org/people/Kawgrim/sounds/584868/
+
+IR_LivingRoom_5m_Stereo.wav | Nox_Sound
+https://freesound.org/people/Nox_Sound/sounds/585743/
+
+Knocking on wood.wav | Elandre01
+https://freesound.org/people/Elandre01/sounds/594389/
+
+Small Crowd Walla | IENBA
+https://freesound.org/people/IENBA/sounds/653920/
+
+Waves Lapping Shore. | Tom_Kaszuba
+https://freesound.org/people/Tom_Kaszuba/sounds/659002/
+
+Room tone with rain outside | not_yr
+https://freesound.org/people/not_yr/sounds/665087/
+
+S24-11 Steam train whistles; pulls out.wav | craigsmith
+https://freesound.org/people/craigsmith/sounds/675313/
+
+d_s478_idlesteamhiss.wav | relwin
+https://freesound.org/people/relwin/sounds/686057/
+
+sweet wind in automn foliage | bruno.auzet
+https://freesound.org/people/bruno.auzet/sounds/718411/
+
+6.37s Stairwell Reverb IR | djericmark
+https://freesound.org/people/djericmark/sounds/731459/
+
+Small Boat Wake on River lapping under Wooden Boardwalk | Alex_hears_things
+https://freesound.org/people/Alex_hears_things/sounds/758858/
+
+Papers Turning in Leather book | YourDarlingFluff
+https://freesound.org/people/YourDarlingFluff/sounds/767085/
+
+Brass_Switches_and_Levers_Steampunk/Dieslpunk | SoundsofTheMachine
+https://freesound.org/people/SoundsofTheMachine/sounds/797930/
+
+Victorian steam-driven beam engine | pnwheeler
+https://freesound.org/people/pnwheeler/sounds/832099/
+
+valve and steam release sounds | pnwheeler
+https://freesound.org/people/pnwheeler/sounds/832100/
+
+windy roomtone ile callot | bruno.auzet
+https://freesound.org/people/bruno.auzet/sounds/837996/
+
+Walla Teatro | Mariayolanda511
+https://freesound.org/people/Mariayolanda511/sounds/850562/
+
+Train Steam Whistle, Distant | CHallSmith
+https://freesound.org/people/CHallSmith/sounds/870877/
+
+Live instrument samples | VSCO 2 Community Edition, CC0 1.0
+Versilian Studios LLC | https://versilian-studios.com/vsco-community/
+Upright Piano recorded by Simon Dalzell (Ivy Audio), winter 2015-16.
+Cello Section and Viola Section, sustained soft dynamics.
+https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+These samples are used in three original arrangements.
+
+Keys/Upright Piano/Player_dyn1_rr1_006.wav
+Keys/Upright Piano/Player_dyn1_rr1_008.wav
+Keys/Upright Piano/Player_dyn1_rr1_010.wav
+Keys/Upright Piano/Player_dyn1_rr1_012.wav
+Keys/Upright Piano/Player_dyn1_rr1_014.wav
+Keys/Upright Piano/Player_dyn1_rr1_016.wav
+Keys/Upright Piano/Player_dyn1_rr1_018.wav
+Keys/Upright Piano/Player_dyn1_rr1_020.wav
+Keys/Upright Piano/Player_dyn1_rr1_022.wav
+Keys/Upright Piano/Player_dyn1_rr1_024.wav
+Keys/Upright Piano/Player_dyn1_rr1_026.wav
+Strings/Cello Section/susvib/susvib_G1_v1_1.wav
+Strings/Cello Section/susvib/susvib_D2_v1_1.wav
+Strings/Cello Section/susvib/susvib_A2_v1_1.wav
+Strings/Cello Section/susvib/susvib_F2_v1_1.wav
+Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav
+Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav
+Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav
+Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav

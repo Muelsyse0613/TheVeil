@@ -1,0 +1,101 @@
+{
+  "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+  "license": "CC0-1.0",
+  "notes": [
+    {
+      "key": "p33",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_006.wav",
+      "sha256": "485d6822e74b73f6bb38ff221fd7c4b55316c5653cf10d1edfcf471a32adf3dd"
+    },
+    {
+      "key": "p37",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_008.wav",
+      "sha256": "3b4cdd096b01b23a81b2ad8ad880c409c8a78d69cd0306fe9bf66795cd62acca"
+    },
+    {
+      "key": "p41",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_010.wav",
+      "sha256": "6bdbe8457f7b921ddfd2456aa5dd5932e60a687ca6fb255b3b80ffc6eecbd199"
+    },
+    {
+      "key": "p45",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_012.wav",
+      "sha256": "16be23a8378185f1b392600d3fa800a206945543866548640f7573534f76faf2"
+    },
+    {
+      "key": "p49",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_014.wav",
+      "sha256": "f3d00b63bb178680fdd4d9ed7ea43d1df1cf29e00b567ccb022c2bd411a20607"
+    },
+    {
+      "key": "p53",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_016.wav",
+      "sha256": "f1a3a542cf70a13aa865ce130d50d72cd735449e605d1c5a45dc06b5a60b27fd"
+    },
+    {
+      "key": "p57",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_018.wav",
+      "sha256": "01387cb5318c5abf11410ae8e2f4ef6aa83ec03254b4bccfe865aba262a2e412"
+    },
+    {
+      "key": "p61",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_020.wav",
+      "sha256": "08242e8d1c865c8cdc794cc7921d3d9663bedb5a12bfefe0de13aaa86fd23133"
+    },
+    {
+      "key": "p65",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_022.wav",
+      "sha256": "660e57ad8fd868ed9c56fe36e4862a6aff1cb65b7838a568d4c4f2f0865ad1ab"
+    },
+    {
+      "key": "p69",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_024.wav",
+      "sha256": "916c3ec2d61fb421e74fb4866ef75d3ef17e9d88e9dc858da24159846489d33f"
+    },
+    {
+      "key": "p73",
+      "path": "Keys/Upright Piano/Player_dyn1_rr1_026.wav",
+      "sha256": "254be5d34270e5eb78bbda3f7425c3e82b9596845db2c065b13179f23c23196b"
+    },
+    {
+      "key": "cG1",
+      "path": "Strings/Cello Section/susvib/susvib_G1_v1_1.wav",
+      "sha256": "9e5d24e8e28d6c7f650f9bb2b33d43c13e341a8bd33124c64e23881378b181ba"
+    },
+    {
+      "key": "cD2",
+      "path": "Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+      "sha256": "e8640dec9febc6e39fcf06b19d2c95a85d5ff8c38f13c9879e69f551eaf38ab8"
+    },
+    {
+      "key": "cA2",
+      "path": "Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+      "sha256": "c97a003184fdcb153d6b6c0bae8d82a90592a1b04b06bd7caaeda8b9776d5284"
+    },
+    {
+      "key": "cF2",
+      "path": "Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+      "sha256": "162054eab4ba118924f8f8986cf1b17ccfd65211d1945743ffbae30b4953f901"
+    },
+    {
+      "key": "vB2",
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav",
+      "sha256": "ad96d747c5125adec8f069c49091ee3ba937efd4a5b909d3c4938f17e3c8513d"
+    },
+    {
+      "key": "vD3",
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav",
+      "sha256": "61ab4cfc0ea90c683433a7c50b3bb4fa86a81c9d4854589562707d54ed028349"
+    },
+    {
+      "key": "vF3",
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav",
+      "sha256": "7a37f00ecb58fcaa5c32427a5ffb30950787b40c247409a8e18cfe0880955fd8"
+    },
+    {
+      "key": "vA3",
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav",
+      "sha256": "7cea6482a8f67536e3108f01b688d54d198e5820ffcd0ac5a49652d38f6ec065"
+    }
+  ]
+}

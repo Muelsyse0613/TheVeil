@@ -1,0 +1,50 @@
+extends "res://tests/player.gd"
+## Capture the two dashboards under one and the same clock, lens and inventory.
+func compare(tag):
+	var pose=main.camera.transform
+	var state=main.game.s.duplicate(true)
+	for a in ["field","cabin"]:
+		if main.hud.skin!=a:await key(KEY_F3)
+		await snap(a+"-"+tag)
+		expect("主题",a,main.hud.skin)
+		expect("镜头",true,pose.is_equal_approx(main.camera.transform))
+		expect("换肤不改库存",state,main.game.s)
+	if main.hud.skin!="field":await key(KEY_F3)
+func _run():
+	main=load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	label="DESK"
+	interactive=true
+	await frames(10)
+	if "big" in OS.get_cmdline_user_args():
+		await b("menu")
+		await b("settings",true)
+		await b("scale/3",true)
+		await close_page()
+	print("Viewport ",root.size," logical ",main.hud.size," scale ",root.get_screen_transform().get_scale())
+	await compare("harbour")
+	await b("map")
+	await frames(17)
+	await compare("atlas")
+	await b("open_mail")
+	await compare("telegram")
+	await b("locate/D",true)
+	await compare("pass")
+	await b("order/survey",true)
+	await snap("field-writ")
+	await b("confirm/survey",true)
+	await close_page()
+	await key(KEY_F3)
+	await b("next")
+	await frames(88)
+	await compare("response")
+	await close_page()
+	await compare("lit")
+	await b("menu")
+	await b("skin/cabin",true)
+	await b("settings",true)
+	await b("skin/field",true)
+	await close_page()
+	expect("回切",main.hud.skin,"field")
+	print("DESKS inputs=",inputs," checks=",checks," errors=",errors)
+	quit(1 if errors else 0)

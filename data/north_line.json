@@ -1,0 +1,44 @@
+{
+  "scenario": "north_line",
+  "version": 1,
+  "algorithm": 1,
+  "calendar": {"year": 17, "start": 4, "months": 18, "days": 30, "seconds": 3.0, "heating": [11,12,1,2,3], "speeds": [0.5,1,2,3,5]},
+  "seeds": [41,44,48,1729],
+  "veil": {"draws": 4, "earliest": 3, "range": 15, "strength": 15, "spread": 23,
+    "limits": [15,35], "grade": ["澄明","薄幕","浓幕"], "loss": [0,2,5], "fuel": [0,2,4],
+    "forecast": ["目测天光","底片星历","两地联测"], "reach": [1,3,6], "width": [24,12,6], "joint_after": 2},
+  "regions": {
+    "A":{"name":"灯港","role":"首府 · 南岸港湾","owner":"home","x":48,"y":75},
+    "B":{"name":"穗谷","role":"农业城 · 西部河谷","owner":"home","x":19,"y":57},
+    "C":{"name":"铁松岭","role":"矿区 · 东部山麓","owner":"home","x":80,"y":62},
+    "D":{"name":"镜山口","role":"旧驿 · 南北分水岭","owner":"home","x":52,"y":39},
+    "E":{"name":"北汀","role":"邻国 · 北岸铁路局","owner":"north","x":64,"y":15}
+  },
+  "sites":{"home":"boiler","farm":"field","hub":"yard","town":"valley","survey":"pass","plate":"ruin","ad":"south","de":"north"},
+  "routes":{
+    "ab":{"name":"穗谷至灯港","from":"B","to":"A","capacity":10,"commodity":"grain"},
+    "ac":{"name":"铁松岭至灯港","from":"C","to":"A","capacity":10,"commodity":"fuel"},
+    "ad":{"name":"南段 · 灯港至镜山口","from":"A","to":"D","capacity":4},
+    "de":{"name":"北段 · 镜山口至北汀","from":"D","to":"E","capacity":4}
+  },
+  "projects":{
+    "home":{"name":"供热管网","region":"A","crew":"civil","cost":4,"months":2,"fuel_saved":2,"effect":"修缮老旧管道，灯港每月少耗 2 批燃料。"},
+    "farm":{"name":"蒸汽温室","region":"B","crew":"civil","cost":5,"months":2,"extra_grain":3,"fuel_cost":1,"effect":"穗谷每月增产 3 批粮，灯港每月多付 1 批供热燃料。"},
+    "hub":{"name":"货站扩建","region":"B","crew":"civil","cost":3,"months":1,"capacity":4,"effect":"穗谷货运上限从 10 增至 14 批。余粮充足时能提前备冬。"},
+    "town":{"name":"谷底设镇","region":"C","crew":"civil","cost":5,"months":2,"extra_fuel":2,"capacity":4,"grain_cost":1,"effect":"月产煤多 2 批，运力多 4 点。矿工家属迁入后每月多耗 1 批粮。"},
+    "survey":{"name":"勘查镜山旧驿","region":"D","crew":"corps","cost":0,"months":1,"effect":"沿旧驿道查线，预计月末恢复电报。铁路仍需分段修复。"},
+    "plate":{"name":"回收观测底片","region":"D","crew":"corps","cost":1,"months":1,"requires":"survey","effect":"复原星历，预报从 1 个月延至 3 个月，读数区间宽度减半。"},
+    "ad":{"name":"修复南段","region":"D","crew":"corps","cost":3,"months":2,"requires":"survey","effect":"接通灯港与镜山口。北段还需要通行许可和修复。"},
+    "de":{"name":"修复北段","region":"D","crew":"corps","cost":3,"months":2,"requires":"ad","contract":true,"effect":"接通镜山口与北汀。竣工次月起可整批交换。"}
+  },
+  "begin":{"grain_a":12,"fuel_a":16,"materials_a":9,"morale":60,"grain_b":2,"fuel_c":4},
+  "economy":{"max_a":36,"max_local":20,"grain_output":12,"fuel_output":13,"winter_loss":5,"winter_fuel":5,
+    "grain_need":10,"fuel_need":7,"corps_cost":2,"factory":1,"morale_recover":1,"morale_loss":12,"ration_loss":4,"ration_saves":2,
+    "max_morale":100,"collapse_after":2,"reconnect_after":3},
+  "contracts":{
+    "swap":{"name":"北汀互市","cost":0,"price":3,"note":"北汀用粮仓的余粮换取机车与居民过冬的煤。"},
+    "lease":{"name":"租用北汀粮栈","cost":4,"price":2,"note":"出资修复装卸设备，换取折价。期满归还粮栈经营权，北汀保有主权。"}
+  },
+  "train":{"grain":4,"max":6,"reserves":[0,6,12],"reserve":6},
+  "results":{"collapse":"城市失守","wintered":"灯火未熄","reconnected":"北线回电"}
+}

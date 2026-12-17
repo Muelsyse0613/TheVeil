@@ -1,0 +1,1932 @@
+{
+  "schema_version": 1,
+  "scenario": "north_line",
+  "spec": "Tianmu_Demo.md",
+  "purpose": "开发期的参考输入和预期输出。禁止作为游戏月结逻辑、玩家提示或发布数据。",
+  "instructions": [
+    "每个用例从初始状态新开，使用指定种子。",
+    "依次在各月 1 日提交 commands。其余时刻不操作。",
+    "以月结后、下月命令前的状态比对 monthly，先判失守再判期末。",
+    "可选的测试文件。数值调整时请同步修改说明、独立生成预期结果并复查。"
+  ],
+  "actions": {
+    "survey": "勘查镜山旧驿",
+    "plate": "回收观测底片",
+    "ad": "修复南段",
+    "de": "修复北段",
+    "home": "灯港供热管网",
+    "farm": "穗谷蒸汽温室",
+    "hub": "穗谷货站扩建",
+    "town": "铁松岭设镇",
+    "swap": "签署互市协议",
+    "lease": "租用粮栈",
+    "rat": "启用紧急配给",
+    "free": "解除紧急配给"
+  },
+  "fields": {
+    "month": "剧本月序号，从 1 开始",
+    "veil": "该月实际天幕读数",
+    "grain_a": "灯港期末粮食",
+    "fuel_a": "灯港期末燃料",
+    "materials_a": "灯港期末建材",
+    "morale": "期末民心",
+    "exchanges": "累计成功交换班次",
+    "grain_b": "穗谷发货后的本地余粮",
+    "fuel_c": "铁松岭发货后的本地余煤",
+    "shortage_streak": "连续断供月数",
+    "shortage_units": "本月缺粮量加缺燃料量"
+  },
+  "results": {
+    "collapse": "城市失守",
+    "wintered": "灯火未熄",
+    "reconnected": "北线回电"
+  },
+  "cases": [
+    {
+      "id": "T0",
+      "seed": 41,
+      "orders": [],
+      "expected_result": "collapse",
+      "expected_end_month": 12,
+      "veil_sequence": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        48,
+        36,
+        27,
+        20,
+        35,
+        26,
+        19,
+        43,
+        32,
+        24,
+        18,
+        13
+      ],
+      "monthly": [
+        {
+          "month": 1,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 19,
+          "materials_a": 10,
+          "morale": 61,
+          "exchanges": 0,
+          "grain_b": 4,
+          "fuel_c": 7,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 2,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 22,
+          "materials_a": 11,
+          "morale": 62,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 3,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 25,
+          "materials_a": 12,
+          "morale": 63,
+          "exchanges": 0,
+          "grain_b": 8,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 4,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 28,
+          "materials_a": 13,
+          "morale": 64,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 5,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 29,
+          "materials_a": 14,
+          "morale": 65,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 6,
+          "veil": 25,
+          "grain_a": 12,
+          "fuel_a": 27,
+          "materials_a": 15,
+          "morale": 66,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 13,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 7,
+          "veil": 48,
+          "grain_a": 12,
+          "fuel_a": 25,
+          "materials_a": 16,
+          "morale": 67,
+          "exchanges": 0,
+          "grain_b": 7,
+          "fuel_c": 11,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 8,
+          "veil": 36,
+          "grain_a": 11,
+          "fuel_a": 19,
+          "materials_a": 17,
+          "morale": 68,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 9,
+          "veil": 27,
+          "grain_a": 6,
+          "fuel_a": 15,
+          "materials_a": 18,
+          "morale": 69,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 10,
+          "veil": 20,
+          "grain_a": 1,
+          "fuel_a": 11,
+          "materials_a": 19,
+          "morale": 70,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 11,
+          "veil": 35,
+          "grain_a": 0,
+          "fuel_a": 5,
+          "materials_a": 19,
+          "morale": 58,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 1,
+          "shortage_units": 7
+        },
+        {
+          "month": 12,
+          "veil": 26,
+          "grain_a": 0,
+          "fuel_a": 1,
+          "materials_a": 19,
+          "morale": 46,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 2,
+          "shortage_units": 5
+        }
+      ]
+    },
+    {
+      "id": "T1",
+      "seed": 41,
+      "orders": [
+        {
+          "month": 1,
+          "commands": [
+            "home"
+          ]
+        },
+        {
+          "month": 3,
+          "commands": [
+            "farm"
+          ]
+        },
+        {
+          "month": 5,
+          "commands": [
+            "hub"
+          ]
+        }
+      ],
+      "expected_result": "wintered",
+      "expected_end_month": 18,
+      "veil_sequence": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        48,
+        36,
+        27,
+        20,
+        35,
+        26,
+        19,
+        43,
+        32,
+        24,
+        18,
+        13
+      ],
+      "monthly": [
+        {
+          "month": 1,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 19,
+          "materials_a": 6,
+          "morale": 61,
+          "exchanges": 0,
+          "grain_b": 4,
+          "fuel_c": 7,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 2,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 22,
+          "materials_a": 7,
+          "morale": 62,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 3,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 27,
+          "materials_a": 3,
+          "morale": 63,
+          "exchanges": 0,
+          "grain_b": 8,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 4,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 31,
+          "materials_a": 4,
+          "morale": 64,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 11,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 5,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 30,
+          "materials_a": 2,
+          "morale": 65,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 15,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 6,
+          "veil": 25,
+          "grain_a": 16,
+          "fuel_a": 28,
+          "materials_a": 3,
+          "morale": 66,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 14,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 7,
+          "veil": 48,
+          "grain_a": 20,
+          "fuel_a": 26,
+          "materials_a": 4,
+          "morale": 67,
+          "exchanges": 0,
+          "grain_b": 2,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 8,
+          "veil": 36,
+          "grain_a": 17,
+          "fuel_a": 21,
+          "materials_a": 5,
+          "morale": 68,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 9,
+          "veil": 27,
+          "grain_a": 15,
+          "fuel_a": 18,
+          "materials_a": 6,
+          "morale": 69,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 10,
+          "veil": 20,
+          "grain_a": 13,
+          "fuel_a": 15,
+          "materials_a": 7,
+          "morale": 70,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 11,
+          "veil": 35,
+          "grain_a": 8,
+          "fuel_a": 10,
+          "materials_a": 8,
+          "morale": 71,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 12,
+          "veil": 26,
+          "grain_a": 6,
+          "fuel_a": 7,
+          "materials_a": 9,
+          "morale": 72,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 13,
+          "veil": 19,
+          "grain_a": 9,
+          "fuel_a": 9,
+          "materials_a": 10,
+          "morale": 73,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 14,
+          "veil": 43,
+          "grain_a": 9,
+          "fuel_a": 9,
+          "materials_a": 11,
+          "morale": 74,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 15,
+          "veil": 32,
+          "grain_a": 12,
+          "fuel_a": 11,
+          "materials_a": 12,
+          "morale": 75,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 16,
+          "veil": 24,
+          "grain_a": 15,
+          "fuel_a": 13,
+          "materials_a": 13,
+          "morale": 76,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 17,
+          "veil": 18,
+          "grain_a": 18,
+          "fuel_a": 15,
+          "materials_a": 14,
+          "morale": 77,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 18,
+          "veil": 13,
+          "grain_a": 22,
+          "fuel_a": 19,
+          "materials_a": 15,
+          "morale": 78,
+          "exchanges": 0,
+          "grain_b": 1,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "seed": 41,
+      "orders": [
+        {
+          "month": 1,
+          "commands": [
+            "survey",
+            "home"
+          ]
+        },
+        {
+          "month": 2,
+          "commands": [
+            "plate",
+            "swap"
+          ]
+        },
+        {
+          "month": 3,
+          "commands": [
+            "ad"
+          ]
+        },
+        {
+          "month": 5,
+          "commands": [
+            "de"
+          ]
+        },
+        {
+          "month": 8,
+          "commands": [
+            "hub"
+          ]
+        }
+      ],
+      "expected_result": "reconnected",
+      "expected_end_month": 18,
+      "veil_sequence": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        48,
+        36,
+        27,
+        20,
+        35,
+        26,
+        19,
+        43,
+        32,
+        24,
+        18,
+        13
+      ],
+      "monthly": [
+        {
+          "month": 1,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 17,
+          "materials_a": 6,
+          "morale": 61,
+          "exchanges": 0,
+          "grain_b": 4,
+          "fuel_c": 9,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 2,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 18,
+          "materials_a": 6,
+          "morale": 62,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 3,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 21,
+          "materials_a": 4,
+          "morale": 63,
+          "exchanges": 0,
+          "grain_b": 8,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 4,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 24,
+          "materials_a": 5,
+          "morale": 64,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 5,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 27,
+          "materials_a": 3,
+          "morale": 65,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 6,
+          "veil": 25,
+          "grain_a": 12,
+          "fuel_a": 28,
+          "materials_a": 4,
+          "morale": 66,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 7,
+          "veil": 48,
+          "grain_a": 16,
+          "fuel_a": 24,
+          "materials_a": 5,
+          "morale": 67,
+          "exchanges": 1,
+          "grain_b": 7,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 8,
+          "veil": 36,
+          "grain_a": 19,
+          "fuel_a": 17,
+          "materials_a": 3,
+          "morale": 68,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 9,
+          "veil": 27,
+          "grain_a": 18,
+          "fuel_a": 12,
+          "materials_a": 4,
+          "morale": 69,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 10,
+          "veil": 20,
+          "grain_a": 17,
+          "fuel_a": 7,
+          "materials_a": 5,
+          "morale": 70,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 11,
+          "veil": 35,
+          "grain_a": 9,
+          "fuel_a": 3,
+          "materials_a": 6,
+          "morale": 71,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 12,
+          "veil": 26,
+          "grain_a": 4,
+          "fuel_a": 1,
+          "materials_a": 7,
+          "morale": 72,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 13,
+          "veil": 19,
+          "grain_a": 4,
+          "fuel_a": 4,
+          "materials_a": 8,
+          "morale": 73,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 14,
+          "veil": 43,
+          "grain_a": 1,
+          "fuel_a": 5,
+          "materials_a": 9,
+          "morale": 74,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 15,
+          "veil": 32,
+          "grain_a": 1,
+          "fuel_a": 8,
+          "materials_a": 10,
+          "morale": 75,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 16,
+          "veil": 24,
+          "grain_a": 5,
+          "fuel_a": 8,
+          "materials_a": 11,
+          "morale": 76,
+          "exchanges": 5,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 17,
+          "veil": 18,
+          "grain_a": 9,
+          "fuel_a": 8,
+          "materials_a": 12,
+          "morale": 77,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 18,
+          "veil": 13,
+          "grain_a": 11,
+          "fuel_a": 13,
+          "materials_a": 13,
+          "morale": 78,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "seed": 41,
+      "orders": [
+        {
+          "month": 1,
+          "commands": [
+            "survey",
+            "town"
+          ]
+        },
+        {
+          "month": 2,
+          "commands": [
+            "swap",
+            "ad"
+          ]
+        },
+        {
+          "month": 4,
+          "commands": [
+            "de"
+          ]
+        },
+        {
+          "month": 6,
+          "commands": [
+            "plate"
+          ]
+        },
+        {
+          "month": 8,
+          "commands": [
+            "home"
+          ]
+        },
+        {
+          "month": 11,
+          "commands": [
+            "hub"
+          ]
+        },
+        {
+          "month": 12,
+          "commands": [
+            "rat"
+          ]
+        },
+        {
+          "month": 15,
+          "commands": [
+            "free"
+          ]
+        }
+      ],
+      "expected_result": "reconnected",
+      "expected_end_month": 18,
+      "veil_sequence": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        48,
+        36,
+        27,
+        20,
+        35,
+        26,
+        19,
+        43,
+        32,
+        24,
+        18,
+        13
+      ],
+      "monthly": [
+        {
+          "month": 1,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 17,
+          "materials_a": 5,
+          "morale": 61,
+          "exchanges": 0,
+          "grain_b": 4,
+          "fuel_c": 9,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 2,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 18,
+          "materials_a": 3,
+          "morale": 62,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 3,
+          "veil": 0,
+          "grain_a": 11,
+          "fuel_a": 23,
+          "materials_a": 4,
+          "morale": 63,
+          "exchanges": 0,
+          "grain_b": 8,
+          "fuel_c": 8,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 4,
+          "veil": 0,
+          "grain_a": 10,
+          "fuel_a": 28,
+          "materials_a": 2,
+          "morale": 64,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 8,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 5,
+          "veil": 0,
+          "grain_a": 9,
+          "fuel_a": 29,
+          "materials_a": 3,
+          "morale": 65,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 6,
+          "veil": 25,
+          "grain_a": 12,
+          "fuel_a": 24,
+          "materials_a": 3,
+          "morale": 66,
+          "exchanges": 1,
+          "grain_b": 10,
+          "fuel_c": 13,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 7,
+          "veil": 48,
+          "grain_a": 15,
+          "fuel_a": 22,
+          "materials_a": 4,
+          "morale": 67,
+          "exchanges": 2,
+          "grain_b": 7,
+          "fuel_c": 8,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 8,
+          "veil": 36,
+          "grain_a": 17,
+          "fuel_a": 17,
+          "materials_a": 1,
+          "morale": 68,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 6,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 9,
+          "veil": 27,
+          "grain_a": 15,
+          "fuel_a": 14,
+          "materials_a": 2,
+          "morale": 69,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 6,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 10,
+          "veil": 20,
+          "grain_a": 13,
+          "fuel_a": 13,
+          "materials_a": 3,
+          "morale": 70,
+          "exchanges": 5,
+          "grain_b": 0,
+          "fuel_c": 6,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 11,
+          "veil": 35,
+          "grain_a": 8,
+          "fuel_a": 10,
+          "materials_a": 1,
+          "morale": 71,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 6,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 12,
+          "veil": 26,
+          "grain_a": 4,
+          "fuel_a": 12,
+          "materials_a": 2,
+          "morale": 67,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 6,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 13,
+          "veil": 19,
+          "grain_a": 5,
+          "fuel_a": 19,
+          "materials_a": 3,
+          "morale": 63,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 6,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 14,
+          "veil": 43,
+          "grain_a": 3,
+          "fuel_a": 24,
+          "materials_a": 4,
+          "morale": 59,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 6,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 15,
+          "veil": 32,
+          "grain_a": 2,
+          "fuel_a": 29,
+          "materials_a": 5,
+          "morale": 60,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 8,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 16,
+          "veil": 24,
+          "grain_a": 1,
+          "fuel_a": 29,
+          "materials_a": 6,
+          "morale": 61,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 13,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 17,
+          "veil": 18,
+          "grain_a": 0,
+          "fuel_a": 29,
+          "materials_a": 7,
+          "morale": 62,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 13,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 18,
+          "veil": 13,
+          "grain_a": 1,
+          "fuel_a": 31,
+          "materials_a": 8,
+          "morale": 63,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 13,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "seed": 41,
+      "orders": [
+        {
+          "month": 1,
+          "commands": [
+            "survey"
+          ]
+        },
+        {
+          "month": 2,
+          "commands": [
+            "lease",
+            "ad"
+          ]
+        },
+        {
+          "month": 4,
+          "commands": [
+            "de"
+          ]
+        },
+        {
+          "month": 6,
+          "commands": [
+            "home"
+          ]
+        },
+        {
+          "month": 7,
+          "commands": [
+            "plate"
+          ]
+        },
+        {
+          "month": 10,
+          "commands": [
+            "hub"
+          ]
+        }
+      ],
+      "expected_result": "reconnected",
+      "expected_end_month": 18,
+      "veil_sequence": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        48,
+        36,
+        27,
+        20,
+        35,
+        26,
+        19,
+        43,
+        32,
+        24,
+        18,
+        13
+      ],
+      "monthly": [
+        {
+          "month": 1,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 17,
+          "materials_a": 10,
+          "morale": 61,
+          "exchanges": 0,
+          "grain_b": 4,
+          "fuel_c": 9,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 2,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 18,
+          "materials_a": 4,
+          "morale": 62,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 3,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 19,
+          "materials_a": 5,
+          "morale": 63,
+          "exchanges": 0,
+          "grain_b": 8,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 4,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 20,
+          "materials_a": 3,
+          "morale": 64,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 5,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 21,
+          "materials_a": 4,
+          "morale": 65,
+          "exchanges": 0,
+          "grain_b": 10,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 6,
+          "veil": 25,
+          "grain_a": 16,
+          "fuel_a": 20,
+          "materials_a": 1,
+          "morale": 66,
+          "exchanges": 1,
+          "grain_b": 10,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 7,
+          "veil": 48,
+          "grain_a": 20,
+          "fuel_a": 15,
+          "materials_a": 1,
+          "morale": 67,
+          "exchanges": 2,
+          "grain_b": 7,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 8,
+          "veil": 36,
+          "grain_a": 23,
+          "fuel_a": 9,
+          "materials_a": 2,
+          "morale": 68,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 9,
+          "veil": 27,
+          "grain_a": 18,
+          "fuel_a": 7,
+          "materials_a": 3,
+          "morale": 69,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 10,
+          "veil": 20,
+          "grain_a": 13,
+          "fuel_a": 5,
+          "materials_a": 1,
+          "morale": 70,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 11,
+          "veil": 35,
+          "grain_a": 5,
+          "fuel_a": 1,
+          "materials_a": 2,
+          "morale": 71,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 12,
+          "veil": 26,
+          "grain_a": 0,
+          "fuel_a": 0,
+          "materials_a": 2,
+          "morale": 59,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 1,
+          "shortage_units": 1
+        },
+        {
+          "month": 13,
+          "veil": 19,
+          "grain_a": 0,
+          "fuel_a": 3,
+          "materials_a": 3,
+          "morale": 60,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 14,
+          "veil": 43,
+          "grain_a": 0,
+          "fuel_a": 4,
+          "materials_a": 3,
+          "morale": 48,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 1,
+          "shortage_units": 3
+        },
+        {
+          "month": 15,
+          "veil": 32,
+          "grain_a": 0,
+          "fuel_a": 7,
+          "materials_a": 4,
+          "morale": 49,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 16,
+          "veil": 24,
+          "grain_a": 4,
+          "fuel_a": 8,
+          "materials_a": 5,
+          "morale": 50,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 17,
+          "veil": 18,
+          "grain_a": 8,
+          "fuel_a": 9,
+          "materials_a": 6,
+          "morale": 51,
+          "exchanges": 5,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 18,
+          "veil": 13,
+          "grain_a": 14,
+          "fuel_a": 12,
+          "materials_a": 7,
+          "morale": 52,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "seed": 48,
+      "orders": [
+        {
+          "month": 1,
+          "commands": [
+            "survey",
+            "home"
+          ]
+        },
+        {
+          "month": 2,
+          "commands": [
+            "plate",
+            "swap"
+          ]
+        },
+        {
+          "month": 3,
+          "commands": [
+            "ad"
+          ]
+        },
+        {
+          "month": 5,
+          "commands": [
+            "de"
+          ]
+        },
+        {
+          "month": 8,
+          "commands": [
+            "hub"
+          ]
+        }
+      ],
+      "expected_result": "collapse",
+      "expected_end_month": 11,
+      "veil_sequence": [
+        0,
+        0,
+        20,
+        15,
+        39,
+        63,
+        47,
+        35,
+        26,
+        19,
+        14,
+        10,
+        7,
+        28,
+        21,
+        15,
+        11,
+        8
+      ],
+      "monthly": [
+        {
+          "month": 1,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 17,
+          "materials_a": 6,
+          "morale": 61,
+          "exchanges": 0,
+          "grain_b": 4,
+          "fuel_c": 9,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 2,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 18,
+          "materials_a": 6,
+          "morale": 62,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 3,
+          "veil": 20,
+          "grain_a": 12,
+          "fuel_a": 19,
+          "materials_a": 4,
+          "morale": 63,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 4,
+          "veil": 15,
+          "grain_a": 12,
+          "fuel_a": 20,
+          "materials_a": 5,
+          "morale": 64,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 5,
+          "veil": 39,
+          "grain_a": 12,
+          "fuel_a": 19,
+          "materials_a": 3,
+          "morale": 65,
+          "exchanges": 0,
+          "grain_b": 3,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 6,
+          "veil": 63,
+          "grain_a": 12,
+          "fuel_a": 18,
+          "materials_a": 4,
+          "morale": 66,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 7,
+          "veil": 47,
+          "grain_a": 13,
+          "fuel_a": 16,
+          "materials_a": 5,
+          "morale": 67,
+          "exchanges": 1,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 8,
+          "veil": 35,
+          "grain_a": 9,
+          "fuel_a": 9,
+          "materials_a": 3,
+          "morale": 68,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 9,
+          "veil": 26,
+          "grain_a": 4,
+          "fuel_a": 7,
+          "materials_a": 4,
+          "morale": 69,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 10,
+          "veil": 19,
+          "grain_a": 0,
+          "fuel_a": 5,
+          "materials_a": 4,
+          "morale": 57,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 1,
+          "shortage_units": 1
+        },
+        {
+          "month": 11,
+          "veil": 14,
+          "grain_a": 0,
+          "fuel_a": 5,
+          "materials_a": 4,
+          "morale": 45,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 2,
+          "shortage_units": 3
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "seed": 48,
+      "orders": [
+        {
+          "month": 1,
+          "commands": [
+            "survey",
+            "home"
+          ]
+        },
+        {
+          "month": 2,
+          "commands": [
+            "plate",
+            "swap"
+          ]
+        },
+        {
+          "month": 3,
+          "commands": [
+            "ad"
+          ]
+        },
+        {
+          "month": 4,
+          "commands": [
+            "rat"
+          ]
+        },
+        {
+          "month": 5,
+          "commands": [
+            "de"
+          ]
+        },
+        {
+          "month": 8,
+          "commands": [
+            "hub",
+            "free"
+          ]
+        }
+      ],
+      "expected_result": "reconnected",
+      "expected_end_month": 18,
+      "veil_sequence": [
+        0,
+        0,
+        20,
+        15,
+        39,
+        63,
+        47,
+        35,
+        26,
+        19,
+        14,
+        10,
+        7,
+        28,
+        21,
+        15,
+        11,
+        8
+      ],
+      "monthly": [
+        {
+          "month": 1,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 17,
+          "materials_a": 6,
+          "morale": 61,
+          "exchanges": 0,
+          "grain_b": 4,
+          "fuel_c": 9,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 2,
+          "veil": 0,
+          "grain_a": 12,
+          "fuel_a": 18,
+          "materials_a": 6,
+          "morale": 62,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 3,
+          "veil": 20,
+          "grain_a": 12,
+          "fuel_a": 19,
+          "materials_a": 4,
+          "morale": 63,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 4,
+          "veil": 15,
+          "grain_a": 14,
+          "fuel_a": 20,
+          "materials_a": 5,
+          "morale": 59,
+          "exchanges": 0,
+          "grain_b": 6,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 5,
+          "veil": 39,
+          "grain_a": 16,
+          "fuel_a": 19,
+          "materials_a": 3,
+          "morale": 55,
+          "exchanges": 0,
+          "grain_b": 3,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 6,
+          "veil": 63,
+          "grain_a": 18,
+          "fuel_a": 18,
+          "materials_a": 4,
+          "morale": 51,
+          "exchanges": 0,
+          "grain_b": 0,
+          "fuel_c": 12,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 7,
+          "veil": 47,
+          "grain_a": 21,
+          "fuel_a": 16,
+          "materials_a": 5,
+          "morale": 47,
+          "exchanges": 1,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 8,
+          "veil": 35,
+          "grain_a": 17,
+          "fuel_a": 9,
+          "materials_a": 3,
+          "morale": 48,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 9,
+          "veil": 26,
+          "grain_a": 12,
+          "fuel_a": 7,
+          "materials_a": 4,
+          "morale": 49,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 10,
+          "veil": 19,
+          "grain_a": 7,
+          "fuel_a": 5,
+          "materials_a": 5,
+          "morale": 50,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 11,
+          "veil": 14,
+          "grain_a": 4,
+          "fuel_a": 5,
+          "materials_a": 6,
+          "morale": 51,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 12,
+          "veil": 10,
+          "grain_a": 1,
+          "fuel_a": 5,
+          "materials_a": 7,
+          "morale": 52,
+          "exchanges": 2,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 13,
+          "veil": 7,
+          "grain_a": 7,
+          "fuel_a": 7,
+          "materials_a": 8,
+          "morale": 53,
+          "exchanges": 3,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 14,
+          "veil": 28,
+          "grain_a": 11,
+          "fuel_a": 7,
+          "materials_a": 9,
+          "morale": 54,
+          "exchanges": 4,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 15,
+          "veil": 21,
+          "grain_a": 15,
+          "fuel_a": 7,
+          "materials_a": 10,
+          "morale": 55,
+          "exchanges": 5,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 16,
+          "veil": 15,
+          "grain_a": 19,
+          "fuel_a": 7,
+          "materials_a": 11,
+          "morale": 56,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 17,
+          "veil": 11,
+          "grain_a": 21,
+          "fuel_a": 12,
+          "materials_a": 12,
+          "morale": 57,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        },
+        {
+          "month": 18,
+          "veil": 8,
+          "grain_a": 23,
+          "fuel_a": 17,
+          "materials_a": 13,
+          "morale": 58,
+          "exchanges": 6,
+          "grain_b": 0,
+          "fuel_c": 10,
+          "shortage_streak": 0,
+          "shortage_units": 0
+        }
+      ]
+    }
+  ]
+}
