@@ -1,10 +1,7 @@
 extends "res://ui/engraving.gd"
 const POST=preload("res://art/fonts/NorthPost.ttf")
-const Places=preload("res://ui/places.gd")
-const Accounts=preload("res://ui/accounts.gd")
-const Diplomacy=preload("res://ui/diplomacy.gd")
+const Council=preload("res://ui/council.gd")
 const Registry=preload("res://ui/registry.gd")
-const Epilogue=preload("res://ui/epilogue.gd")
 var hud
 var game
 var page=""
@@ -27,16 +24,15 @@ const ETCHINGS={
 	"mill":preload("res://art/engravings/mill.png"),
 	"pit":preload("res://art/engravings/pit.png")
 }
-const CITIES={"A":"station","B":"mill","C":"pit","D":"scope","E":"exchange"}
-const PROJECTS={"farm":"mill","town":"pit","home":"works","hub":"station","survey":"scope","ad":"scope","de":"scope","plate":"dome"}
+const CITIES={"A":"station","B":"mill","C":"pit","D":"scope","F":"exchange","G":"scope","H":"mill","I":"scope","J":"dome","K":"works","L":"station","M":"exchange"}
 var drag_scroll=false
 var drag_gain=""
 var disabled={}
 var pages={
-	"telegram":"电报局","ledger":"月度账本","stock":"物资调度","forecast":"天文台","events":"事件记录",
-	"calendar":"行事历","menu":"系统菜单","build":"工程局","corps":"曙光工兵团","policy":"政务厅","help":"调度员手册",
-	"confirm":"签发工程令","about":"制作与许可","route":"铁路调度","trade":"北汀车务处","ending":"本局纪事",
-	"view":"时光与镜头","new":"更换天幕","save":"存档室","settings":"偏好设置","sound":"声音与试听","contract":"签署协议"
+	"guide":"测绘局的残图","agenda":"待决事项","ledger":"国家账簿","stock":"粮煤调度","forecast":"天文台","events":"署中纪事",
+	"calendar":"行事历","menu":"系统菜单","build":"营建与城务","teams":"队伍调度","research":"南岸研究院","help":"调度员手册",
+	"confirm":"签发命令","about":"制作与许可","route":"线路调度","network":"南岸路网","ending":"阶段复盘",
+	"view":"时光与镜头","new":"更换天幕","save":"存档室","settings":"偏好设置","sound":"声音与试听"
 }
 var report:
 	get:return hud.report
@@ -66,49 +62,19 @@ func _draw():
 	heading=pages.get(page,"调度室")
 	eyebrow="灯港  /  行政署"
 	art=""
-	if page=="region" and (detail!="E" or s.wire):art=CITIES.get(detail,"")
-	if page=="confirm":art=PROJECTS.get(detail,"")
-	if page=="build":art="works"
-	if page=="place":
-		art={"street":"station","factory":"works","stove":"works","pit":"pit","tipple":"pit",
-			"barn":"mill","market":"exchange","warehouse":"exchange","bridge":"station","road":"scope"}.get(detail,"")
-	if page=="corps":art="scope"
-	if page=="contract" or (page=="trade" and s.wire and not s.contract):art="exchange"
-	if page=="calendar" or page=="menu" or page=="help":art="station"
-	if page=="view" or page=="forecast":art="dome"
-	if page=="stock":art={"grain_a":"mill","fuel_a":"pit","materials_a":"works","morale":"station"}.get(detail,"")
-	if page=="ending" and s.result!="reconnected":art="works" if s.result=="collapse" else "station"
+	if page=="region" and s.regions[detail].known:art=CITIES.get(detail,"")
+	if page in ["teams","guide"]:art="scope"
+	if page in ["calendar","menu","help"]:art="station"
+	if page in ["view","forecast","research"]:art="dome"
+	if page=="place":art=CITIES.get(hud.controller.view,"")
 	if art:
 		var width=minf(w,420.)
 		var ht=width*384./1400.
 		if y+ht>83:tile(ETCHINGS[art],Rect2((size.x-width)*.5,y-5,width,ht),Color("ffffffef"))
 		y+=ht+8
-	match page:
-		"place":Places.paint(self)
-		"telegram":mail()
-		"region":region_page()
-		"confirm":confirm_page()
-		"ledger","stock","route":Accounts.ledger(self)
-		"statements":Accounts.history(self)
-		"trade":Diplomacy.trade(self)
-		"contract":Diplomacy.contract(self)
-		"ending":Epilogue.paint(self)
-		"corps","build":works()
-		"forecast":Accounts.forecast(self)
-		"policy":Diplomacy.policy(self)
-		"events":
-			for i in range(s.events.size()-1,-1,-1):
-				var event=s.events[i]
-				row("%s %02d 日"%[game.date(event.month).short,event.day],event.source,BURNT)
-				body(event.text)
-				btn("record/"+event.target,"查看"+c.regions[event.target].name if c.regions.has(event.target) else "前往"+pages.get(event.target,"记录"))
-				rule()
-		"calendar":
-			para("复兴历 %s  %02d 日"%[game.date().short,s.day],22,BURNT,SERIF)
-			body("从四月到次年九月，共十八个月。每月三十天，月末统一生产、运货和消费。")
-			body("每年十一月至次年三月为供暖季，穗谷少产 5 粮，灯港多用 5 燃料。")
-			btn("forecast","查看天文台预报",true)
-		_:Registry.paint(self)
+	if page in ["menu","new","settings","about","help","sound","view","restart","restore","overwrite","save","quit"]:
+		Registry.paint(self)
+	else:Council.paint(self)
 	var full_height=y+scroll+35
 	extent=0. if full_height-size.y<1.5 else full_height-size.y
 	if scroll>extent:
@@ -308,136 +274,6 @@ func gauge(current,cap,color=BURNT):
 			var p=r.position+Vector2(r.size.x*i/cap,0)
 			line(p,p+Vector2(0,7),BAR,1.4)
 	y+=21
-
-func mail():
-	heading="北汀回电" if s.wire else "一封缺字的电报"
-	eyebrow="灯港电报局  /  北线收件"
-	var msg="贵方询问北岸可有活人。北汀站一百一十七名职员，今日全数到岗。若南段尚能修复，请告第一班运煤车何时发车。本站可备回程粮车。" if s.wire else "……北汀……存粮……\n……缺煤……镜山旧线……"
-	var ht=round(31*text_scale)
-	var lines=wrap_lines(msg,POST,roundi(21*text_scale),w-36)
-	var h=ht*lines.size()+103
-	plate(Rect2(x,y,w,h),Color("e9dcbb"),BURNT,3)
-	label(Rect2(x+18,y+13,w-36,27),"北  岸  铁  路  局",21,TYPE,POST,1)
-	line(Vector2(x+14,y+46),Vector2(x+w-14,y+46),RUST,1.5)
-	var iy=y+54
-	for a in lines:
-		label(Rect2(x+18,iy,w-36,ht),a,21,TYPE,POST)
-		iy+=ht
-	label(Rect2(x+18,iy+7,w-36,32),"北汀站  ·  译电完毕" if s.wire else "收讯不全  ·  待查线",16,RUST,POST,2)
-	y+=h+18
-	if s.wire:
-		body("电报已通，只有签约并修好两段铁路，回程粮车才能抵达。")
-		btn("trade","查阅北汀来函与协议",true)
-		btn("locate/D","前往镜山口")
-	else:
-		body("旧驿道还能通行。派曙光工兵团查线，需要从运煤的车皮里腾出两个位置。")
-		btn("locate/D","在大陆图上找到镜山口",true)
-		btn("dismiss","暂存，先经营本地")
-		btn("skip_guide","本局跳过引导")
-
-func region_page():
-	var k=detail
-	heading=c.regions[k].name
-	eyebrow=c.regions[k].role
-	if k=="E" and not s.wire:eyebrow="北岸  /  失联"
-	if k==hud.controller.view:
-		var sel=hud.controller.selection
-		var old={"windmill":"穗谷风磨","mill":"水力磨坊","station":"中央车站" if k=="A" else heading+"站"}
-		if sel in old:
-			eyebrow=heading+"  /  "+eyebrow
-			heading=old[sel]
-	if k!="E" or s.wire:
-		if hud.controller.view!=k:btn("visit/"+k,"进入"+heading)
-		else:btn("map","查看大陆图")
-	if k=="A":
-		row("灯港可用库存","粮 %d  燃 %d  材 %d"%[s.grain_a,s.fuel_a,s.materials_a])
-		btn("ledger","查阅月度账本")
-		btn("forecast","天文台预报")
-	if k=="B":
-		row("存粮 / 仓容","%d / %d"%[s.grain_b,c.economy.max_local])
-		btn("route/ab","查看粮运")
-	if k=="C":
-		if hud.controller.selection=="town" and not s.finished.has("town"):para("坡地仅能采矿。谷底台地可设镇。",16,BURNT)
-		row("存煤 / 仓容","%d / %d"%[s.fuel_c,c.economy.max_local])
-		btn("route/ac","查看煤运")
-	if k=="D":
-		row("驿道","可通行" if s.can_reach else "损毁",VERDE)
-		row("电报","已联络" if s.wire else "失联",VERDE if s.wire else RUBY)
-		row("北线铁路","全线通车" if s.north else ("只通南段" if s.south else "南北两段损毁"))
-		if s.wire:btn("region/E","联系北汀")
-	if k=="E":
-		if s.wire:
-			body("北汀需要供暖和列车用煤，愿以粮食换取燃料。这里由北汀自治，无法直接建设。")
-			row("电报","已联络",VERDE)
-			row("协议",c.contracts[s.contract].name if s.contract else "尚未签约")
-			row("北线运货","已通车" if s.north else "未通车",VERDE if s.north else RUBY)
-			btn("trade","查看北汀协议与交货",true)
-		else:
-			body("这张旧图上只印着一个地名。先沿驿道查线，才能知道北岸的近况。")
-			btn("locate/D","定位镜山口",true)
-		return
-	rule()
-	for id in c.projects:
-		if c.projects[id].region==k:project(id)
-
-func project(id):
-	var p=c.projects[id]
-	var job=s[p.crew]
-	if s.finished.has(id):
-		row(p.name,"已完成",VERDE)
-		para(p.effect,15,SUBTLE)
-	elif job.get("id")==id:
-		row(p.name,"还需 %d 个月"%job.left,BURNT)
-		gauge(p.months-job.left,p.months)
-	else:
-		var reason=game.validate(id,c.sites[id])
-		if reason:
-			btn("order/"+id,p.name,false,p.name+"  ·  "+reason)
-		else:
-			btn("order/"+id,"%s    %d 建材  ·  %d 月"%[p.name,p.cost,p.months],id=="survey")
-
-func confirm_page():
-	var id=detail
-	var p=c.projects[id]
-	heading=p.name
-	eyebrow=c.regions[p.region].name+"  /  "+("曙光工兵团" if p.crew=="corps" else "民用施工队")
-	var due=s.month+p.months-1
-	row("立即支付","%d 建材"%p.cost)
-	row("可用建材","%d → %d"%[s.materials_a,s.materials_a-p.cost])
-	row("工期","%d 个月"%p.months)
-	row("预计竣工",game.date(due).short+"末",BURNT)
-	rule()
-	body(p.effect)
-	if p.crew=="corps":
-		var cap=report.ac.cap+(c.economy.corps_cost if s.corps else 0)
-		para("本月煤运上限   %d → %d"%[cap,cap-c.economy.corps_cost],20,RUBY,SERIF)
-		para("包括竣工当月，工兵出勤每月占用 %d 点运力。"%c.economy.corps_cost,15,SUBTLE)
-	else:row("施工期间煤运","不占用")
-	if due>c.calendar.months:para("本局结束前无法完工。",16,RUBY)
-	btn("confirm/"+id,"确认派遣" if p.crew=="corps" else "签发开工令",true,game.validate(id,c.sites[id]))
-	btn("region/"+p.region,"返回"+c.regions[p.region].name)
-
-func works():
-	var corps=page=="corps"
-	var job=s.corps if corps else s.civil
-	eyebrow="镜山旧驿  /  工兵" if corps else "民用施工队  /  工程一览"
-	if corps:row("驻地","镜山口" if s.wire or s.corps else "灯港")
-	row("当前任务",c.projects[job.id].name if job else "待命",BURNT)
-	if job:row("剩余工期","%d 个月"%job.left)
-	if corps:
-		row("煤运占用","%d 点"%c.economy.corps_cost if job else "无")
-		btn("locate/D","选择目的地  ·  镜山口",true)
-		rule()
-		section("履历")
-		if not s.history:para("尚无远征记录。",16,SUBTLE)
-		for e in s.history:body(game.date(e.month).short+"  "+e.text)
-	else:
-		for id in c.projects:
-			var p=c.projects[id]
-			if p.crew!="civil":continue
-			rule()
-			row(c.regions[p.region].name,p.name,BURNT)
-			project(id)
 
 func _gui_input(event):
 	if drag_gain:

@@ -19,7 +19,7 @@ const TRIM={"touch":-8.0,"lever":-7.6,"latch":-6.6,"notch":-7.2,"paper":-6.9,
 	"mail":-5.0,"atlas":-5.9,"seal":-6.0,"calendar":-8.9,
 	"telegraph":-7.25,"alarm":-4.3,"arrival":-3.6,"quayside":-11.5}
 const SPACING={"touch":.154,"notch":.116,"paper":.23,"seal":.28,"mail":.34,"atlas":.43,"calendar":1.05}
-const CUE_FLAGS={"reply":"telegraph","arrival":"arrival","risk":"alarm"}
+const CUE_FLAGS={"plates":"telegraph","founded":"arrival","risk":"alarm","review":"wintered"}
 const LISTENERS={"A":Vector3(-14.7,1.,1.48),"B":Vector3(-.5,1.,3.6),
 	"C":Vector3(13.35,1.,2.5),"E":Vector3(8.2,1.,1.85)}
 const SILENT=-88.
@@ -299,6 +299,11 @@ func _spatial(delta,zone,camera,game):
 	lens=camera
 	viewport_size=get_viewport().get_visible_rect().size
 	proximity=1.-smoothstep(12.,58.,camera.size)
+	if zone==null:
+		field={"study":[.093,0.]}
+		had_train=false
+		region="W"
+		return
 	var id=zone.region
 	var night=zone.atmosphere.night if zone.atmosphere else 0.
 	var industry=1.-.47*night
@@ -307,7 +312,7 @@ func _spatial(delta,zone,camera,game):
 	if id in LISTENERS and (id!="C" or zone.groups.done_town.visible):
 		var population=.084 if id in ["A","E"] else .047
 		_source("platform",population*(1.-.94*night),LISTENERS[id],.34)
-	field.valley_wind=[{"A":.124,"B":.217,"C":.19,"D":.262,"E":.152,"W":.0}[id]*(1.+.08*night),0.]
+	field.valley_wind=[{"A":.124,"B":.217,"C":.19,"D":.262,"F":.164,"G":.19,"I":.248,"J":.211}.get(id,.163)*(1.+.08*night),0.]
 	match id:
 		"A":
 			_source("quayside",.195,Vector3(2.,0.,-3.),.82)
@@ -322,13 +327,15 @@ func _spatial(delta,zone,camera,game):
 			_source("valves",.127*industry,Vector3(-8.91,7.,-8.8),.16)
 		"D":
 			_source("backwater",.154,Vector3(-3.,.1,7.1),.81)
-			if game.s.corps and game.s.corps.id in ["ad","de"]:
-				_source("valves",.083*industry,zone.points[game.s.corps.id],.26)
-		"E":
-			_source("quayside",.253,Vector3(3.,.12,14.),.91)
-			_source("flywheel",.121*industry,Vector3(-20.65,2.5,-10.53),.18)
-			_source("valves",.065*industry,Vector3(-17.7,2.,11.977),.37)
-		"W":field.study=[.093,0.]
+			if game.s.regions.D.job:_source("valves",.083*industry,zone.points.plate,.26)
+		"F","H":
+			var open=not game.date().ice
+			_source("backwater",.17 if open else .043,zone.points.get("ferry",Vector3.ZERO),.82)
+			if open and "ferry" in zone.visible_projects:_source("steam",.046,zone.points.get("ferry",Vector3.ZERO),.24)
+		"K":
+			if "mine" in zone.visible_projects:_source("flywheel",.165*industry,zone.points.get("mine",Vector3.ZERO),.17)
+		"G","J":_source("backwater",.102,zone.points.get("bridge",Vector3.ZERO),.76)
+		"L","M":_source("quayside",.216,Vector3(2.,0.,3.),.86)
 	region=id
 
 func tick(delta,zone,camera,game):

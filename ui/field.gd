@@ -34,8 +34,8 @@ static func resource_bar(u):
 		var left=x+w*i
 		var k=u.StockKeys[i]
 		var r=Rect2(left-7,4,w-4,61)
-		var d=u.report.end[k]-(u.report.opening[k] if s.result else s[k])
-		var risk=(not i and u.report.lack_grain) or (i==1 and u.report.lack_fuel)
+		var d=u.totals[k].diff
+		var risk=u.totals[k].risk
 		var hot=u.hit(r,"stock/"+k,u.stock_hint(i))
 		if hot or risk:
 			u.fade(r,Color("782e1acc") if risk else Color("f2ca8038"),AIR)
@@ -43,8 +43,8 @@ static func resource_bar(u):
 		var p=Vector2(left+17,34)
 		u.emblem(u.BUNDLES[i],p,37. if hot else 34.,0.,Color("fff7eb"))
 		u.sunk(Rect2(left+42,7,78,21),u.StockNames[i],14,GOLD if not hot else AMBER,u.SERIF,0)
-		u.sunk(Rect2(left+41,25,37,34),str(s[k]),22,BONE,u.DIAL,0)
-		u.sunk(Rect2(left+80,28,39,29),"%+d"%d if d!=0 else "±0",15,u.GOOD if d>0 else (ALERT if d<0 else PALE),u.SANS,0)
+		u.sunk(Rect2(left+41,25,42,34),str(u.totals[k].now),22,BONE,u.DIAL,0)
+		u.sunk(Rect2(left+85,28,37,29),"%+d"%d if d!=0 else "±0",15,u.GOOD if d>0 else (ALERT if d<0 else PALE),u.SANS,0)
 		if i!=3:
 			var a=Vector2(left+120,16)
 			u.line(a,a+Vector2(0,35),Color("d8c39957"),.82)
@@ -54,18 +54,18 @@ static func title(u):
 	var m=u.controller
 	var centre=round(u.size.x*.5)
 	var world=m.view=="W"
-	var name="北线全图" if world else u.game.c.regions[m.view].name
-	var caption="大陆铁路测绘局" if world else u.game.c.regions[m.view].role
+	var name="南岸复兴" if world else u.game.c.regions[m.view].name
+	var caption="南岸测绘局" if world else u.game.c.regions[m.view].role
 	var target=Rect2(centre-123,0,246,71)
 	var hot=u.hit(target,"map" if world else "region/"+m.view,"返回区域    Tab" if world else "查阅"+name+"档案")
 	var text=" ".join(name.split(""))
-	var cut=u._size(u.LETTERPRESS,28,text).x*.5+16.
+	var cut=u._size(u.title_face(name),28,text).x*.5+16.
 	for k in [-1,1]:
 		var anchor=Vector2(centre+k*cut,25)
 		u.diamond(anchor,3.2,GOLD)
 		u.line(anchor+Vector2(k*6,0),anchor+Vector2(k*42,0),HAIR,.92)
 		u.line(anchor+Vector2(k*9,3),anchor+Vector2(k*28,3),HAIR,.71)
-	u.sunk(Rect2(centre-107,5,214,36),text,28,AMBER if hot else BONE,u.LETTERPRESS,1,false)
+	u.sunk(Rect2(centre-107,5,214,36),text,28,AMBER if hot else BONE,u.title_face(name),1,false)
 	u.sunk(Rect2(centre-104,40,208,22),caption,14,PALE,u.SERIF,1,false)
 
 static func timepiece(u):
@@ -101,8 +101,8 @@ static func commands(u):
 	var y=u.size.y
 	var mid=round(u.size.x*.5)
 	var left=mid-231
-	var btns=["build","corps","policy","ledger","telegram"]
-	var names=["工程","工兵团","政令","月报","电报"]
+	var btns=["build","teams","research","ledger","agenda"]
+	var names=["营建","队伍","研究","账簿","要务"]
 	var p=Vector2(mid,y-88)
 	for d in [-1,1]:
 		u.line(p+Vector2(8*d,0),p+Vector2(201*d,0),HAIR,1.)
@@ -111,7 +111,7 @@ static func commands(u):
 	for i in 5:
 		var x=left+46+i*92
 		var r=Rect2(x-42,y-85,84,81)
-		var hot=u.hit(r,btns[i],["民用建设与改造","部署曙光工兵团","调整居民配给","试算月末收支","读北岸来电"][i])
+		var hot=u.hit(r,btns[i],["营建、城务和路网","调动科考队与陆军","研究院与观测计划    R","本地市场与财政收支","待决事项与事件记录"][i])
 		var on=hot or u.panel.visible and u.panel.page==btns[i]
 		if on:
 			u.fade(r,Color("ffe8b000"),Color("e9bd6359"))
@@ -120,7 +120,7 @@ static func commands(u):
 		u.emblem(u.SEALS[i+1],icon,37. if on else 34.,0.,Color("fffffff5") if on else Color("ddd5c9"))
 		u.sunk(Rect2(x-41,y-35,82,26),names[i],16,AMBER if on else BONE,u.SERIF)
 		if i in [0,1]:
-			var job=u.game.s.civil if i==0 else u.game.s.corps
+			var job=u.busy(i)
 			if job:u.diamond(icon+Vector2(22,-9),3.5,NOTE)
 		if i==4 and u.pending_mail():u.disk(icon+Vector2(21,-10),3.1,ALERT)
 
@@ -170,7 +170,7 @@ static func speeds(u):
 	u.line(Vector2(l.x+10,r.y-2),Vector2(r.x-10,r.y-2),Color("694b239d"),.92)
 	u.label(button.grow(-9),"查看结局" if end else "推进至月末",17,u.SEPIA,u.SERIF,1)
 	var status="已结束" if end else ("已暂停" if g.paused else "运行中")
-	u.sunk(Rect2(start+63,y-81,215,26),status+"    ·    第 %02d / %02d 月"%[g.s.month,g.c.calendar.months],14,GOLD,u.SERIF)
+	u.sunk(Rect2(start+63,y-81,215,26),status+"    ·    已过 %d 冬"%g.s.winters,14,GOLD,u.SERIF)
 	for i in 5:
 		var v=g.c.calendar.speeds[i]
 		var r1=Rect2(start+57.+i*45,y-53.,44.,36.)

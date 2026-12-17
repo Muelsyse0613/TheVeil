@@ -18,6 +18,10 @@ var sound=preload("res://audio/soundscape.gd").new()
 var click_origin=Vector2.ZERO
 var hud=Hud.new()
 var district
+var atlas=preload("res://scenes/world/navigation.gd").new()
+var draft={}
+var plan_options={}
+var team_target=""
 var camera := Camera3D.new()
 var pivot := Vector3.ZERO
 var angle := 0.0
@@ -46,9 +50,12 @@ func _ready() -> void:
 	# HUD draws in physical pixels. Keep glyphs from being rasterized twice.
 	get_viewport().oversampling_override=1.
 	qa_mode=OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s") or "--verify-package" in OS.get_cmdline_user_args()
-	test_dir=("res://.work/playtest" if OS.has_feature("editor") and not "--verify-package" in OS.get_cmdline_user_args() else "user://verification") if qa_mode else "user://"
+	test_dir=("res://.work/south/tests/game" if OS.has_feature("editor") and not "--verify-package" in OS.get_cmdline_user_args() else "user://verification") if qa_mode else "user://"
 	WindowFit.prepare(get_window(),not qa_mode or "--fit-window" in OS.get_cmdline_user_args())
 	if "--verify-package" in OS.get_cmdline_user_args():get_window().title="天幕 · 离线验收"
+	if qa_mode:
+		for opt in OS.get_cmdline_user_args():
+			if opt.begins_with("--qa-dir="):test_dir=opt.trim_prefix("--qa-dir=")
 	archive=Archive.new(test_dir)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--seed=") and arg.substr(7).is_valid_int():game.start(int(arg.substr(7)))
@@ -56,6 +63,7 @@ func _ready() -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.far = 260
 	camera.current = true
+	atlas.init(self)
 	add_child(curtain)
 	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	curtain.color=Color("19293300")
@@ -68,16 +76,21 @@ func _ready() -> void:
 	game.changed.connect(refresh)
 	game.new_day.connect(hud.queue_redraw)
 	game.settled.connect(on_month)
-	switch_scene("A",false)
+	switch_scene("W",false)
 	get_viewport().size_changed.connect(update_camera)
 
 func save_pose() -> void:
 	if view:poses[view]={"x":pivot.x,"y":pivot.y,"z":pivot.z,"angle":angle,"span":span}
 
 func switch_scene(id: String, transition:=true,rebuild:=false):
-	if id=="E" and not game.s.wire:
-		hud.show_page("region","E")
-		return
+	if id!="W":
+		if not id in game.s.regions:return
+		if not game.s.regions[id].known:
+			hud.show_page("region",id)
+			return
+		if not ResourceLoader.exists("res://art/models/region_%s.glb"%id):
+			hud.tell("当地场景载入失败，已保留地图。")
+			return
 	if id!=view or rebuild:
 		aside=0.
 		target_aside=0.
@@ -88,16 +101,16 @@ func switch_scene(id: String, transition:=true,rebuild:=false):
 		if view!="W" and view and not rebuild:previous=view
 		target=""
 		focus_key=""
+		district=null
 		view=id
-		district=District.new()
-		add_child(district)
-		district.setup(id)
-		if id=="W":
-			district.configure_atlas()
-			district.survey_progress.connect(hud.queue_redraw)
-		district.optics.setup(camera,district,int(reflections))
-		district.prepare_air()
-		air(0.,true)
+		atlas.sheet.visible=id=="W"
+		if id!="W":
+			district=District.new()
+			add_child(district)
+			district.setup(id)
+			district.optics.setup(camera,district,int(reflections))
+			district.prepare_air()
+			air(0.,true)
 		selection=""
 		if poses.has(id):
 			var v=poses[id]
@@ -117,14 +130,16 @@ func switch_scene(id: String, transition:=true,rebuild:=false):
 func reset_camera():
 	aside=0.
 	target_aside=0.
-	var v=Maps.VIEWS[view]
+	var v=Maps.VIEWS[view] if view in Maps.VIEWS else district.layout.props.get("view",[0,2,-3,42,-.38])
 	angle=v[4]
 	pivot=Vector3(v[0],v[1],v[2])
 	span=v[3]
 	update_camera()
 
 func clear_sheet_margin():
-	if aside>0.:
+	if view=="W":
+		pivot.x+=aside/atlas.scale_px
+	elif aside>0.:
 		pivot=camera.position-camera.basis.z*(114.0 if view=="W" else 82.0)
 	aside=0.
 	target_aside=0.
@@ -133,10 +148,16 @@ func frame_inspection():
 	# Keep the chosen structure in the open part of the map while its sheet is
 	# present. This is a composition offset, never a mutation of the saved camera.
 	target_aside=0.
-	if not district or not view or not selection or not hud.visible:return
-	if not current_page in ["region","place","route","trade","forecast","corps"]:return
+	if not view or not selection or not hud.visible:return
+	if view=="W":
+		if hud.modal or not hud.panel.visible or not selection in atlas.points:return
+		var x=atlas.project(atlas.points[selection]).x+aside
+		target_aside=clampf(x-hud.panel.position.x+100.,0.,hud.panel.size.x+125.)
+		return
+	if not district:return
+	if not current_page in ["region","place","route","projects","forecast","teams","city","reserves"]:return
 	if not district.points.has(selection) and not district.buildings.has(selection):return
-	if selection=="train" or selection in Maps.RAILS:return
+	if selection=="train":return
 	if current_page=="region" and view=="W" and hud.panel.detail!=selection:return
 	var bounds=Maps.bounds(district,selection)
 	var axis=camera.basis.x
@@ -146,7 +167,11 @@ func frame_inspection():
 	target_aside=clampf((x+radius+39.-hud.panel.position.x)*span/hud.size.y,0.,span*.83)
 
 func update_camera() -> void:
-	var tilt=-56 if view=="W" else -38
+	if view=="W":
+		atlas.update(get_viewport().get_visible_rect().size)
+		return
+	if not district:return
+	var tilt=-38
 	var shift=Basis(Vector3.UP,angle).x*aside
 	# Calculate the size of the entire rotated ground footprint. A constant
 	# pan radius exposes square edges when the lens is wide or the player turns.
@@ -177,15 +202,33 @@ func update_camera() -> void:
 	hud.queue_redraw()
 
 func refresh():
-	var s=game.s
 	hud.update_data()
-	var r=hud.report
-	var planned=(r.ab.shipped>0 if view=="B" else (r.ac.shipped>0 if view in ["A","C"] else r.trade.ok))
-	district.refresh({"south":s.south,"north":s.north,"wire":s.wire,"finished":s.finished,
-		"jobs":[s.corps.get("id",""),s.civil.get("id","")],"planned":planned and not s.result,
-		"deliveries":s.exchanges,"report":r,"month":s.month,"ended":not s.result.is_empty(),
-		"last":(s.reports.back() if s.reports else {})})
-	if district.traffic:district.traffic.animate(0.,(s.day-1.+s.part)/game.c.calendar.days,game.speed)
+	atlas.refresh(hud.report)
+	if view=="W":
+		atlas.focus(self)
+		return
+	if not district:return
+	var info=game.s.regions[view]
+	var built=info.built.duplicate()
+	var jobs=[]
+	if info.job:jobs.append(info.job.get("slot",info.job.id))
+	if info.city:built.town=true
+	if built.has("depot"):built.hub=true
+	if "depot" in jobs:jobs.append("hub")
+	for j in info.blocks.size():
+		if info.blocks[j]:built["block"+str(j)]=info.blocks[j]
+	if view=="D":
+		if info.known:built.survey=true
+		if game.s.plates or "D" in game.s.teams.science.cargo:built.plate=true
+		if game.s.links.get("gd","") in ["rail","signal"]:built.ad=true
+		if game.s.links.get("dj","") in ["rail","signal"]:built.de=true
+	if view=="G" and not built.has("bridge") and game.s.pontoons.get("gd",0)>=game.s.month:built.temp=true
+	var planned=false
+	for line in hud.report.net.values():
+		if view in [line.a,line.b] and line.mode=="rail" and line.sent:planned=true
+	if view=="D" and not (built.has("ad") and built.has("de")):planned=false
+	district.refresh({"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice})
+	if district.traffic:district.traffic.animate(0.,(game.s.day-1.+game.s.part)/game.c.calendar.days,game.speed)
 
 func on_month(report):
 	selected_ledger=0
@@ -194,26 +237,17 @@ func on_month(report):
 	if not game.s.result:
 		var err=archive.save("auto",game,view_data(),options())
 		if err:hud.tell(err)
-	if district.atmosphere:air(0.,true)
+	if district:air(0.,true)
 	if game.s.result:
 		hud.visible=true
 		selection=""
 		hud.show_page("ending")
-	elif game.notice:show_notice()
-	else:
-		hud.tell("%s结算完成    存粮 %d   燃料 %d   民心 %d"%[game.date(report.month).short,game.s.grain_a,game.s.fuel_a,game.s.morale])
-
-func show_notice():
-	hud.visible=true
-	var p={"risk":"ledger","reply":"telegram","arrival":"trade"}
-	var key=game.notice
-	game.notice=""
-	hud.show_page(p[key])
-	if key=="risk":hud.tell("调度室预警    本月预计断供")
-	if key=="arrival":hud.tell("首班北线列车抵达    回程粮车已入库")
-
-func labels() -> Array:
-	return Maps.labels(self)
+	elif game.notice:
+		hud.visible=true
+		hud.show_page(game.notice)
+		game.notice=""
+	elif report.news:hud.tell(report.news[0].text)
+	elif hud.toast_time<=0.:hud.tell("%s已结账    国库 %+d 镑"%[game.date(report.month).short,report.delta])
 
 func options():
 	return {"muted":muted,"light":light_mode,"scale":hud.text_scale,"auto_pause":game.auto_pause,
@@ -244,7 +278,7 @@ func write_options():
 func view_data():
 	save_pose()
 	return {"area":view,"previous":previous,"selection":selection,"poses":poses,
-		"skipped":hud.skipped,"mail_stowed":hud.mail_stowed}
+		"skipped":hud.skipped,"mail_stowed":hud.mail_stowed,"layer":atlas.layer}
 
 func slot_list():
 	entries.clear()
@@ -271,6 +305,9 @@ func load_here(slot: String):
 		hud.tell(read.error)
 		return
 	var p=read.data
+	team_target=""
+	plan_options.clear()
+	atlas.layer=p.view.get("layer","lands")
 	sound.reset(game.s)
 	poses=p.view.poses
 	previous=p.view.previous
@@ -289,12 +326,15 @@ func new_game(seed_value):
 		hud.tell("天幕编号应介于 1 与 2147483646 之间。")
 		return
 	poses={}
+	team_target=""
+	plan_options.clear()
+	atlas.layer="lands"
 	hud.skipped=false
 	hud.mail_stowed=false
 	sound.reset(game.s)
 	previous="A"
 	selected_ledger=0
-	switch_scene("A",true,true)
+	switch_scene("W",true,true)
 	hud.tell("新一局    天幕 %d    复兴历 %s"%( [seed_value,game.date().short] ))
 
 func option(key):
@@ -321,29 +361,50 @@ func option(key):
 	hud.queue_redraw()
 	hud.panel.queue_redraw()
 
-func issue(key: String,site: String="",value:=0):
-	var previous_reserve=game.s.reserve
-	var reason=game.command(key,site,value)
-	if reason:
-		hud.tell(reason)
+func make_order(code: String,confirm: bool):
+	var parts=(code+"///").split("/",true)
+	var order={"op":parts[0],"id":parts[1],"arg":parts[2],"opts":plan_options.duplicate(true),
+		"prev":current_page,"detail":hud.panel.detail,"scroll":hud.panel.scroll}
+	if confirm:
+		draft=order
+		hud.show_page("confirm")
+	else:issue(order)
+
+func review_draft():
+	return game.quote(draft.op,draft.id,draft.arg,draft.opts)
+
+func back_order():
+	var src=draft.get("prev","")
+	hud.show_page(src,draft.get("detail",""))
+	hud.panel.scroll=draft.get("scroll",0.)
+
+func issue(cmd: Dictionary):
+	var q=game.quote(cmd.op,cmd.id,cmd.arg,cmd.opts)
+	if q.error:
+		hud.tell(q.error)
 		return
+	var error=game.order(cmd.op,cmd.id,cmd.arg,cmd.opts)
+	if error:
+		hud.tell(error)
+		return
+	team_target=""
+	plan_options.clear()
 	var before=sound.cues
 	sound.events(game.s,false)
-	if before==sound.cues:
-		if key=="reserve":
-			if previous_reserve!=value:sound.action("notch")
-		elif key in ["stop","resume"]:sound.action("latch" if key=="stop" else "lever")
-		else:sound.action("seal")
-	if game.notice:
-		show_notice()
-		return
-	if game.c.projects.has(key):
-		var project=game.c.projects[key]
-		selection=key if project.region==view else (project.region if view=="W" else "")
-		hud.show_page("region",project.region)
-		hud.tell(project.name+"已开工，预计 "+game.date(game.s.month+project.months-1).short+"末完成。")
-	elif key in ["rat","free"]:hud.show_page("policy")
-	else:hud.show_page("trade")
+	if before==sound.cues:sound.action("seal" if q.cost or q.months else "notch")
+	hud.tell(q.title+("   ·   %d 个月"%q.months if q.months else ""))
+	if cmd.op in ["move","return","survey","pontoon"]:
+		hud.show_page("teams",q.team)
+	else:back_order()
+
+func locate(id: String):
+	if not id in atlas.points:return
+	if view!="W":switch_scene("W")
+	pivot=Vector3(atlas.points[id].x,0.,atlas.points[id].y)
+	span=clampf(span,184.,319.)
+	aside=0.
+	update_camera()
+	pin(id)
 
 func dispatch(action: String):
 	if not action or action=="hud":return
@@ -354,18 +415,15 @@ func dispatch(action: String):
 	var id=pair[0]
 	var arg=pair[1] if pair.size()>1 else ""
 	var s=game.s
-	# Only an intentional change gets a voice. Reopening a letter is not a delivery.
 	var opening=current_page!=id or hud.panel.detail!=arg
 	match id:
-		"open_mail","telegram":
-			if current_page!="telegram":sound.action("mail")
-		"map","visit","locate","destination":
-			if (id=="map" and view!="W") or (id in ["locate","destination"] and view!="W"):sound.action("atlas")
+		"guide":
+			if opening:sound.action("mail")
+		"map","visit","locate","all","choose":
+			if view!="W" and id!="visit":sound.action("atlas")
 			elif id=="visit" and arg!=view:sound.action("paper")
-		"stock","route","place","policy","region","build","corps","forecast","order","events","calendar","trade","contract","help","statements","record":
+		"stock","route","place","policy","region","build","teams","forecast","plan","events","calendar","help","research","agenda","reserves","city","network","projects","ledger","report":
 			if opening:sound.action("paper")
-		"ledger","report":
-			if current_page!="ledger" or selected_ledger!=int(arg):sound.action("paper")
 		"option":
 			if arg!="mute":sound.action("notch")
 		"mode":
@@ -375,7 +433,9 @@ func dispatch(action: String):
 		"scale":
 			if Archive.TEXT[int(arg)]!=hud.text_scale:sound.action("notch")
 	match id:
-		"close":hud.show_page("")
+		"close":
+			if current_page=="confirm":back_order()
+			else:hud.show_page("")
 		"save":
 			game.paused=true
 			slot_list()
@@ -418,45 +478,51 @@ func dispatch(action: String):
 			selected_ledger=int(arg)
 			hud.show_page("ledger")
 		"ledger":
-			if current_page==id and selected_ledger==0:hud.show_page("")
-			else:hud.show_page("ledger")
 			selected_ledger=0
-		"contract":
-			game.paused=true
-			hud.show_page("contract",arg)
-		"reserve":issue("reserve","",int(arg))
-		"destination":
-			switch_scene("W")
-			pin("D")
-		"record":
-			if game.c.regions.has(arg):hud.show_page("region",arg)
-			else:hud.show_page(arg)
+			hud.show_page("" if current_page=="ledger" else "ledger")
 		"skip_guide":
 			hud.skipped=true
-			hud.tell("已收起引导。电报和调度员手册可随时查阅。")
+			hud.tell("已收起本局引导，仍可从手册查阅残图。")
 			hud.show_page("")
 		"show_end":hud.show_page("ending")
-		"open_mail":hud.show_page("telegram")
 		"resume_guide":
 			hud.skipped=false
 			hud.mail_stowed=false
-			hud.show_page("settings")
+			hud.show_page("guide")
 		"dismiss":
 			hud.mail_stowed=true
-			hud.tell("电报已暂存，可在底栏「电报」中重读。")
 			hud.show_page("")
-		"map":switch_scene("W" if view!="W" else previous)
+		"map":
+			team_target=""
+			switch_scene("W" if view!="W" else previous)
 		"visit":
+			team_target=""
 			switch_scene(arg)
-		"locate":
-			switch_scene("W")
-			pin(arg)
+		"locate":locate(arg)
 		"pin":pin(arg)
-		"order":
-			game.paused=true
-			hud.show_page("confirm",arg)
-		"confirm":issue(arg,game.c.sites[arg])
-		"cmd":issue(arg)
+		"all":
+			if view!="W":switch_scene("W")
+			hud.show_page("")
+			reset_camera()
+			span=atlas.frame_size(hud.size)
+			pivot=Vector3(600,0,380)
+			update_camera()
+		"home":
+			if view!="W":switch_scene("W")
+			hud.show_page("")
+			reset_camera()
+		"layer":
+			atlas.layer=arg
+			hud.queue_redraw()
+		"choose":
+			if view!="W":switch_scene("W")
+			team_target=arg
+			hud.show_page("")
+			hud.tell("点击目的地查阅行程。按 Esc 取消。")
+		"plan":make_order(arg,true)
+		"do":make_order(arg,false)
+		"send":issue(draft)
+		"cancel":back_order()
 		"pause":
 			if not s.result:
 				game.paused=not game.paused
@@ -480,8 +546,12 @@ func dispatch(action: String):
 			match arg:
 				"minus":zoom(1.18)
 				"plus":zoom(.84)
-				"left":angle+=PI*.125
-				"right":angle-=PI*.125
+				"left":
+					if view!="W":angle+=PI*.125
+					else:pan(Vector2(168,0))
+				"right":
+					if view!="W":angle-=PI*.125
+					else:pan(Vector2(-168,0))
 				"compass":reset_camera()
 			update_camera()
 		_:
@@ -489,31 +559,25 @@ func dispatch(action: String):
 			else:hud.show_page(id,arg)
 
 func pin(key: String):
+	if not key:return
+	if team_target and view=="W" and key in game.c.regions:
+		selection=key
+		var team=team_target
+		team_target=""
+		make_order("move/"+key+"/"+team,true)
+		return
 	if key!=selection or not current_page:sound.action("touch")
 	selection=key
-	if game.c.regions.has(key):hud.show_page("region",key)
-	elif key=="corps":hud.show_page("corps")
-	elif district.buildings.has(key):hud.show_page("place",district.buildings[key].kind)
-	elif key=="train":
-		if view in ["D","E"]:hud.show_page("trade","train")
-		else:hud.show_page("route","ab" if view=="B" else "ac")
-	elif view=="E":hud.show_page("trade",key)
-	elif game.c.routes.has(key) and view=="W":hud.show_page("route",key)
-	elif game.c.projects.has(key):
-		var project=game.c.projects[key]
-		if game.s.finished.has(key) or game.s[project.crew].get("id")==key:hud.show_page("region",project.region)
-		else:dispatch("order/"+key)
-	elif key=="observatory":hud.show_page("forecast")
-	elif key in ["station","windmill","mill"]:hud.show_page("region",view)
-	elif key=="grain":hud.show_page("route","ab")
-	elif key in ["slope","mine"]:
-		var why=game.validate("town","slope")
-		selection="town"
-		hud.show_page("region","C")
-		hud.tell(why+"    谷底台地已标出" if not game.s.finished.has("town") else "矿镇已在谷底落成。")
+	if key in game.c.regions:hud.show_page("region",key)
+	elif key.begins_with("unit/"):hud.show_page("teams",key.get_slice("/",1))
+	elif key in game.c.routes and view=="W":hud.show_page("route",key)
+	elif district:
+		var place=district.buildings[key].kind if key in district.buildings else key
+		hud.show_page("place",place)
 	hud.queue_redraw()
 
 func air(delta: float,snap:=false):
+	if not district:return
 	var f=(game.s.day-1.+game.s.part)/game.c.calendar.days
 	if district.traffic:district.traffic.animate(delta,f,game.speed)
 	if district.atmosphere:
@@ -523,7 +587,7 @@ func aim(at:Vector2,button:String=""):
 	var k=""
 	if not hud.modal and hud.visible and not moving and not (hud.panel.visible and hud.panel.get_global_rect().has_point(at)):
 		if button.begins_with("pin/"):k=button.get_slice("/",1)
-		elif button.is_empty() and at.x>0 and at.y>0:k=Maps.pick(at,district,camera)
+		elif button.is_empty() and at.x>0 and at.y>0:k=atlas.pick(at) if view=="W" else Maps.pick(at,district,camera)
 	if target!=k:
 		target=k
 		if view=="W":hud.queue_redraw()
@@ -535,12 +599,11 @@ func focus():
 	var key=hovered+"|"+pick
 	if key==focus_key and pick!="train" and hovered!="train":return
 	focus_key=key
-	var mat=district.optics.grading
 	if view=="W":
-		mat.set_shader_parameter("hover_area",float(maxi(0,Maps.PROVINCES.find(hovered))))
-		mat.set_shader_parameter("chosen_area",float(maxi(0,Maps.PROVINCES.find(pick))))
-		mat.set_shader_parameter("target_line",float(maxi(0,Maps.RAILS.find(hovered if hovered in Maps.RAILS and hovered else pick))))
+		atlas.focus(self)
 		return
+	if not district:return
+	var mat=district.optics.grading
 	var item=hovered if hovered else pick
 	if item and (district.points.has(item) or district.buildings.has(item)) and (item!="train" or district.train.visible):
 		var box=Maps.bounds(district,item)
@@ -575,7 +638,7 @@ func _process(delta: float) -> void:
 	air(delta)
 	sound.tick(delta,district,camera,game)
 	var turn:=int(Input.is_key_pressed(KEY_Q))-int(Input.is_key_pressed(KEY_E))
-	if turn and not hud.modal:
+	if turn and not hud.modal and view!="W":
 		clear_sheet_margin()
 		angle+=turn*1.4*delta
 		update_camera()
@@ -583,6 +646,10 @@ func _process(delta: float) -> void:
 func pan(delta: Vector2):
 	clear_sheet_margin()
 	var dist=span/get_viewport().get_visible_rect().size.y
+	if view=="W":
+		pivot-=Vector3(delta.x,0.,delta.y)*dist
+		update_camera()
+		return
 	var axis=camera.basis.z.slide(Vector3.UP).normalized()
 	pivot-=(camera.basis.x*delta.x+axis*delta.y/absf(camera.basis.z.y))*dist
 	var limit=59 if view=="W" else 23
@@ -590,9 +657,16 @@ func pan(delta: Vector2):
 	pivot.z=clampf(pivot.z,-limit,limit)
 	update_camera()
 
-func zoom(factor: float):
+func zoom(factor: float,about:=Vector2(-1,-1)):
 	clear_sheet_margin()
-	span=clampf(span*factor,18 if view=="W" else 12,103 if view=="W" else 62)
+	if view=="W":
+		var h=hud.size
+		var before=span
+		span=clampf(span*factor,h.y/7.55,atlas.frame_size(h))
+		if about.x>=0.:
+			var shift=(about-h*.5+Vector2(0,6))*(before-span)/h.y
+			pivot+=Vector3(shift.x,0.,shift.y)
+	else:span=clampf(span*factor,12,62)
 	update_camera()
 
 func _input(event: InputEvent):
@@ -616,11 +690,20 @@ func _input(event: InputEvent):
 				if not hud.visible:
 					hud.visible=true
 					frame_inspection()
-				elif current_page:hud.show_page("")
+				elif current_page:dispatch("close")
+				elif team_target:
+					team_target=""
+					hud.toast_time=0.
+					hud.queue_redraw()
 				elif selection:
 					selection=""
 					hud.queue_redraw()
 				else:dispatch("menu")
+			KEY_1:dispatch("layer/lands")
+			KEY_2:dispatch("layer/lines")
+			KEY_3:dispatch("layer/goods")
+			KEY_R:dispatch("research")
+			KEY_N:dispatch("next")
 			KEY_F2:
 				hud.visible=not hud.visible
 				hud.hover=""
@@ -650,19 +733,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				click_origin=event.position
 				moved=0.0
 			elif scene_click and moved<5 and event.position.distance_to(click_origin)<5:
-				var found=Maps.pick(event.position,district,camera) if hud.visible else ""
+				var found=(atlas.pick(event.position) if view=="W" else Maps.pick(event.position,district,camera)) if hud.visible else ""
 				if found:pin(found)
 				else:
 					selection=""
 					hud.show_page("")
 		elif event.pressed:
 			if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-				zoom(pow(.91,clampf(event.factor,.06,2.5)*(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)))
+				zoom(pow(.91,clampf(event.factor,.06,2.5)*(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)),event.position)
 	if event is InputEventMouseMotion and moving and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		moved+=event.relative.length()
 		if moved>=5:pan(event.relative)
-	if event is InputEventMagnifyGesture:zoom(1./event.factor)
-	if event is InputEventPanGesture:zoom(pow(1.03,event.delta.y))
+	if event is InputEventMagnifyGesture:zoom(1./maxf(.01,event.factor),event.position)
+	if event is InputEventPanGesture:zoom(pow(1.03,event.delta.y),event.position)
 
 func _notification(what):
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_IN and is_node_ready():

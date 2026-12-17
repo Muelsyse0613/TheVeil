@@ -16,17 +16,14 @@ var train: Node3D
 var optics=preload("res://scenes/regions/optics.gd").new()
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
-static var index_image:Image
-const TERRAIN = preload("res://art/surfaces/terrain_field.png")
-const SURVEY = preload("res://art/surfaces/survey_index.png")
 var region := ""
 var traffic
 var elapsed := 0.0
 var atmosphere
-var received=-1
-var impression=0.
-var drying:Tween
-signal survey_progress
+var landmark_groups={}
+var visible_projects={}
+var site_jobs=[]
+var ferry
 
 func _load_meshes(scene: PackedScene) -> void:
 	var source = scene.instantiate()
@@ -78,14 +75,12 @@ func setup(id: String) -> void:
 	paint.shader = PAINT
 	paint.set_shader_parameter("material_color",preload("res://art/surfaces/colors.res"))
 	paint.set_shader_parameter("surface",preload("res://art/surfaces/detail.res"))
-	paint.set_shader_parameter("chart",id=="W")
+	paint.set_shader_parameter("chart",false)
 	water.shader = WATER
-	if id=="W":
-		if not index_image:index_image=SURVEY.get_image()
-		paint.set_shader_parameter("atlas_field",TERRAIN)
-		water.set_shader_parameter("atlas_areas",SURVEY)
 	add_child(optics)
 	_load_meshes(WORKS)
+	for path in ["res://art/models/frontier.glb" if id in ["G","H","I","J","K","L","M"] else ("res://art/models/elm.glb" if id=="F" else "")]:
+		if path and ResourceLoader.exists(path):_load_meshes(load(path))
 	_load_meshes(load("res://art/models/region_%s.glb" % id))
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://art/models/region_%s.json" % id))
 	_item("site",self,Vector3.ZERO)
@@ -108,28 +103,25 @@ func setup(id: String) -> void:
 	if id=="C":points.station=Vector3(13.35,3.7,.556)
 	var plane := MeshInstance3D.new()
 	plane.mesh = PlaneMesh.new()
-	plane.mesh.size = Vector2(422,422) if id=="W" else Vector2(196,196)
+	plane.mesh.size = Vector2(196,196)
 	plane.position.y = layout.water
 	plane.material_override = water
 	plane.layers = 2
 	plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(plane)
-	var starts={"A":Vector3(9.9,.315,4),"B":Vector3(-1.2,.315,5.5),"C":Vector3(-10.15,.315,4),"D":Vector3(22,1.746,2),"E":Vector3(24,.315,4)}
+	var starts={"A":Vector3(9.9,.315,4),"B":Vector3(-1.2,.315,5.5),"C":Vector3(-10.15,.315,4),"D":Vector3(22,1.746,2)}
 	if id in starts:
 		train=Node3D.new()
 		add_child(train)
 		if id=="A":_sign("灯 港 中 央 车 站", Vector3(-14.74,2.956,1.255),0.,1.945)
 		if id=="B":_sign("穗 谷 站", Vector3(-.542,2.329,3.833),0.,1.13)
 		if id=="C":_sign("铁 松 岭 站", Vector3(13.35,2.904,2.345),0.,2.08,groups.get("done_town"))
-		if id=="E":
-			_sign("北 汀 谷 物 交 易 所", Vector3(-4.2,2.949,-10.506),0.,3.21)
-			_sign("北 汀 车 站", Vector3(8.16,3.184,1.68),0.,1.996)
 		train.position=starts[id]
 		points.train=train.position+Vector3(0,2.45,0)
 		_item("loco",train,Vector3.ZERO,PI)
 		for i in 6:
 			var cargo="graincar" if i%2 else "boxcar"
-			if id not in ["B","D","E"]:cargo="coal"
+			if id not in ["B","D"]:cargo="coal"
 			_item("tender" if i==0 else cargo,train,Vector3(4.885+3.77*i,0,0),PI)
 
 	var world := WorldEnvironment.new()
@@ -163,70 +155,41 @@ func setup(id: String) -> void:
 	sun.rotation_degrees = Vector3(-23,78,0)
 
 func prepare_air() -> void:
-	if region!="W":
-		atmosphere=preload("res://scenes/regions/atmosphere.gd").new()
-		add_child(atmosphere)
-		atmosphere.setup(self)
-		traffic=preload("res://scenes/regions/traffic.gd").new()
-		add_child(traffic)
-		traffic.setup(self)
-	else:
-		traffic=preload("res://scenes/world/convoy.gd").new()
-		add_child(traffic)
-		traffic.setup(self)
+	atmosphere=preload("res://scenes/regions/atmosphere.gd").new()
+	add_child(atmosphere)
+	atmosphere.setup(self)
+	traffic=preload("res://scenes/regions/traffic.gd").new()
+	add_child(traffic)
+	traffic.setup(self)
+	if region=="F" and ResourceLoader.exists("res://scenes/regions/elm_river.gd"):
+		ferry=load("res://scenes/regions/elm_river.gd").new()
+		add_child(ferry)
+		ferry.setup(self)
 
-func configure_atlas() -> void:
-	for key in ["ab","ac","ad","de","ruinad","ruinde","wire"]:
-		groups[key]=_item(key,self,Vector3.ZERO)
-	env.fog_enabled=false
-	env.ambient_light_energy=.59
-	sun.light_energy=1.73
-	sun.light_color=Color("ffdeb0")
-	sun.rotation_degrees=Vector3(-36,-53,0)
-	sun.shadow_bias=.236
-	sun.shadow_normal_bias=2.4
-	sun.shadow_opacity=.69
-	sun.light_angular_distance=.0
-	paint.set_shader_parameter("lamps",.37)
-	vegetation.set_shader_parameter("leaf",.96)
-
-func develop(progress:float):
-	impression=progress
-	optics.grading.set_shader_parameter("contacted",progress)
-	survey_progress.emit()
+func allows(key: String) -> bool:
+	if key in ["town","ferry","bridge","observatory","camp"] or layout.props.get("landmarks",{}).has(key):return true
+	if key.begins_with("block"):return key in visible_projects or key in site_jobs
+	if region in ["A","B","C","D"] and key not in ["bunker","granary"]:return true
+	return not groups.has("done_"+key) or key in visible_projects or key in site_jobs
 
 func refresh(public: Dictionary) -> void:
 	if traffic:traffic.public=public
+	visible_projects=public.finished
+	site_jobs=public.jobs
 	for tag in groups:
 		var stage=tag.get_slice("_",0)
 		if not stage in ["lot","old","work","done"]:continue
 		var key=tag.get_slice("_",1)
 		var done=public.finished.has(key)
+		if tag.get_slice_count("_")>2 and key.begins_with("block") and stage=="done":
+			done=public.finished.get(key,"")==tag.get_slice("_",2)
 		var working=key in public.jobs
 		match stage:
 			"lot":groups[tag].visible=not working and not done
 			"old":groups[tag].visible=not done
 			"work":groups[tag].visible=working
 			"done":groups[tag].visible=done
-	if region=="W":
-		# Restore an already explored atlas immediately. A live first reply
-		# travels up the wire and develops the northern sheet only once.
-		if received!=int(public.wire):
-			if drying:drying.kill()
-			if received==0 and public.wire:
-				drying=create_tween()
-				drying.tween_method(develop,0.,1.,1.38)
-			else:develop(float(public.wire))
-			received=int(public.wire)
-		optics.grading.set_shader_parameter("restored",Vector2(float(public.south),float(public.north)))
-		paint.set_shader_parameter("season",smoothstep(7.,10.,float((public.month+2)%12+1)))
-		groups.ad.visible=public.south
-		groups.de.visible=public.north
-		groups.ruinad.visible=not public.south
-		groups.ruinde.visible=not public.north
-		groups.wire.visible=public.wire
-		groups.contact.visible=public.wire
-		points.corps=Vector3(-9.5,2.05,-13.4) if public.wire or "survey" in public.jobs else Vector3(-15.75,2.05,24.32)
+	if ferry:ferry.apply_traffic(public.frozen,public.finished.has("ferry"))
 
 func _sign(text: String, point: Vector3, angle: float, w: float, parent=null):
 	var l=Label3D.new()

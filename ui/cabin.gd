@@ -17,8 +17,8 @@ const DUST=Color("ad9766")
 const GLOW=Color("ecba5c38")
 const FROST=Color("dfdecf")
 const COLOUR=Color("262315")
-const LABELS=["工程","工兵团","政令","月报","电报"]
-const KEYS=["build","corps","policy","ledger","telegram"]
+const LABELS=["营建","队伍","研究","账簿","要务"]
+const KEYS=["build","teams","research","ledger","agenda"]
 static var renders={}
 
 static func part(u,img:Texture2D,x:float,y:float):
@@ -56,8 +56,8 @@ static func clock(u):
 	u.hit(Rect2(0,0,309,73),"hud")
 	var r=Rect2(97,1,165,33)
 	var active=u.hit(r,"map" if w else "region/"+id,"返回区域" if w else "查看地区概况")
-	var name="北线全图" if w else g.c.regions[id].name
-	u.sunk(Rect2(r.position+Vector2(0,1.3),r.size)," ".join(name.split("")),22,BRIGHT if active else IVORY,u.LETTERPRESS,1,false)
+	var name="南岸复兴" if w else g.c.regions[id].name
+	u.sunk(Rect2(r.position+Vector2(0,1.3),r.size)," ".join(name.split("")),22,BRIGHT if active else IVORY,u.title_face(name),1,false)
 	var over=u.hit(Rect2(3,1,96,96),"calendar","复兴历  ·  %s"%("供暖季" if now.winter else now.season))
 	over=u.hit(Rect2(96,33,164,31),"calendar","查看供暖季与行事历") or over
 	var date="%02d 年  %02d 月  %02d 日"%[now.year,now.month,g.s.day]
@@ -69,7 +69,7 @@ static func clock(u):
 	for j in 4:
 		var v=Vector2.from_angle(j*PI/2.)*20.3
 		u.label(Rect2(p+v-Vector2(11,6),Vector2(22,12)),["III","VI","IX","XII"][j],10,BLACK,u.DIAL,1,false)
-	var a=(g.s.month-1+day/30.)/18.*TAU-PI*.5
+	var a=(g.s.month-1+day/30.)/12.*TAU-PI*.5
 	var b=day/30.*TAU-PI*.5
 	u.line(p-Vector2.from_angle(a)*5,p+Vector2.from_angle(a)*15,BLACK,2.57)
 	u.line(p,p+Vector2.from_angle(a)*14,u.GOLD,1.21)
@@ -88,12 +88,12 @@ static func stocks(u):
 		var l=x+18+j*170
 		var k=u.StockKeys[j]
 		var hot=u.hit(Rect2(l,3,168,70),"stock/"+k,u.stock_hint(j))
-		var loss=(j==0 and u.report.lack_grain>0) or (j==1 and u.report.lack_fuel>0)
-		var delta=u.report.end[k]-(u.report.opening[k] if s.result else s[k])
+		var loss=u.totals[k].risk
+		var delta=u.totals[k].diff
 		if hot or loss:u.disk(Vector2(l+33,40),22.,Color("732b21e5") if loss else GLOW)
 		u.emblem(u.BUNDLES[j],Vector2(l+33,40),43. if hot else 40.)
 		u.sunk(Rect2(l+63,11,81,22),u.StockNames[j],15,BRIGHT if hot else IVORY,u.SERIF,1,false)
-		u.sunk(Rect2(l+58,36,54,30),str(s[k]),21,ALERT if loss else IVORY,u.DIAL,1,false)
+		u.sunk(Rect2(l+58,36,54,30),str(u.totals[k].now),21,ALERT if loss else IVORY,u.DIAL,1,false)
 		var fg=u.GOOD if delta>0 else (ALERT if delta<0 else FROST)
 		var n="%+d"%delta if delta else "±0"
 		u.sunk(Rect2(l+114,36,43,30),n,15,fg,u.SANS,1,false)
@@ -136,13 +136,13 @@ static func keys(u):
 		var key=KEYS[j]
 		var r=Rect2(x-43,y+16,86,80)
 		var lit=u.hit(r,key)
-		var on=u.panel.visible and (u.panel.page==key or (j==4 and u.panel.page=="trade"))
+		var on=u.panel.visible and (u.panel.page==key or (j==4 and u.panel.page=="events"))
 		if on or lit:
 			u.fade(Rect2(x-36,y+25,72,38),Color("eacc9100"),Color("ffdd9340"))
 		var p=Vector2(x,y+46+(2 if key==u.pressed else -1 if lit else 0))
 		u.emblem(u.SEALS[j+1],p,42. if lit or on else 39.)
 		u.sunk(Rect2(x-39.,y+65,78,30),LABELS[j],16,BRIGHT if lit or on else IVORY,u.SERIF,1)
-		if lit or on or (u.game.s.corps if j==1 else (u.game.s.civil if j==0 else false)):
+		if lit or on or u.busy(j):
 			u.disk(Vector2(x-30,y+80),2.1,u.GOOD if not lit else BRIGHT)
 		if j==4 and u.pending_mail():
 			u.disk(p+Vector2(24,-9),3.67,DARK)
@@ -181,5 +181,5 @@ static func driver(u):
 	if lit:u.fade(r.grow(-7),Color("ffbf6b47"),Color("de834909"))
 	if u.pressed==id:r.position.y+=1.3
 	u.sunk(r.grow(-12),"查 看 结 局" if end else "推进至月末",21,BRIGHT if lit else IVORY,u.SERIF,1)
-	var label=("已结束" if end else "已暂停" if g.paused else "运行中")+"    ·    第 %02d / 18 月"%g.s.month
+	var label=("已结束" if end else "已暂停" if g.paused else "运行中")+"    ·    已过 %d 冬"%g.s.winters
 	u.sunk(Rect2(611,y+53,x-612,39),label,15,IVORY,u.SERIF,1)

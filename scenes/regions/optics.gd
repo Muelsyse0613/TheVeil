@@ -48,11 +48,6 @@ func setup(source: Camera3D, district, level: int):
 	grading.shader=OPTICS
 	grading.render_priority=-80
 	grading.set_shader_parameter("chart",float(chart))
-	if chart:
-		grading.set_shader_parameter("survey_index",district.SURVEY)
-		grading.set_shader_parameter("survey_folds",district.TERRAIN)
-		grading.set_shader_parameter("fibres",preload("res://art/stationery/fibres.png"))
-		grading.set_shader_parameter("alignment",preload("res://art/surfaces/alignment.png"))
 	grading.set_shader_parameter("contact",(.62 if chart else .97) if quality else 0.)
 	filter.material_override=grading
 	district.add_child(filter)

@@ -4,13 +4,14 @@ const Field=preload("res://ui/field.gd")
 var skin="field"
 const Chart=preload("res://ui/chart.gd")
 const POST=preload("res://art/fonts/NorthPost.ttf")
-const StockKeys=["grain_a","fuel_a","materials_a","morale"]
-const StockNames=["粮食","燃料","建材","民心"]
+const StockKeys=["treasury","food","coal","morale"]
+const StockNames=["国库","民粮","民煤","民心"]
 const StockColors=[Color("efcc87"),Color("ec9868"),Color("ccb191"),Color("90c8b8")]
 const Inspector=preload("res://ui/inspector.gd")
 var controller
 var game
 var report
+var totals={}
 var panel=Inspector.new()
 var modal=false
 var toast=""
@@ -25,7 +26,7 @@ var guide=true
 var skipped=false
 var mail_stowed=false
 var hidden_map=false
-const MODALS=["confirm","contract","restart","restore","overwrite","quit"]
+const MODALS=["confirm","restart","restore","overwrite","quit"]
 var heading_warn=""
 var next_guide=""
 var next_label=""
@@ -56,7 +57,7 @@ func gear_index()->float:
 func layout():
 	drag_gate=false
 	gate=gear_index() if game else 1.
-	var w=round((513 if modal else 437)*maxf(1.,text_scale))
+	var w=round((534 if modal else 454)*maxf(1.,text_scale))
 	var inset=78 if skin=="field" else 105
 	panel.max_height=size.y-(inset*2 if skin=="field" else (196 if modal else 224))
 	panel.size=Vector2(w,panel.max_height)
@@ -68,6 +69,7 @@ func layout():
 
 func update_data():
 	report=game.preview()
+	totals=report.totals
 	warn()
 	queue_redraw()
 	panel.queue_redraw()
@@ -76,7 +78,16 @@ func show_advice()->bool:
 	return guide and not skipped and not game.s.result
 
 func pending_mail()->bool:
-	return show_advice() and not mail_stowed and not game.s.wire and not game.s.corps
+	return next_guide!=""
+
+func busy(index:int):
+	if index==0:
+		for r in game.s.regions.values():
+			if r.job:return true
+	if index==1:
+		for unit in game.s.teams.values():
+			if unit.job:return true
+	return false
 
 func warn():
 	var s=game.s
@@ -85,39 +96,27 @@ func warn():
 	next_label=""
 	subtitle=""
 	if s.result:return
-	if report.shortage_units:
-		heading_warn="预计断供   缺粮 %d   缺煤 %d"%[report.lack_grain,report.lack_fuel]
-		if s.shortage_streak:heading_warn+="    本月可能失守"
-	elif s.shortage_streak:heading_warn="上月断供    本月预计恢复供应"
-	for cell in game.forecast():
-		if cell.known and cell.z0==2:
-			next_guide="forecast"
-			next_label="%d 月浓幕预警"%game.date(cell.month).month
-			subtitle="查看产粮与用煤变化"
-			return
-	if s.wire and not s.contract:
-		next_guide="trade"
-		next_label="北汀等待回函"
-		subtitle="可谈判，铁路仍未通车"
-	elif s.contract and not s.north and not s.corps:
-		next_guide="region/D"
-		next_label="北段许可已签发"
-		subtitle="查看镜山口工程"
-	elif s.corps or s.civil:
-		var job=s.corps if s.corps else s.civil
-		next_guide="corps" if s.corps else "build"
-		next_label=game.c.projects[job.id].name
-		subtitle="在建   ·   还需 %d 个月"%job.left
-	elif s.contract and s.exchanges<game.c.train.max:
-		next_guide="trade"
-		next_label="北线计划发车" if report.trade.ok else "北线本班顺延"
-		subtitle="已交货 %d 班   ·   查看调度"%s.exchanges
+	var t=s.teams.science
+	if not t.job and t.at!="A":
+		next_guide="teams/science"
+		next_label="科考队  ·  "+game.region_name(t.at)
+		subtitle="调查当地遗迹与资源" if not s.regions[t.at].known else "带回资料，或继续前进"
+	elif t.job:
+		next_guide="teams/science"
+		next_label=t.job.title
+		subtitle=t.job.stall if t.job.stall else "还需 %d 个月    ·    查看行程"%t.job.left
+	elif show_advice() and not mail_stowed and not s.samples:
+		next_guide="guide"
+		next_label="测绘局的残图"
+		subtitle="在三条旧路中选择一条"
 
 func show_page(page: String, detail: String=""):
 	if panel.page=="sound":
 		panel.finish_gain()
 		controller.sound.end_preview()
 	controller.target=""
+	drag_gate=false
+	panel.drag_scroll=false
 	modal=page in MODALS
 	if modal:
 		game.paused=true
@@ -234,120 +233,82 @@ func _gui_input(event):
 		if found or pressed:accept_event()
 
 const SEALS=[preload("res://art/insignia/compass.svg"),preload("res://art/crests/build.svg"),
-	preload("res://art/crests/corps.svg"),preload("res://art/crests/policy.svg"),
+	preload("res://art/crests/corps.svg"),preload("res://art/crests/observations.svg"),
 	preload("res://art/crests/ledger.svg"),preload("res://art/crests/telegram.svg")]
 const BUNDLES=[
-	preload("res://art/gauges/grain.svg"),preload("res://art/gauges/fuel.svg"),
-	preload("res://art/gauges/materials.svg"),preload("res://art/gauges/morale.svg")]
+	preload("res://art/gauges/treasury.svg"),preload("res://art/gauges/grain.svg"),
+	preload("res://art/gauges/fuel.svg"),preload("res://art/gauges/morale.svg")]
 const GAUGE=preload("res://art/gauges/atmospheric.svg")
 const NEEDLE=preload("res://art/gauges/needle.svg")
 
-func _envelope(r:Rect2):
-	var hot=hit(r,"open_mail","拆阅北方来讯")
-	softshadow(r,.42,9.)
-	var top=r.position
-	var end=r.end
-	draw_rect(r.grow(1),Color("523626"))
-	tile(RAG,r,Color.WHITE if hot else Color("f1ede4"))
-	draw_rect(r.grow(-4),Color("68452a73"),false,1.)
-	var seam=Vector2(end.x-44,top.y+35.)
-	poly([end-Vector2(88,0),seam,end],Color("67432534"))
-	poly([end,Vector2(end.x,top.y),seam],Color("6f482535"))
-	path([end-Vector2(88,0),seam,end],Color("a28860"),1.)
-	path([Vector2(end.x,top.y),seam,Vector2(end.x-88,top.y)],Color("88553378"),1.)
-	sunk_paper(Rect2(top.x+15,top.y+9,192,31),"一 封 缺 字 的 电 报",21,RUBY,LETTERPRESS)
-	label(Rect2(top.x+16,top.y+38,192,25),"北方来讯    ·    点击拆阅",16,SUBTLE,POST)
-	emblem(INSIGNIA,seam,57. if hot else 52.,-.16)
+
+func advice_rect()->Rect2:
+	return Rect2(size.x-312,108 if skin=="cabin" else 86,294,74)
 
 func _draw_side():
-	var w=size.x
-	var h=size.y
-	if controller.view=="W":draw_legend()
-	if not panel.visible and show_advice():
-		var r=Rect2(w-306,108 if skin=="cabin" else 91,286,72)
-		if next_guide:
-			var over=hit(r,next_guide,"查看详情")
-			var danger=next_guide=="forecast"
-			softshadow(r,.48,8)
-			tile(LACQUER if danger else TEAL,r,Color(1.19,1.18,1.1) if over else Color.WHITE)
-			draw_rect(r.grow(-3),Color("d9b97892"),false,.8)
-			var pt=r.position+Vector2(35,36)
-			emblem(DRIVE,pt,49.)
-			symbol("sun" if danger else ("telegram" if next_guide=="trade" else "build"),pt,12,GOLD)
-			sunk(Rect2(r.position+Vector2(67,7),Vector2(208,32)),next_label,19,IVORY,SERIF,0)
-			label(Rect2(r.position+Vector2(67,37),Vector2(201,24)),subtitle,14,LETTER)
-		elif pending_mail():_envelope(r)
-	if heading_warn:
-		var warning=warning_rect()
-		cut(warning,LACQUER)
-		sunk(warning.grow(-4),heading_warn,17,IVORY,SERIF,1)
-		hit(warning,"report/0","查看缺口及应对方法")
+	var m=controller
+	if m.view=="W":draw_legend()
+	if not panel.visible and next_guide and not m.team_target:
+		var r=advice_rect()
+		var bright=hit(r,next_guide,"查阅与处理")
+		softshadow(r,.46,9.)
+		var a=r.position
+		if next_guide=="guide":
+			draw_rect(r.grow(1),Color("574122"))
+			tile(RAG,r,Color.WHITE if bright else Color("f3ebd9"))
+			draw_rect(r.grow(-4),Color("68452a73"),false,1.)
+			for j in 4:
+				var y=a.y+14+j*15
+				line(Vector2(r.end.x-80,y),Vector2(r.end.x-4,y),Color("70482729"),.82)
+			sunk_paper(Rect2(a+Vector2(16,8),Vector2(195,32)),next_label,22,RUBY,title_face(next_label))
+			label(Rect2(a+Vector2(16,39),Vector2(209,24)),subtitle,16,SUBTLE,POST)
+			emblem(INSIGNIA,a+Vector2(246,37),57. if bright else 53.,-.16)
+		else:
+			cut(r,LACQUER if heading_warn else TEAL,Color(1.25,1.17,1.1) if bright else Color.WHITE)
+			emblem(DRIVE,a+Vector2(36,37),46.)
+			symbol("telegram" if heading_warn else "compass",a+Vector2(36,37),12,GOLD)
+			sunk(Rect2(a+Vector2(67,8),Vector2(213,31)),next_label,19,IVORY,SERIF,0)
+			label(Rect2(a+Vector2(67,38),Vector2(211,23)),subtitle,14,LETTER)
 	if modal:return
-	var n=mini(2,game.s.events.size())
-	var extra=10 if skin=="cabin" else 0
-	var y=h-(119.+extra)
-	var height=round(27*text_scale)
-	var clip=Rect2(9,y-2*height-5,405,2*height+16.)
-	if controller.view=="W" and controller.target in ["ab","ac","ad","de"] and not panel.visible and toast_time<=0:
-		route_readout(controller.target,clip)
-	elif n:
-		var bright=hit(clip,"events","打开完整事件记录")
-		shade_corner(clip.grow_individual(9,24,38,12),.91 if bright else .76,false)
-		for i in n:
-			var event=game.s.events[game.s.events.size()-n+i]
-			var top=y-height*(n-i)
-			if toast_time>0 and top<y-1.3*height:continue
-			diamond(Vector2(23,top+height*.5),3.1,GOLD)
-			sunk(Rect2(36,top,85,height),event.source,15,ROYAL,SERIF,0)
-			sunk(Rect2(120,top,308,height),event.text,15,LETTER,SANS,0)
-
+	if m.team_target:
+		var r=Rect2(size.x*.5-154,88 if skin=="field" else 112,308,43)
+		cut(r,TEAL)
+		sunk(r,"为"+game.Expedition.NAMES[m.team_target]+"选择目的地    ×",16,IVORY,SERIF)
+		hit(r,"choose/","取消行程选择")
+	if m.view=="W" and m.target in game.c.routes and not panel.visible and toast_time<=0:
+		var k=m.target
+		var line_data=report.net[k]
+		var msg="沿线待勘" if not line_data.charted else (line_data.reason if line_data.reason else "运量 %d / %d"%[line_data.used,line_data.cap])
+		var r=Rect2(13,size.y-161,351,39)
+		fade(r,Color("101f23ef"),Color("101f23c8"),true)
+		sunk(r,game.c.routes[k].name+"     ·     "+msg,16,IVORY,SERIF)
+	elif not panel.visible and toast_time<=0. and game.events:
+		var line_data=game.events.back()
+		var r=Rect2(13,size.y-161,366,39)
+		var hot=hit(r,"events","查阅要务记录")
+		fade(r,Color("111d21f3"),Color("111d2193"),true)
+		diamond(r.position+Vector2(15,19),3.4,ROYAL)
+		sunk(r.grow_individual(-29,0,-11,0),line_data.text,16,ROYAL if hot else IVORY,SERIF,0)
 
 func stock_hint(i:int):
-	var s=game.s
-	var msg="灯港"+StockNames[i]+("   本月实际净额" if s.result else "   至月末预计净额")
-	if i==0:msg+="   ·   穗谷存粮 %d"%s.grain_b
-	if i==1:msg+="   ·   铁松岭存煤 %d"%s.fuel_c
-	return msg
-
-func route_readout(k:String,r:Rect2):
-	var lines=game.c.routes
-	var msg=""
-	var reason=""
-	var rec=game.s.reports
-	if k in ["ab","ac"]:
-		msg="本月计划 %d / %d"%[report[k].shipped,report[k].cap]
-		if game.s.result:msg="本月实运 %d / %d"%[report[k].shipped,report[k].cap]
-		elif rec:msg+="   上月实运 %d / %d"%[rec.back()[k].shipped,rec.back()[k].cap]
-		reason=report[k].reason
-	else:
-		msg="煤 %d / 4   回粮 %d / 4"%[report.trade.fuel,report.trade.grain]
-		reason=report.trade.reason
-	fade(r.grow(3),Color("081717ee"),Color("0a1918ba"),true)
-	label(Rect2(r.position+Vector2(12,0),Vector2(188,31)),lines[k].name,15,GOLD,SERIF)
-	label(Rect2(r.position+Vector2(163,0),Vector2(r.size.x-167,31)),msg,15,LETTER,SANS,2)
-	label(Rect2(r.position+Vector2(12,30),Vector2(r.size.x-23,27)),reason,15,PALE_TEXT)
-const PALE_TEXT=Color("d6cbae")
-
-func warning_rect()->Rect2:
-	var edge=panel.position.x-8 if panel.visible and not modal else size.x
-	var mid=clampf(edge*.5,441.,size.x-532.)
-	return Rect2(mid-193,102 if skin=="cabin" else 87,386,43)
+	return ["国库现银和预计月末增减，点击查看账簿","民间存粮，国家粮库另列","地方煤栈合计，国储煤另列","全国民心，点击查看民生与配给"][i]
 
 func draw_legend():
-	if hidden_map:return
-	var r=Rect2(15,84 if skin=="field" else 111,193,84)
-	shade_corner(Rect2(0,r.position.y-26,235,142),.72,false)
-	hit(r,"ledger","铁路运量与月度账本")
-	for i in 3:
-		var p=r.position+Vector2(12,17+25*i)
-		var tag=["通车铁路","损毁铁路","电报线" if game.s.wire else "电报中断"][i]
-		if i==1:
-			for j in 4:
-				line(p+Vector2(j*11,0),p+Vector2(j*11+7,0),DARK,4.4)
-				line(p+Vector2(j*11,0),p+Vector2(j*11+7,0),GREY,2.3)
-		else:
-			line(p,p+Vector2(40,0),SHADE,4.8 if not i else 3.)
-			line(p,p+Vector2(40,0),ROYAL if not i else LETTER,2.6 if not i else 1.)
-			if i==2:
-				for j in 3:diamond(p+Vector2(j*19,0),2.4,LETTER)
-		sunk(Rect2(p.x+53,p.y-12,123,23),tag,15,LETTER,SERIF,0)
+	var n=controller.atlas
+	var y=87 if skin=="field" else 111
+	var x=16.
+	var whole=n.scale_px<1.4
+	var r=Rect2(x,y,165,36)
+	var bright=hit(r,"home" if whole else "all","缩放至南岸" if whole else "拉远查看大陆全貌")
+	cut(r,TEAL,Color(1.22,1.17,1.1) if bright else Color.WHITE)
+	symbol("minus" if not whole else "plus",Vector2(x+21,y+18),11,GOLD)
+	sunk(r.grow_individual(-24,0,-4,0),"回到南岸" if whole else "大陆全貌",16,IVORY,SERIF)
+	var keys=["lands","lines","goods"]
+	var labels=["疆域","运路","供给"]
+	for j in 3:
+		var box=Rect2(x+56*j,y+42,53,33)
+		var active=n.layer==keys[j]
+		bright=hit(box,"layer/"+keys[j],["查看国界与旧驿道   1","查看转运和瓶颈   2","查看粮煤余缺   3"][j])
+		tile(TEAL if active else RAG,box)
+		draw_rect(box,BRIGHT if bright else Color("604a31"),false,1.)
+		label(box,labels[j],15,IVORY if active else SEPIA,SERIF,1)

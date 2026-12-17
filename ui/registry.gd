@@ -7,7 +7,7 @@ static func paint(u):
 	var g=u.game
 	match u.page:
 		"menu":
-			u.eyebrow="天幕  /  北线回电   ·   0.1"
+			u.eyebrow="天幕  /  南岸复兴   ·   0.2"
 			u.heading="调度台"
 			u.row("当前天幕","编号  %d"%s.seed)
 			u.btn("close","回到地图",true)
@@ -50,8 +50,8 @@ static func paint(u):
 			if not s.seed in c.seeds:u.btn("restart/"+str(s.seed),"当前天幕  %d"%s.seed)
 			u.btn("menu","返回调度台")
 		"restart":
-			u.heading="重返灯港"
-			u.body("以天幕 %s 从第一年四月重新开始。未保存的进度会丢失，下次月结将替换自动档。"%u.detail)
+			u.heading="重返南岸"
+			u.body("以天幕 %s 从复兴历十七年四月重新开始。未保存的进度会丢失，下次月结将替换自动档。"%u.detail)
 			u.btn("start/"+u.detail,"开始新局",true)
 			u.btn("new","重选天幕")
 			u.btn("save","先存档")
@@ -68,7 +68,7 @@ static func paint(u):
 			if u.hud.guide and u.hud.skipped:u.btn("resume_guide","恢复本局引导")
 			u.switcher("option/labels","大陆图地名与旗标",m.paper_labels)
 			u.switcher("option/quality","水面倒影与接触阴影",m.reflections)
-			u.para("回电、预警与首班到货会自动暂停一次。关闭声音后仍会显示通知。",15,u.SUBTLE)
+			u.para("重要勘查、建镇和高风险预警会自动暂停。关闭声音后仍会显示通知。",15,u.SUBTLE)
 			u.pair("view","时光与镜头","menu","返回调度台")
 		"sound":
 			u.eyebrow="调度台  /  声音"
@@ -76,10 +76,10 @@ static func paint(u):
 			u.gain_control("ui","界面操作")
 			u.gain_control("notice","事件提示")
 			u.gain_control("world","场景环境")
-			u.gain_control("music","结局音乐")
+			u.gain_control("music","复盘配乐")
 			u.divider(u.x,u.y+3,u.w,u.SUBTLE)
 			u.y+=9
-			var names=["翻页","扳杆","盖章","回电","座钟","汽笛","河岸","弦乐"]
+			var names=["翻页","扳杆","盖章","呈报","座钟","汽笛","河岸","弦乐"]
 			var ids=[]
 			var active=m.sound.PREVIEWS.find(m.sound.audition)
 			for id in m.sound.PREVIEWS:ids.append("preview/"+id)
@@ -107,26 +107,22 @@ static func paint(u):
 			u.btn("exit_now","退出游戏")
 			u.btn("close","继续游戏")
 		"about":
-			u.eyebrow="天幕  /  试玩版 0.1"
-			u.heading="北线回电"
+			u.eyebrow="天幕  /  试玩版 0.2"
+			u.heading="南岸复兴"
 			u.body("以 Godot 4.8 制作。场景、建筑、车辆、人物、界面、光照和配乐由本项目制作。")
 			u.section("材质与字体")
 			u.body("地表与建筑材质取自 Poly Haven，按 CC0 使用。地名与题字由本作逐笔绘制。另选用 Noto 宋体与黑体、朱雀仿宋和 Cinzel，按 SIL OFL 重新命名和子集化。")
 			u.section("声音与乐器")
-			u.body("操作和环境音剪自 Freesound 上的 CC0 现场录音。三段结局乐曲使用 Versilian Studios 社区版的钢琴和弦乐采样。录音者与出处见 FieldRecordings.txt。")
+			u.body("操作和环境音剪自 Freesound 上的 CC0 现场录音。复盘与失守乐曲使用 Versilian Studios 社区版的钢琴和弦乐采样。录音者与出处见 FieldRecordings.txt。")
 			u.para("Godot Engine © 2014–2026 Godot Engine contributors. MIT License.",15,u.SUBTLE)
 			u.para("来源清单见 art/SOURCES.md，许可原文见 art/licenses。",15,u.SUBTLE)
 			u.btn("menu","返回调度台")
 		"help":
-			u.eyebrow="铁路调度署  /  入职手册"
-			u.section("先让灯港过冬")
-			u.body("从复兴历十七年四月起，守住灯港十八个月。连续两月断供或民心归零，城市失守。库存恰好见底不算断供。")
-			u.section("粮食和煤在哪里")
-			u.body("穗谷的农场、铁松岭的矿场每月自动发货。点顶栏食品或燃料能看见产地余货、仓容和铁路瓶颈。工兵出勤会挤占煤运。")
-			u.section("临冬前做选择")
-			u.body("十一月至次年三月，农场少收粮，居民多用煤。点天文台看尘带预报，考虑扩建货站、改善供热或暂时配给。工程竣工次月起生效。")
-			u.section("北方回讯")
-			u.body("查线可恢复电报。签署协议、修复南北两段铁路，检查本地用煤和余下仓位，才有机会收到粮食。完成三班交换并存续到期，就能重建联系。也可以独立过冬。")
+			u.eyebrow="南岸行政署  /  调度员手册"
+			u.pair("guide","灾前残图","agenda","待决事项",true)
+			u.section("探路与返程")
+			u.body("点地图上的地名，派科考队前往。抵达后再调查，带着资料回灯港。路过不会占领土地。铁松岭的煤仍由商人调运。")
 			u.section("操作")
-			u.body("点击建筑或地名，拖动地图平移。滚轮和触控板缩放，Q / E 旋转，空格暂停，Tab 切图，Esc 返回，M 静音，F5 存档室，F2 隐藏界面，F3 切换界面风格。")
-			u.pair("telegram","查阅电报","close","回到地图",true)
+			u.body("点地图或建筑查看。拖动平移，滚轮、双指滚动或捏合缩放。按 Q 或 E 旋转地区，Tab 往返两张图。国家图上按 1、2、3 切换图层。")
+			u.body("空格暂停，N 推进至月末，R 进入研究院。F2 隐藏界面，F3 切换操作台，F5 管理存档，M 静音。")
+			u.btn("menu","返回调度台")

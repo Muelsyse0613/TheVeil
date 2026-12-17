@@ -1,16 +1,16 @@
-; Tianmu - North Line
+; Tianmu - Southern Shore
 config_version=5
 
 [application]
-config/name="天幕 · 北线回电"
-config/version="0.1.0"
+config/name="天幕 · 南岸复兴"
+config/version="0.2.0"
 config/icon="res://art/icon.png"
 boot_splash/image="res://art/splash.png"
 boot_splash/bg_color=Color(0.043, 0.084, 0.112, 1)
 boot_splash/fullsize=false
 run/main_scene="res://scenes/main.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="Tianmu/NorthLine"
+config/custom_user_dir_name="Tianmu/SouthShore"
 config/features=PackedStringArray("4.8", "Mobile")
 run/max_fps=60
 
