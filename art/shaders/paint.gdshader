@@ -12,6 +12,13 @@ uniform float wet : hint_range(0.,1.)=.24;
 uniform bool chart=false;
 uniform vec3 fill_sky=vec3(0.);
 uniform vec3 fill_ground=vec3(0.);
+// Ground wear baked by tools/wear.gd. R road verge, G lot skirt, B trodden.
+uniform sampler2D wear:filter_linear,repeat_disable;
+uniform vec4 wear_rect=vec4(-88.,-88.,176.,176.);
+uniform bool has_wear=false;
+// Local soil and ledge growth. District palettes override these.
+uniform vec3 verge_tint=vec3(.205,.168,.124);
+uniform vec3 ledge_tint=vec3(.118,.132,.062);
 #include "res://art/shaders/rolling.gdshaderinc"
 varying vec3 pos;
 varying vec3 norm;
@@ -79,6 +86,7 @@ void fragment(){
 	float metalness=metal;
 	vec3 relief=vec3(.5,.5,1.);
 	float depth=0.;
+	float trod=0.;
 	vec3 n=norm;
 	if(chart && k==30){
 		continent(pos,norm,c,extra,n,occ);
@@ -122,6 +130,32 @@ void fragment(){
 			c*=grass*mix(vec3(1.),vec3(1.4,.79,.55),autumn);
 			if(k==12)c=mix(c,vec3(.112,.072,.044),wilt*.74);
 		}
+		if(has_wear && (k==3||k==27) && up>.35){
+			// One sample, grass and soil only (crops are tended to the edge).
+			// Dirt verges beside roads, a darker lot skirt around standing
+			// buildings and dulled grass where people walk.
+			vec3 w=texture(wear,(pos.xz-wear_rect.xy)/wear_rect.zw).rgb;
+			float nz=grain(pos.xz*1.9)*.62+grain(pos.xz*6.1)*.38;
+			float verge=smoothstep(.22,.74,w.r*1.2+(nz-.5)*.5);
+			float skirt=smoothstep(.08,.7,w.g*1.2+(nz-.5)*.45);
+			float worn=smoothstep(.05,.5,w.b+(nz-.5)*.3);
+			vec3 earth=verge_tint*(.82+.36*nz);
+			c=mix(c,earth,verge*.66);
+			c=mix(c,earth*.85,skirt*.22);
+			c*=1.-skirt*.16;
+			c=mix(c,c*vec3(.93,.89,.83),worn*.5);
+			rough=mix(rough,.9,verge);
+			trod=max(verge,skirt*.6);
+		}
+		if(k==20){
+			// Strata on steep faces, soil and moss settling on ledges.
+			float nz=grain(pos.xz*.9+pos.y*.5);
+			float band=sin(pos.y*5.3+grain(pos.xz*.21)*6.)*.5+.5;
+			c*=mix(1.,.87+.19*band,1.-up);
+			float ledge=smoothstep(.62,.88,up+(nz-.5)*.26);
+			vec3 moss=mix(ledge_tint,vec3(.19,.142,.075),autumn*.7)*(.8+.4*nz);
+			c=mix(c,moss,ledge*.68*(1.-wilt*.5));
+		}
 		if(k==18||k==28){
 			// Slate lots, soot and damp valleys break up identical roof pitches.
 			float patina=grain(pos.xz*vec2(.96,.74)+pos.y*.21);
@@ -162,6 +196,17 @@ void fragment(){
 		vec2 su=pos.xz*.37+pos.y*.14;
 		float f=grain(pos.xz*1.66)*.53+grain(pos.xz*.47)*.47;
 		float mask=smoothstep(.7,.87,snow*.84+f*.59)*smoothstep(.18,.76,up+f*.09);
+		// Trodden verges turn to slush and bare earth first.
+		mask*=1.-trod*.58;
+		if(has_wear && (k==8||k==19||k==17||k==15)){
+			// Streets are kept open. Wheel lanes and footways show wet setts
+			// through packed snow, the margins stay white.
+			float lane=texture(wear,(pos.xz-wear_rect.xy)/wear_rect.zw).r;
+			float clear=smoothstep(.55,.95,lane+(f-.5)*.35);
+			mask*=1.-clear*.62;
+			c*=1.-clear*snow*.16;
+			rough=mix(rough,.35,clear*snow*.6);
+		}
 		vec3 cover=texture(material_color,vec3(su,9.)).rgb;
 		c=mix(c,vec3(.93,.994,1.04)*cover,mask);
 		rough=mix(rough,.88,mask);

@@ -114,6 +114,17 @@ func setup(id: String) -> void:
 	_load_meshes(load("res://art/models/region_%s.glb" % id))
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://art/models/region_%s.json" % id))
 	if id in ["A","B","C","D"]:_annex(id)
+	var wear_map="res://art/surfaces/wear_%s.png"%id
+	if ResourceLoader.exists(wear_map):
+		var box:AABB=meshes["site"].get_aabb()
+		paint.set_shader_parameter("wear",load(wear_map))
+		paint.set_shader_parameter("wear_rect",Vector4(box.position.x,box.position.z,box.size.x,box.size.z))
+		paint.set_shader_parameter("has_wear",true)
+	# Red dust and dry grass on the sandstone of Chiyantai. Elsewhere the
+	# shader defaults give brown earth verges and moss on rock ledges.
+	if id=="K":
+		paint.set_shader_parameter("verge_tint",Vector3(.30,.135,.082))
+		paint.set_shader_parameter("ledge_tint",Vector3(.19,.155,.062))
 	_item("site",self,Vector3.ZERO)
 	for tag in layout.instances:
 		var group := Node3D.new()
