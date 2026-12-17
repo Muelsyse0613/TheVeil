@@ -15,7 +15,7 @@ static func paint(u):
 			u.pair("settings","偏好设置","view","时光与镜头")
 			u.choices(["skin/field","skin/cabin"],["测绘桌","机械调度台"],int(u.hud.skin=="cabin"))
 			u.pair("help","调度员手册","sound","声音与试听")
-			if s.result:u.btn("ending","查看结局")
+			u.btn("ending","查看结局" if s.result else "年度编年与复盘")
 			u.btn("about","制作与许可")
 			u.btn("quit","退出游戏")
 		"save":

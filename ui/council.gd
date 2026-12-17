@@ -1,6 +1,7 @@
 extends RefCounted
 ## Each sheet gets a read-only projection. An active choice is sent to Main for
 ## validation and is re-quoted by the simulation on the day it is signed.
+const Almanac=preload("res://ui/almanac.gd")
 const Book=preload("res://ui/book.gd")
 const Docket=preload("res://ui/docket.gd")
 const Academy=preload("res://ui/academy.gd")
@@ -37,10 +38,12 @@ static func paint(u):
 		"agenda":Docket.docket(u)
 		"brief":Docket.brief(u)
 		"events":Docket.history(u)
+		"ending":Almanac.paint(u)
 		"calendar":
 			u.para("复兴历 %s  %02d 日"%[g.date().short,s.day],22,u.BURNT,u.SERIF)
 			u.body("每月 30 天，月末结算生产、转运和消费。11 月到来年 3 月供暖，12 月到次年 2 月河面封冻。")
 			u.row("度过的供暖季","%d 季"%s.winters)
+			u.btn("ending","年度编年与复盘")
 			u.btn("forecast","天幕观测",true)
 		"forecast":Academy.sky(u)
 		"research","warrant":Academy.research(u)

@@ -4,6 +4,7 @@ const POST=preload("res://art/fonts/NorthPost.ttf")
 const Council=preload("res://ui/council.gd")
 const Registry=preload("res://ui/registry.gd")
 var background=TextureRect.new()
+var broadside:TextureRect
 var wide:
 	get:return Hall.has(page)
 var hud

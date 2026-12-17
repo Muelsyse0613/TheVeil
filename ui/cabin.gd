@@ -181,5 +181,5 @@ static func driver(u):
 	if lit:u.fade(r.grow(-7),Color("ffbf6b47"),Color("de834909"))
 	if u.pressed==id:r.position.y+=1.3
 	u.sunk(r.grow(-12),"查 看 结 局" if end else "推进至月末",21,BRIGHT if lit else IVORY,u.SERIF,1)
-	var label=("已结束" if end else "已暂停" if g.paused else "运行中")+"    ·    已过 %d 冬"%g.s.winters
+	var label=("已结束" if end else "已暂停" if g.paused else "运行中")+"    ·    "+Field.season(g)
 	u.sunk(Rect2(611,y+53,x-612,39),label,15,IVORY,u.SERIF,1)

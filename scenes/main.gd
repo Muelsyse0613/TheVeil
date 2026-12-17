@@ -14,6 +14,7 @@ var paper_labels=true
 var entries={}
 var qa_mode=false
 var selected_ledger=0
+var edition_return=-1
 var test_dir=""
 var sound=preload("res://audio/soundscape.gd").new()
 var click_origin=Vector2.ZERO
@@ -423,6 +424,10 @@ func dispatch(action: String):
 	var id=pair[0]
 	var arg=pair[1] if pair.size()>1 else ""
 	var s=game.s
+	if current_page=="ending" and id in ["ledger","report"]:
+		edition_return=int(hud.panel.detail) if hud.panel.detail.is_valid_int() else 0
+	elif current_page!="ledger" or id not in ["report","chapter","close","ledger","mute"]:
+		edition_return=-1
 	var opening=current_page!=id or hud.panel.detail!=arg
 	match id:
 		"guide":
@@ -444,6 +449,9 @@ func dispatch(action: String):
 		"close":
 			if current_page in ["confirm","warrant"]:back_order()
 			elif current_page=="syllabus":hud.show_page("research",hud.panel.detail)
+			elif current_page=="ledger" and edition_return>=0:
+				hud.show_page("ending",str(edition_return))
+				edition_return=-1
 			else:hud.show_page("")
 		"save":
 			game.paused=true
@@ -503,6 +511,10 @@ func dispatch(action: String):
 			hud.tell("已收起本局引导，仍可从手册查阅残图。")
 			hud.show_page("")
 		"show_end":hud.show_page("ending")
+		"edition":
+			if current_page=="ending" and hud.panel.detail!=arg:
+				sound.action("paper")
+				hud.show_page("ending",arg)
 		"resume_guide":
 			hud.skipped=false
 			hud.mail_stowed=false

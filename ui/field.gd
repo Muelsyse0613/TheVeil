@@ -219,7 +219,7 @@ static func speeds(u):
 	u.ring(p,27.5,HAIR,.87,PI*.07,PI*1.93)
 	u.symbol("play" if g.paused else "pause",p,13,AMBER if hot else BONE)
 	var status="本局结束" if end else ("暂停" if g.paused else "运行中")
-	u.sunk(Rect2(x+63,y-87,202,28),status+"    ·    历经 %d 冬"%g.s.winters,15,GOLD,u.SERIF)
+	u.sunk(Rect2(x+63,y-87,202,28),status+"    ·    "+season(g),15,GOLD,u.SERIF)
 	for i in 5:
 		var v=g.c.calendar.speeds[i]
 		var r=Rect2(x+58.+i*43.,y-59.,42.,39.)
@@ -234,3 +234,8 @@ static func speeds(u):
 	var go=Rect2(w-164,y-80,143,54)
 	var on=H.button(u,go,key,"查看复盘" if end else "结算本月",true,18)
 	if on:u.hits.back().tip="查看本局记录" if end else "推进至月末并暂停"
+
+static func season(g):
+	if g.s.result:return "历经 %d 冬"%g.s.winters
+	if not g.s.winters and not g.date().winter:return "首冬前"
+	return "供暖季 "+H.roman(g.s.winters+1) if g.date().winter else "历经 %d 冬"%g.s.winters
