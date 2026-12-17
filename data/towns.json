@@ -13,7 +13,7 @@
   "settlers":[2,3,4],"per_settler":4,"applications":{"C":{"people":3,"months":3,"cost":27,"works":2}},
   "found":["F","K"],"sites":["A","B","C","F","K"],"blocks":6,"quay":{"F":2},"wing":8,
   "leave":{"A":4,"B":2,"C":2,"F":1,"K":1},"stable":{"A":7,"B":4,"C":3,"F":2,"K":2},
-  "housing":{"A":10,"B":5,"C":3},"jobs":{"A":9,"B":5,"C":4},"house":3,"market":2,"store":1,
+  "housing":{"A":10,"B":5,"C":3},"jobs":{"A":9,"B":5,"C":4},"house":3,"market":2,"store":1,"customers":2,
   "extra_jobs":{"mine":2,"farm":2,"depot":1,"mill":2,"ferry":1,"town":1},
   "income_limit":75,"focus_food":2,"focus_coal":1,"focus_jobs":2,"focus_tax":3,"focus_road":1,"focus_capacity":4,
   "cycle":4,"absent":2,"local_delay":2,"income_cap":6,"defer":6

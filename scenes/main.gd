@@ -1,4 +1,5 @@
 extends Node
+const ResearchDesk=preload("res://ui/academy.gd")
 const WindowFit=preload("res://scenes/window_fit.gd")
 const District = preload("res://scenes/regions/district.gd")
 const Game = preload("res://sim/game.gd")
@@ -145,10 +146,11 @@ func clear_sheet_margin():
 	target_aside=0.
 
 func frame_inspection():
+	if view=="W" and (current_page=="brief" or atlas.incident_view):update_camera()
 	# Keep the chosen structure in the open part of the map while its sheet is
 	# present. This is a composition offset, never a mutation of the saved camera.
 	target_aside=0.
-	if not view or not selection or not hud.visible:return
+	if not view or not selection or not hud.visible or hud.panel.wide:return
 	if view=="W":
 		if hud.modal or not hud.panel.visible or not selection in atlas.points:return
 		var x=atlas.project(atlas.points[selection]).x+aside
@@ -190,7 +192,7 @@ func update_camera() -> void:
 	var margin=bounds-span*reach
 	var lower=anchor-margin
 	var upper=anchor+margin
-	var limit=59. if view=="W" else 23.
+	var limit=59. if view=="W" else 39.
 	pivot.x=clampf(pivot.x,maxf(lower.x,-limit),minf(upper.x,limit))
 	pivot.z=clampf(pivot.z,maxf(lower.y,-limit),minf(upper.y,limit))
 	shift.x=clampf(shift.x,lower.x-pivot.x,upper.x-pivot.x)
@@ -364,17 +366,8 @@ func option(key):
 	hud.panel.queue_redraw()
 
 func make_order(code: String,confirm: bool):
-	var parts=(code+"//////").split("/",true)
-	var extras={}
-	if parts[3].is_valid_int():extras.n=int(parts[3])
-	if parts[0]=="found":
-		extras.source=parts[4]
-		extras.tier=int(parts[5])
-	if parts[0]=="transfer":
-		extras.to=parts[4]
-		extras.relief=parts[5]!="reserve"
-	var order={"op":parts[0],"id":parts[1],"arg":parts[2],"opts":extras,
-		"prev":current_page,"detail":hud.panel.detail,"scroll":hud.panel.scroll}
+	var order=game.read_code(code)
+	order.merge({"prev":current_page,"detail":hud.panel.detail,"scroll":hud.panel.scroll})
 	if confirm:
 		draft=order
 		hud.show_page("confirm")
@@ -435,7 +428,7 @@ func dispatch(action: String):
 		"map","visit","locate","all","choose":
 			if view!="W" and id!="visit":sound.action("atlas")
 			elif id=="visit" and arg!=view:sound.action("paper")
-		"stock","route","place","policy","region","build","teams","forecast","plan","events","calendar","help","research","agenda","reserves","city","network","projects","ledger","report":
+		"stock","route","place","policy","region","build","teams","forecast","plan","events","calendar","help","research","syllabus","agenda","reserves","city","network","projects","ledger","report":
 			if opening:sound.action("paper")
 		"option":
 			if arg!="mute":sound.action("notch")
@@ -448,6 +441,7 @@ func dispatch(action: String):
 	match id:
 		"close":
 			if current_page=="confirm":back_order()
+			elif current_page=="syllabus":hud.show_page("research",hud.panel.detail)
 			else:hud.show_page("")
 		"save":
 			game.paused=true
@@ -487,9 +481,18 @@ func dispatch(action: String):
 			hud.text_scale=Archive.TEXT[int(arg)]
 			hud.layout()
 			write_options()
+		"chapter":
+			hud.show_page("ledger",arg)
+			sound.action("paper")
 		"report":
 			selected_ledger=int(arg)
-			hud.show_page("ledger")
+			hud.show_page("ledger",hud.panel.detail.get_slice("/",0) if current_page=="ledger" else "")
+		"stock":
+			if arg=="treasury":
+				selected_ledger=0
+				hud.show_page("ledger")
+			elif arg=="morale":hud.show_page("policy")
+			else:hud.show_page("stock",arg)
 		"ledger":
 			selected_ledger=0
 			hud.show_page("" if current_page=="ledger" else "ledger")
@@ -536,6 +539,25 @@ func dispatch(action: String):
 			team_target=arg
 			hud.show_page("")
 			if arg:hud.tell("点击目的地查阅行程。按 Esc 取消。")
+		"brief":
+			var trouble=game.issue(arg)
+			if trouble:
+				game.paused=true
+				locate(trouble.at)
+				if trouble.route:atlas.layer="lines"
+				elif trouble.good:atlas.layer="goods"
+				hud.show_page("brief",arg)
+				sound.action("mail")
+			else:hud.show_page("agenda")
+		"compare":
+			hud.panel.choice_page=maxi(0,int(arg))
+			hud.panel.hover=""
+			hud.panel.queue_redraw()
+			sound.action("paper")
+		"topic":
+			hud.panel.detail=arg
+			hud.panel.queue_redraw()
+			sound.action("notch")
 		"cityset":
 			var fields=arg.split("/")
 			var form=plan_options.get_or_add(fields[0],{})
@@ -661,7 +683,7 @@ func _process(delta: float) -> void:
 	air(delta)
 	sound.tick(delta,district,camera,game)
 	var turn:=int(Input.is_key_pressed(KEY_Q))-int(Input.is_key_pressed(KEY_E))
-	if turn and not hud.modal and view!="W":
+	if turn and not hud.modal and not hud.panel.wide and view!="W":
 		clear_sheet_margin()
 		angle+=turn*1.4*delta
 		update_camera()
@@ -675,7 +697,7 @@ func pan(delta: Vector2):
 		return
 	var axis=camera.basis.z.slide(Vector3.UP).normalized()
 	pivot-=(camera.basis.x*delta.x+axis*delta.y/absf(camera.basis.z.y))*dist
-	var limit=59 if view=="W" else 23
+	var limit=59 if view=="W" else 39
 	pivot.x=clampf(pivot.x,-limit,limit)
 	pivot.z=clampf(pivot.z,-limit,limit)
 	update_camera()
@@ -703,12 +725,18 @@ func _input(event: InputEvent):
 			scene_click=moving
 			moving=false
 	if event is InputEventKey and event.pressed and not event.echo:
-		if hud.modal and not event.keycode in [KEY_ESCAPE,KEY_M]:
+		if (hud.modal and not event.keycode in [KEY_ESCAPE,KEY_M]) or (hud.panel.wide and hud.visible and event.keycode in [KEY_SPACE,KEY_1,KEY_2,KEY_3]):
 			get_viewport().set_input_as_handled()
 			return
 		match event.keycode:
+			KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN:
+				if not hud.visible:return
+				if current_page=="research":
+					hud.panel.hover=""
+					dispatch(ResearchDesk.move(hud.panel,event.keycode))
+				elif not hud.panel.turn_page(-1 if event.keycode in [KEY_LEFT,KEY_UP] else 1):return
 			KEY_SPACE:dispatch("pause")
-			KEY_TAB:dispatch("map")
+			KEY_TAB:dispatch("close" if hud.panel.wide else "map")
 			KEY_ESCAPE:
 				if not hud.visible:
 					hud.visible=true
@@ -748,7 +776,7 @@ func _input(event: InputEvent):
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if hud.modal:return
+	if hud.modal or (hud.panel.wide and hud.visible):return
 	if event is InputEventMouseButton:
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			if event.pressed:

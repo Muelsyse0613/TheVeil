@@ -1,6 +1,7 @@
 extends RefCounted
 const Net=preload("res://sim/network.gd")
 
+const Academy=preload("res://sim/academy.gd")
 const Towns=preload("res://sim/towns.gd")
 const Calendar=preload("res://sim/calendar.gd")
 const Works=preload("res://sim/works.gd")
@@ -86,7 +87,7 @@ static func tax(s,c,id,local)->int:
 	if not local.stopped:
 		if a.city or id=="C":value+=m.wages.get(id,0)
 		if "mill" in a.built:value+=m.mill_tax
-		value+=a.blocks.count("market")*m.civic_tax
+		value+=mini(a.blocks.count("market"),Towns.shop_limit(c,a))*m.civic_tax
 		if "mine" in a.built:value+=3
 		if "farm" in a.built:value+=2
 		if a.civic.kind=="industry":value+=c.towns.focus_tax
@@ -107,7 +108,7 @@ static func resolve(s,c,r):
 			exposed+=zone.pop
 			zone.lack+=1
 			if not r.worst or entry.shortage>r.regions[r.worst].shortage:r.worst=id
-			distressed+=1
+			distressed+=int(zone.pop>0)
 		else:zone.lack=0
 		r.stopped+=entry.stopped
 	r.exposed=exposed
@@ -138,6 +139,7 @@ static func close(s: Dictionary,c: Dictionary) -> Dictionary:
 			r.regions[id]=open_market(s,c,id,grade,season)
 			r.maint+=r.regions[id].maint
 	s.treasury-=r.base+r.maint
+	Academy.pay(s,c,r)
 	Market.run(s,c,r)
 	resolve(s,c,r)
 	var risks=[]
@@ -151,5 +153,4 @@ static func close(s: Dictionary,c: Dictionary) -> Dictionary:
 	r.totals=figures(before,total(s),risks)
 	r.morale=s.morale
 	r.streak=s.streak
-	s.hires={}
 	return r

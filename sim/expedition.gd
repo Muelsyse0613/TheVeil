@@ -31,9 +31,20 @@ static func quote(s: Dictionary,c: Dictionary,op: String,id: String,arg: String)
 		if not damaged:return {"error":"此处没有待抢修的断桥。"}
 		if not at in [e.a,e.b]:return {"error":"需先让陆军驻扎在桥头。"}
 		if s.pontoons.get(id,0)>=s.month:return {"error":"便桥仍在使用。"}
+		for district in s.regions.values():
+			var work=district.job
+			if not work or work.left>1 or work.stall:continue
+			if (work.id=="repair" and work.target==id) or (id=="gd" and work.id=="bridge"):
+				return {"error":"永久桥本月即可竣工，无需再架便桥。"}
+		var duration=c.transport.temporary_months
+		if id!="gd":
+			var end=Net.incident(s,c,id)
+			duration=mini(duration,end.month+end.span-s.month-1)
+			if duration<=0:return {"error":"下月铁路即将恢复，无需再架便桥。"}
+		q.duration=duration
 		q.title="架设临时便桥"
 		q.cost=f.bridge
-		q.effect="下月起恢复每月 %d 批运力，维持 %d 个月。"%( [mini(e.cap,c.transport.temporary),c.transport.temporary_months] )
+		q.effect="下月起恢复每月 %d 批运力，维持 %d 个月。"%( [mini(e.cap,c.transport.temporary),duration] )
 		q.risk="驻地施工，部队本月无法调动"
 	else:
 		if op=="return":
@@ -73,10 +84,12 @@ static func issue(s: Dictionary,c: Dictionary,op: String,q: Dictionary):
 	if op in ["move","return"]:
 		u.job={"type":"move","index":0,"legs":q.legs.duplicate(true),"rem":q.legs[0].time,
 			"left":q.months,"to":q.to,"title":q.title,"stall":""}
-	else:u.job={"type":op,"to":q.to,"left":1,"title":q.title,"stall":""}
+	else:u.job={"type":op,"to":q.to,"left":1,"title":q.title,"stall":"","duration":q.get("duration",0)}
 	u.records.append({"month":s.month,"text":q.title,"at":u.at})
 
 static func finish(s: Dictionary,c: Dictionary,r: Dictionary):
+	for key in s.pontoons.keys():
+		if s.pontoons[key]<=s.month:s.pontoons.erase(key)
 	for team in NAMES:
 		var u=s.teams[team]
 		var j=u.job
@@ -87,9 +100,13 @@ static func finish(s: Dictionary,c: Dictionary,r: Dictionary):
 		match j.type:
 			"move":
 				var leg=j.legs[j.index]
-				if not Net.edge(s,c,leg.edge).foot:
+				var actual=Net.passage(r.net,leg)
+				if not actual:
 					j.stall="水涨断路，原地等待"
 					continue
+				if actual!=leg.edge:
+					u.records.append({"month":s.month,"text":"改经"+c.routes[actual].name,"at":k})
+					leg.edge=actual
 				j.stall=""
 				j.rem-=1
 				j.left-=1
@@ -118,7 +135,7 @@ static func finish(s: Dictionary,c: Dictionary,r: Dictionary):
 				u.cargo.append(k)
 				note=name+"已勘明，"+("取得旧底片" if k=="D" else "样本已封箱")
 			"pontoon":
-				s.pontoons[j.to]=s.month+c.transport.temporary_months
+				s.pontoons[j.to]=s.month+j.duration
 				note=c.routes[j.to].name+"便桥架通"
 		u.records.append({"month":s.month,"text":note,"at":k})
 		r.news.append({"id":team,"at":k,"text":note})

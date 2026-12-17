@@ -24,7 +24,7 @@
     "ac":{"a":"C","b":"A","mode":"rail","cap":18,"trunk":1,"name":"铁松矿线"},
     "bar":{"a":"B","b":"A","mode":"river","cap":9,"river":0,"name":"下游漕线"},
     "ba":{"a":"B","b":"A","mode":"road","cap":2,"via":[[538,512],[554,526],[576,531]],"name":"南堤驿道"},
-    "ca":{"a":"C","b":"A","mode":"road","cap":2,"via":[[631,453],[614,475],[612,496]],"name":"旧煤道"},
+    "ca":{"a":"C","b":"A","mode":"road","cap":4,"via":[[631,453],[614,475],[612,496]],"name":"旧煤道"},
     "fb":{"a":"F","b":"B","mode":"road","cap":1,"trunk":2,"name":"西河驿道"},
     "fbr":{"a":"F","b":"B","mode":"river","cap":11,"river":0,"ferry":"F","name":"白榆渡航道"},
     "ag":{"a":"G","b":"A","mode":"road","cap":3,"trunk":3,"name":"灯港北驿道"},
@@ -63,8 +63,8 @@
     "gbx":{"a":"G","b":"B","mode":"rail","cap":17,"parallel":"gb","name":"长桥坪支线"}
   },
   "modes":{"road":"驿道","river":"河道","rail":"铁路"},
-  "transport":{"road_bonus":5,"rail_cap":17,"block_bonus":7,"temporary":7,"temporary_months":4,
-      "emergencies":[{"id":"ac","month":18,"span":5,"reason":"秋汛冲垮铁松矿线南桥"},{"id":"ab","month":42,"span":4,"reason":"涨水掏空穗谷桥墩"}]},
+  "transport":{"warning":2,"ice_lead":3,"road_bonus":5,"rail_cap":17,"block_bonus":7,"temporary":9,"temporary_months":4,
+      "emergencies":[{"id":"ac","road":"ca","month":18,"span":5,"reason":"秋汛冲垮铁松矿线南桥"},{"id":"ab","road":"ba","month":42,"span":6,"reason":"涨水掏空穗谷桥墩"}]},
   "field":{"box_cost":2,"march":3,"survey":4,"army":5,"base_points":3,"bad_ground":["D","I","J"],"bridge":8,"load":2},
-  "economy":{"treasury":245,"morale":72,"capacity":30,"ration_loss":3,"collapse_after":3,"failure_share":50,"minimum_morale":0,"heating_loss":6}
+  "economy":{"treasury":245,"morale":72,"capacity":30,"ration_loss":3,"collapse_after":3,"failure_share":50,"minimum_morale":0,"warn_morale":25,"heating_loss":6}
 }

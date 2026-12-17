@@ -16,6 +16,7 @@ var layer="lands"
 var origin=Vector2.ZERO
 var anchor=Vector2.ZERO
 var scale_px:=3.
+var incident_view=false
 
 func init(main):
 	controller=main
@@ -81,6 +82,17 @@ func update(size: Vector2):
 	m.pivot.z=clampf(m.pivot.z,inset.y,760.-inset.y)
 	origin=Vector2(m.pivot.x,m.pivot.z)
 	anchor=size*.5-Vector2(m.aside,6.)
+	incident_view=m.current_page=="brief" and m.hud.visible
+	if incident_view and m.selection in points:
+		var trouble=m.game.issue(m.hud.panel.detail)
+		var box=Rect2(points[m.selection],Vector2.ZERO)
+		if trouble and trouble.route in m.game.c.routes:
+			var e=m.game.c.routes[trouble.route]
+			box=box.expand(points[e.a]).expand(points[e.b])
+			for k in trouble.areas:box=box.expand(points[k])
+		origin=box.get_center()
+		anchor=size*Vector2(.247,.183)
+		scale_px=clampf(minf(size.x*.405/(box.size.x+58.),size.y*.302/(box.size.y+36.)),1.57,4.22)
 	sheet.pose(origin,scale_px,anchor)
 	m.hud.queue_redraw()
 

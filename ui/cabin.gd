@@ -1,6 +1,8 @@
 extends RefCounted
 ## An orthographic render of five independently machined modules. Moving hands,
 ## a mechanical speed gate and live counter drums all use the simulation's clock.
+const H=preload("res://ui/hall.gd")
+const Field=preload("res://ui/field.gd")
 const CASE=preload("res://art/instruments/calendar_case.png")
 const WEATHER=preload("res://art/instruments/weather_case.png")
 const STOCK=preload("res://art/instruments/counters.png")
@@ -34,7 +36,7 @@ static func part(u,img:Texture2D,x:float,y:float):
 		renders[id]=ImageTexture.create_from_image(raw)
 	var r=Rect2(Vector2(x,y),shape)
 	u.tile(renders[id],Rect2(r.position+Vector2(1,3),r.size),Color("08060285"))
-	u.tile(renders[id],r)
+	u.tile(renders[id],r,Color("c7c4be"))
 
 static func draw(u):
 	var w=u.size.x
@@ -91,7 +93,7 @@ static func stocks(u):
 		var loss=u.totals[k].risk
 		var delta=u.totals[k].diff
 		if hot or loss:u.disk(Vector2(l+33,40),22.,Color("732b21e5") if loss else GLOW)
-		u.emblem(u.BUNDLES[j],Vector2(l+33,40),43. if hot else 40.)
+		H.office(u,Vector2(l+33,40),23.,j,hot)
 		u.sunk(Rect2(l+63,11,81,22),u.StockNames[j],15,BRIGHT if hot else IVORY,u.SERIF,1,false)
 		u.sunk(Rect2(l+58,36,54,30),str(u.totals[k].now),21,ALERT if loss else IVORY,u.DIAL,1,false)
 		var fg=u.GOOD if delta>0 else (ALERT if delta<0 else FROST)
@@ -129,24 +131,22 @@ static func keys(u):
 	part(u,COMMANDS,0.,y)
 	u.hit(Rect2(0,y+3,606,107),"hud")
 	var map=u.hit(Rect2(3,y+3,106,107),"map","切换区域和大陆图   Tab")
-	u.emblem(u.ROSE,Vector2(58,y+52),77. if map else 74.,u.controller.angle)
+	H.nautical(u,Vector2(58,y+52),39. if map else 37.,0,u.controller.angle if u.controller.view!="W" else 0.)
 	u.sunk(Rect2(20,y+89.,76,22),"返回" if u.controller.view=="W" else "大陆图",13,BRIGHT if map else IVORY,u.SERIF,1,false)
 	for j in 5:
 		var x=158+j*95
 		var key=KEYS[j]
 		var r=Rect2(x-43,y+16,86,80)
-		var lit=u.hit(r,key)
+		var lit=u.hit(r,key,Field.HINTS[j])
 		var on=u.panel.visible and (u.panel.page==key or (j==4 and u.panel.page=="events"))
 		if on or lit:
 			u.fade(Rect2(x-36,y+25,72,38),Color("eacc9100"),Color("ffdd9340"))
 		var p=Vector2(x,y+46+(2 if key==u.pressed else -1 if lit else 0))
-		u.emblem(u.SEALS[j+1],p,42. if lit or on else 39.)
+		H.office(u,p-Vector2(0,2),22.2,4+j,lit or on)
 		u.sunk(Rect2(x-39.,y+65,78,30),LABELS[j],16,BRIGHT if lit or on else IVORY,u.SERIF,1)
 		if lit or on or u.busy(j):
 			u.disk(Vector2(x-30,y+80),2.1,u.GOOD if not lit else BRIGHT)
-		if j==4 and u.pending_mail():
-			u.disk(p+Vector2(24,-9),3.67,DARK)
-			u.disk(p+Vector2(24,-9),2.6,ALERT)
+		if j==4:Field.postmark(u,p+Vector2(23,-15))
 
 static func driver(u):
 	var x=u.size.x-570.

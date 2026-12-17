@@ -21,7 +21,7 @@ static func edge(s: Dictionary,c: Dictionary,id: String) -> Dictionary:
 	var mode: String=e.mode
 	var fare=3
 	var hazard=incident(s,c,id)
-	var temporary=s.pontoons.get(id,0)>=s.month
+	var temporary=s.pontoons.get(id,0)>=s.month and (not hazard.is_empty() or (id=="gd" and "bridge" not in s.regions.G.built))
 	var held=a.owned and b.owned
 	var foot=true
 	var level=s.links.get(id,"")
@@ -66,10 +66,23 @@ static func edges(s: Dictionary,c: Dictionary,with_army:=true) -> Dictionary:
 	if with_army:
 		var job=s.teams.army.job
 		if job and job.type=="move" and job.index<job.legs.size():
-			var current=out[job.legs[job.index].edge]
-			current.army=mini(current.cap,c.field.load)
-			current.used=current.army
+			var key=passage(out,job.legs[job.index])
+			if key:
+				var current=out[key]
+				current.army=mini(current.cap,c.field.load)
+				current.used=current.army
 	return out
+
+# A journey spans months. Recheck the current leg against this month's
+# actual edges. Only equivalent crossings between its two banks may substitute.
+static func passage(net: Dictionary,leg: Dictionary) -> String:
+	if leg.edge in net and net[leg.edge].foot:return leg.edge
+	var best=""
+	for key in net:
+		var e=net[key]
+		if not e.foot or other(e,leg.from)!=leg.to:continue
+		if best=="" or (e.cap>0 and net[best].cap==0) or (e.mode=="road" and e.cap>0):best=key
+	return best
 
 static func remaining(e: Dictionary) -> int:
 	return maxi(0,e.cap-e.used)

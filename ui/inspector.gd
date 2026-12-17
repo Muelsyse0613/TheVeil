@@ -1,9 +1,20 @@
 extends "res://ui/engraving.gd"
+const Hall=preload("res://ui/hall.gd")
 const POST=preload("res://art/fonts/NorthPost.ttf")
 const Council=preload("res://ui/council.gd")
 const Registry=preload("res://ui/registry.gd")
+var background=TextureRect.new()
+var wide:
+	get:return Hall.has(page)
 var hud
 var game
+var exhibit=""
+var photos={}
+var turns=[]
+var choice_page=0
+var motion=0.
+var last_turn=-1
+var last_swipe=-1
 var page=""
 var detail=""
 var scroll=0.
@@ -42,6 +53,8 @@ var s:
 	get:return game.s
 
 func _ready():
+	Hall.setup(self)
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	mouse_exited.connect(func(): hover="";pressed="";queue_redraw())
 
@@ -49,6 +62,13 @@ func _draw():
 	if not hud or not visible or not game:return
 	w=size.x-2*x
 	hits.clear()
+	turns=[]
+	if wide:
+		scroll=0.
+		extent=0.
+		y=0.
+		Council.paint(self)
+		return
 	var r=Rect2(Vector2.ZERO,size)
 	tile(IRON,r)
 	tile(BRASS,r.grow(-2.))
@@ -65,7 +85,7 @@ func _draw():
 	if page=="region" and s.regions[detail].known:art=CITIES.get(detail,"")
 	if page in ["teams","guide"]:art="scope"
 	if page in ["calendar","menu","help"]:art="station"
-	if page in ["view","forecast","research"]:art="dome"
+	if page in ["view","forecast"]:art="dome"
 	if page=="place":art=CITIES.get(hud.controller.view,"")
 	if art:
 		var width=minf(w,420.)
@@ -130,7 +150,7 @@ func _draw():
 		divider(mid-42.,size.y-21.,84.,BURNT)
 
 func fit_sheet(new_height,old_page,old_detail):
-	if not visible or old_page!=page or old_detail!=detail:return
+	if wide or not visible or old_page!=page or old_detail!=detail:return
 	size.y=minf(max_height,new_height)
 	if hud.modal:position.y=round((hud.size.y-size.y)*.5)
 	hud.queue_redraw()
@@ -284,6 +304,23 @@ func gauge(current,cap,color=BURNT):
 			line(p,p+Vector2(0,7),BAR,1.4)
 	y+=21
 
+func turn_page(direction):
+	if not wide or turns.size()!=2:return false
+	var action=turns[int(direction>0)]
+	if not action:return false
+	hud.controller.dispatch(action)
+	return true
+
+func swipe(distance):
+	var now=Time.get_ticks_msec()
+	if last_swipe<0 or now-last_swipe>235 or signf(motion)!=signf(distance):motion=0.
+	last_swipe=now
+	if last_turn>=0 and now-last_turn<230:return
+	motion+=distance
+	if absf(motion)>=2.9:
+		if turn_page(signf(motion)):last_turn=now
+		motion=0.
+
 func _gui_input(event):
 	if drag_gain:
 		if event is InputEventMouseMotion:
@@ -296,6 +333,10 @@ func _gui_input(event):
 		accept_event()
 		return
 	if event is InputEventPanGesture:
+		if wide:
+			swipe(event.delta.x if absf(event.delta.x)>absf(event.delta.y) else event.delta.y)
+			accept_event()
+			return
 		scroll=clampf(scroll+event.delta.y*29,0,extent)
 		queue_redraw()
 		accept_event()
@@ -306,7 +347,7 @@ func _gui_input(event):
 	var off=""
 	for i in range(hits.size()-1,-1,-1):
 		var h=hits[i]
-		if h.rect.has_point(p) and (p.y>=89 and p.y<size.y-22 or h.id=="close"):
+		if h.rect.has_point(p) and (wide or p.y>=89 and p.y<size.y-22 or h.id=="close"):
 			found=h.id
 			if h.disabled:off=h.tip
 			break
@@ -316,6 +357,10 @@ func _gui_input(event):
 	mouse_default_cursor_shape=CURSOR_POINTING_HAND if hover and not off else CURSOR_ARROW
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			if wide:
+				turn_page(-1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1)
+				accept_event()
+				return
 			scroll=clampf(scroll+(-1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1)*42*event.factor,0,extent)
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			if event.pressed:

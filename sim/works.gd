@@ -38,7 +38,7 @@ static func quote(s: Dictionary,c: Dictionary,id: String,work: String,opt: Dicti
 	if not r.known:return {"error":"请先调查当地。"}
 	if r.job:return {"error":c.regions[k].name+"的承包商正在"+r.job.title+"。"}
 	if p.has("requires") and not p.requires in s.learned:
-		return {"error":"需先研究"+c.get("tech",{}).get(p.requires,{}).get("name",{"block":"闭塞行车","lathe":"精密机床","clock":"电报校时"}.get(p.requires,"前置技术"))+"。"}
+		return {"error":"需先研究"+c.tech[p.requires].name+"。"}
 	var scope=c.regions[k].name
 	var net=Net.edges(s,c,false)
 	if is_route(work):
@@ -68,9 +68,11 @@ static func budget(s,c,k,id,work,path,scope)->Dictionary:
 	var p=c.works[work]
 	var r=s.regions[k]
 	var surcharge=ceili(p.cost*c.markets.poor_surcharge*.01) if r.lack>0 else 0
+	var effect=p.effect
+	if not r.owned and work in ["mine","farm","ferry"]:effect+=" 需设立常驻营地纳管后才正式运营。"
 	return {"error":"","id":work,"at":k,"target":id,"title":p.name,"scope":scope,
 		"cost":p.cost+surcharge,"upkeep":p.maint,"months":p.months,"surcharge":surcharge,
-		"effect":p.effect,"path":path.places,"routes":path.path,"private":false}
+		"effect":effect,"path":path.places,"routes":path.path,"private":false}
 
 static func issue(s: Dictionary,q: Dictionary):
 	var job={"id":q.id,"title":q.title,"target":q.target,"left":q.months,"paid":q.cost,"span":q.months,
@@ -85,6 +87,7 @@ static func maintenance(s: Dictionary,c: Dictionary,k: String)->int:
 	for edge in s.links:
 		var line=c.routes[edge]
 		if (line.a if line.b=="A" else line.b)!=k:continue
+		if line.has("parallel") and edge in s.halts:continue
 		var kind=s.links[edge]
 		value+=c.works[kind].maint
 		if kind=="signal" and line.has("parallel"):value+=c.works.rail.maint

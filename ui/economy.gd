@@ -1,5 +1,7 @@
 extends RefCounted
 ## All figures, line loads and offers are produced by the monthly solver.
+const Relief=preload("res://ui/relief.gd")
+const Office=preload("res://ui/directorate.gd")
 const Borough=preload("res://ui/borough.gd")
 const Net=preload("res://sim/network.gd")
 const Directorate=preload("res://sim/dispatch.gd")
@@ -10,22 +12,32 @@ static func paint(u):
 	var a=u.detail.split("/")
 	var k=a[0]
 	match u.page:
-		"network":network(u)
+		"network":Office.network(u)
 		"route":route(u,k)
-		"build":directory(u)
+		"build":Office.active_assets(u)
 		"projects":projects(u,k)
 		"supply":supply(u,k)
 		"reserves":reserves(u,k,a[1])
 		"manifest":manifest(u,k,a[1],a[2] if a.size()>2 else "")
-		"ledger":accounts(u)
-		"policy":policy(u)
-		"stock":
-			if k=="treasury":accounts(u)
-			elif k=="morale":policy(u)
-			else:stock(u,k)
+		"policy":Relief.policy(u)
+		"stock":Relief.warehouses(u,"coal" if k=="coal" else "food")
 
 static func offer(u,q):
 	u.eyebrow=q.scope+"  /  签发"
+	if q.has("route"):
+		for i in q.route.stages.size():
+			var stage=q.route.stages[i]
+			u.row(u.Hall.roman(i+1)+"    "+u.c.tech[stage.key].name,"%d 个月  ·  %d 镑"%[stage.months,stage.cost])
+		u.row("按现有科考资料估算","共 %d 个月  ·  %d 镑"%[q.route.months,q.route.cost],u.BURNT)
+		if u.s.academy.main and u.s.academy.main!=q.route.path[0]:
+			u.para("现有课题暂停，原研究安排将由这条路线替代。",16,u.RUBY)
+		elif u.s.academy.queue and not u.s.academy.queue.all(func(id):return id in q.route.path):
+			u.para("这份批令将替换原有的后续课题。",16,u.RUBY)
+		u.body(q.effect)
+		u.btn("send","批准这条研究路线",true)
+		u.btn("cancel","再想一想")
+		return
+	if q.get("slot","").begins_with("block"):u.row("动工地块",u.Hall.roman(q.extra.lot+1)+" 号街区")
 	if q.cost or q.months:
 		u.row("签发价","%d 镑"%q.cost,u.BURNT)
 		u.row("可用国库","%d → %d 镑"%[u.s.treasury,u.s.treasury-q.cost])
@@ -57,26 +69,6 @@ static func local_actions(u,k):
 			else:u.para(q.error,15,u.RUBY)
 		u.btn("projects/"+k,"查阅可用地块")
 
-static func directory(u):
-	var g=u.game
-	u.eyebrow="工程局  /  区域与线路"
-	u.pair("network","路网投资","policy","运输与配给")
-	u.section("已纳管地区")
-	for id in g.places("owned"):
-		var r=u.s.regions[id]
-		var title="城市" if r.city else "矿区" if id=="C" else "据点"
-		var phase=r.job.title+"  ·  余 %d 月"%r.job.left if r.job else title
-		u.btn("projects/"+id,"%s     %s"%[g.region_name(id),phase],not r.job.is_empty())
-	var found=false
-	for id in g.places("known"):
-		if u.s.regions[id].owned:continue
-		if not found:u.section("已勘明城址与营地")
-		found=true
-		u.btn("projects/"+id,g.region_name(id)+"    ·    "+u.c.regions[id].resource)
-	u.rule()
-	u.btn("choose/science","派科考队开辟新路")
-	u.btn("guide","查看残图与线索")
-
 static func job(u,k):
 	var r=u.s.regions[k]
 	if not r.job:return
@@ -95,8 +87,12 @@ static func tender(u,k,key):
 	elif q.has("cost"):
 		u.btn("plan/build/"+k+"/"+key,"%s    ·    需 %d 镑"%[title,q.cost])
 	else:
-		u.row(title,"暂不可建")
-		u.para(q.error,15,u.RUBY)
+		var need=u.c.works[key].get("requires","")
+		if need and need not in u.s.learned:
+			u.btn("research/"+need,title+"     ·     研究"+u.c.tech[need].name)
+		else:
+			u.row(title,"暂不可建")
+			u.para(q.error,15,u.RUBY)
 
 static func projects(u,k):
 	var r=u.s.regions[k]
@@ -156,26 +152,6 @@ static func supply(u,k):
 	u.section("跨区往来")
 	flows(u,u.report,k)
 	u.btn("region/"+k,"返回地区")
-
-static func stock(u,k):
-	var m=u.c.markets
-	u.heading=m.goods[k].name+"调度"
-	u.eyebrow="全境盘点  /  民间与国家分库"
-	u.choices(["stock/food","stock/coal"],["粮食","煤炭"],int(k=="coal"))
-	u.table_line(["地区","民间","国储","月缺","估价"],u.BURNT)
-	for id in u.report.regions:
-		var a=u.s.regions[id]
-		var b=u.report.regions[id].goods[k]
-		u.table_line([u.game.region_name(id),a.stock[k],a.reserve[k],b.missing+b.stopped,m.prices[b.price]],u.RUBY if b.missing else u.SEPIA)
-	u.btn("policy","供给优先与紧急配给")
-	u.section("选址储备")
-	for id in u.report.regions:
-		var a=u.s.regions[id]
-		var cap=Directorate.capacity(u.s,u.c,id,k)
-		var txt="建库" if not cap else "%d / %d 批  ·  "%[a.reserve[k],cap]+m.release[a.policy[k].auto]
-		u.btn("reserves/"+id+"/"+k,u.game.region_name(id)+"    "+txt)
-	u.para("民间库存由商人调配。国家仓库的物资需要开仓或签发调令，调往外地仍要有运力。",16)
-	u.btn("ledger","查阅总账")
 
 static func reserves(u,k,item):
 	var m=u.c.markets
@@ -271,20 +247,6 @@ static func flows(u,r,k="",key=""):
 		if road:u.para(road,15,u.SUBTLE)
 	if not found:u.para("本月没有调货。",16,u.SUBTLE)
 
-static func network(u):
-	u.eyebrow="运输署  /  共享运力"
-	u.pair("policy","优先级与配给","layers","在图上查看")
-	u.para("每段的两个方向共用运力。居民与产业用货、国储调拨、陆军调动都会占用同一条路。",16)
-	for type in ["rail","river","road"]:
-		u.section({"rail":"铁路","river":"内河","road":"陆路"}[type])
-		for key in u.report.net:
-			var e=u.report.net[key]
-			if u.c.routes[key].mode!=type:continue
-			if not e.held and not (e.charted or key=="gd"):continue
-			var msg=e.reason if e.reason else "%d / %d"%[e.used,e.cap]
-			u.btn("route/"+key,u.c.routes[key].name+"     "+msg,e.held and not e.cap)
-	u.btn("build","各地工程")
-
 static func route(u,k):
 	var g=u.game
 	var s=g.s
@@ -324,72 +286,10 @@ static func route(u,k):
 			if not k in s.links:tender(u,k,"pave")
 			if k+"x" in u.c.routes and not k+"x" in s.links:tender(u,k,"rail")
 		if e.mode=="rail" and s.links.get(k)!="signal":tender(u,k,"signal")
+		var closure=g.quote("halt",k)
+		if closure.get("maint_delta",0):u.row("恢复月维护" if k in s.halts else "停运减免维护","%d 镑"%absi(closure.maint_delta))
 		u.btn("plan/halt/"+k,"恢复本线货运" if k in s.halts else "暂停本线货运")
 		u.rule()
 		u.section("已排货物")
 		flows(u,u.report,"",k)
 	u.btn("network","全部线路")
-
-static func policy(u):
-	var g=u.game
-	var s=u.s
-	u.eyebrow="调度署  /  民生与征运"
-	u.heading="供给与配给"
-	u.row("民心","%d / 100"%s.morale)
-	u.gauge(s.morale,100,u.VERDE)
-	u.para("半数及以上人口所在地区连续三个月民生断供，或民心归零，南岸将失守。工场停产单独记账。",15,u.RUBY)
-	u.row("全国连续断供","%d / %d 月"%[s.streak,u.c.economy.collapse_after])
-	u.btn("plan/ration","解除紧急配给" if s.ration else "紧急配给   ·   每月民心 −%d"%u.c.economy.ration_loss,true)
-	u.section("优先运输的货物")
-	u.choices(["do/commodity/food","do/commodity/coal"],["粮食优先","煤炭优先"],int(s.first=="coal"))
-	u.section("优先供给地区")
-	u.btn("do/priority/","恢复常规顺序",not s.priority)
-	var ids=[]
-	var labels=[]
-	for id in g.places("owned"):
-		ids.append("do/priority/"+id)
-		labels.append(g.region_name(id))
-		if ids.size()==3:
-			u.choices(ids,labels,ids.find("do/priority/"+s.priority))
-			ids=[]
-			labels=[]
-	if ids:u.choices(ids,labels,ids.find("do/priority/"+s.priority))
-	u.pair("network","线路征用","ledger","查阅总账")
-
-static func accounts(u):
-	var main=u.hud.controller
-	var g=main.game
-	var cursor=main.selected_ledger if u.page=="ledger" else 0
-	var past=cursor>=1 and cursor<=g.reports.size()
-	var r=g.reports[cursor-1] if past else u.report
-	u.heading="国家账簿"
-	u.eyebrow=g.date(r.month).short+"  /  "+("已结账" if past or g.s.result else "月末试算")
-	if g.reports:
-		var last=g.reports.size()
-		var prev=maxi(1,cursor-1) if past else last
-		var following=cursor+1 if past and cursor<last else 0
-		u.choices(["report/"+str(prev),"report/0","report/"+str(following)],["上月","本月","下月" if following else "最新"],1 if not past else -1)
-	u.table_line(["国库","月初","增减","月末"],u.BURNT)
-	u.table_line(["镑",r.opening,"%+d"%r.delta,r.closing])
-	u.row("地方税收","+%d 镑"%r.tax,u.VERDE)
-	u.row("本月签发","−%d 镑"%r.cost)
-	u.row("行政、驻军与旧铁路","−%d 镑"%r.base)
-	u.row("新增设施维护","−%d 镑"%r.maint)
-	u.row("科研拨款","−%d 镑"%r.research)
-	u.row("国家收储","−%d 镑"%r.purchase)
-	u.pair("stock/food","现有粮食","stock/coal","现有煤炭")
-	u.pair("network","线路与运力","policy","调度与配给")
-	u.section("地方分账")
-	u.table_line(["地区","税","缺粮","缺煤","停产"],u.BURNT)
-	for k in r.regions:
-		var a=r.regions[k]
-		u.table_line([g.region_name(k),a.tax,a.goods.food.missing,a.goods.coal.missing,a.stopped],u.RUBY if a.shortage else u.SEPIA)
-	for k in r.regions:u.btn("supply/"+k,"查阅"+g.region_name(k)+"当前市场")
-	if r.expenses:
-		u.rule()
-		u.section("签发记录")
-		for line in r.expenses:u.row(line.text,"−%d 镑"%line.cost)
-	u.rule()
-	u.section("本月货单")
-	flows(u,r)
-	u.btn("events","查阅署中纪事")

@@ -1,4 +1,5 @@
 extends "res://ui/engraving.gd"
+const H=preload("res://ui/hall.gd")
 const Cabin=preload("res://ui/cabin.gd")
 const Field=preload("res://ui/field.gd")
 var skin="field"
@@ -35,7 +36,7 @@ var subtitle=""
 func init(main) -> void:
 	controller=main
 	game=main.game
-	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_PASS
 	add_child(panel)
@@ -58,11 +59,15 @@ func layout():
 	drag_gate=false
 	gate=gear_index() if game else 1.
 	var w=round((534 if modal else 454)*maxf(1.,text_scale))
-	var inset=78 if skin=="field" else 105
-	panel.max_height=size.y-(inset*2 if skin=="field" else (196 if modal else 224))
+	var inset=80 if skin=="field" else 105
+	panel.max_height=size.y-(inset+109 if skin=="field" else (196 if modal else 224))
 	panel.size=Vector2(w,panel.max_height)
 	panel.position=Vector2(round((size.x-w)/2.) if modal else size.x-w-15,round((size.y-panel.max_height)*.5) if modal else inset)
 	panel.text_scale=text_scale
+	if panel.wide:
+		panel.size=size
+		panel.position=Vector2.ZERO
+	panel.Hall.resize(panel)
 	controller.frame_inspection()
 	panel.queue_redraw()
 	queue_redraw()
@@ -80,14 +85,32 @@ func show_advice()->bool:
 func pending_mail()->bool:
 	return next_guide!=""
 
-func busy(index:int):
+func workload(index:int)->float:
+	var total=0
+	var progress=0
 	if index==0:
 		for r in game.s.regions.values():
-			if r.job:return true
-	if index==1:
+			for j in [r.job,r.private_job]:
+				if not j:continue
+				total+=j.span
+				progress+=j.span-j.left
+	elif index==1:
 		for unit in game.s.teams.values():
-			if unit.job:return true
-	return false
+			if not unit.job:continue
+			var duration=1
+			if unit.job.type=="move":
+				duration=0
+				for leg in unit.job.legs:duration+=leg.time
+			total+=duration
+			progress+=duration-unit.job.left
+	elif index==2 and game.s.academy.main:
+		var key=game.s.academy.main
+		total=game.Academy.target(game.s,game.c,key)
+		progress=game.s.academy.progress[key]
+	return clampf(float(progress)/total,0.,1.) if total else -1.
+
+func busy(index:int):
+	return workload(index)>=0.
 
 func warn():
 	var s=game.s
@@ -97,7 +120,14 @@ func warn():
 	subtitle=""
 	if s.result:return
 	var t=s.teams.science
-	if not t.job and t.at!="A":
+	var actionable=game.issues()
+	if actionable and (actionable[0].rank>=45 or not t.job and show_advice()):
+		var d=actionable[0]
+		next_label=d.title
+		next_guide="brief/"+d.key
+		subtitle=d.brief
+		if d.rank>=70:heading_warn=d.key
+	elif not t.job and t.at!="A":
 		next_guide="teams/science"
 		next_label="科考队  ·  "+game.region_name(t.at)
 		subtitle="调查当地遗迹与资源" if not s.regions[t.at].known else "带回资料，或继续前进"
@@ -105,7 +135,7 @@ func warn():
 		next_guide="teams/science"
 		next_label=t.job.title
 		subtitle=t.job.stall if t.job.stall else "还需 %d 个月    ·    查看行程"%t.job.left
-	elif show_advice() and not mail_stowed and not s.samples:
+	elif show_advice() and not mail_stowed and not s.samples and not s.academy.used:
 		next_guide="guide"
 		next_label="测绘局的残图"
 		subtitle="在三条旧路中选择一条"
@@ -118,10 +148,13 @@ func show_page(page: String, detail: String=""):
 	drag_gate=false
 	panel.drag_scroll=false
 	modal=page in MODALS
-	if modal:
+	if modal or panel.Hall.has(page):
 		game.paused=true
 		controller.moving=false
+	var changed_map=page=="brief" or panel.page=="brief"
+	if page=="brief" and panel.detail!=detail:panel.choice_page=0
 	panel.page=page
+	controller.sound.office(page)
 	panel.detail=detail
 	panel.scroll=0
 	panel.visible=not page.is_empty()
@@ -130,6 +163,7 @@ func show_page(page: String, detail: String=""):
 	hover=""
 	pressed=""
 	layout()
+	if changed_map and controller.view=="W":controller.update_camera()
 	panel.queue_redraw()
 	queue_redraw()
 
@@ -138,7 +172,13 @@ func tell(msg: String):
 	toast_time=3.8
 	queue_redraw()
 
+var signal_phase=0.
 func _process(delta: float):
+	if visible and panel.page=="research" and not controller.qa_mode:
+		signal_phase+=delta
+		if signal_phase>=.041:
+			signal_phase=0.
+			panel.queue_redraw()
 	if panel.page=="sound" and preview_name!=controller.sound.audition:
 		preview_name=controller.sound.audition
 		panel.queue_redraw()
@@ -158,6 +198,9 @@ func _process(delta: float):
 func _draw():
 	if not game or not report:return
 	hits.clear()
+	if panel.visible and panel.wide:
+		if panel.page=="brief":_draw_pins()
+		return
 	_draw_pins()
 	if skin=="field":Field.draw(self)
 	else:Cabin.draw(self)
@@ -232,43 +275,52 @@ func _gui_input(event):
 			queue_redraw()
 		if found or pressed:accept_event()
 
-const SEALS=[preload("res://art/insignia/compass.svg"),preload("res://art/crests/build.svg"),
-	preload("res://art/crests/corps.svg"),preload("res://art/crests/observations.svg"),
-	preload("res://art/crests/ledger.svg"),preload("res://art/crests/telegram.svg")]
-const BUNDLES=[
-	preload("res://art/gauges/treasury.svg"),preload("res://art/gauges/grain.svg"),
-	preload("res://art/gauges/fuel.svg"),preload("res://art/gauges/morale.svg")]
-const GAUGE=preload("res://art/gauges/atmospheric.svg")
 const NEEDLE=preload("res://art/gauges/needle.svg")
 
 
 func advice_rect()->Rect2:
-	return Rect2(size.x-312,108 if skin=="cabin" else 86,294,74)
+	return Rect2(size.x-352,109 if skin=="cabin" else 84,352,79)
+
+func _dispatch(hot,rect):
+	var x=rect.position.x
+	var y=rect.position.y
+	var issue=game.issue(next_guide.trim_prefix("brief/")) if next_guide.begins_with("brief/") else {}
+	var urgent=not heading_warn.is_empty()
+	var tint=Color("441e1af7") if urgent else Color("0d1e26f3")
+	var edge=H.RUST if urgent else H.GILT
+	var bright=Color("ffe6b5") if hot else Color("ffb394") if urgent else H.WHITE
+	fade(Rect2(x-55,y,126,rect.size.y),H.CLEAR,tint,true)
+	draw_rect(rect.grow_individual(-71,0,0,0),tint)
+	fade(Rect2(x+71,y,rect.size.x-71,rect.size.y),Color(edge,.13 if hot else .045),H.CLEAR,true)
+	for corner in [y,rect.end.y]:
+		var p=Vector2(x+78,corner)
+		line(p,Vector2(rect.end.x,corner),Color(edge,.79 if hot else .5),.87)
+		diamond(p,2.6,edge)
+	var art=Rect2(x+4,y+4,71,71)
+	var ip=art.get_center()
+	var guide_mark=next_guide=="guide"
+	var idx={"bridge":0,"ice":1,"petition":2,"stall":2,"survey":4,"study":5}.get(issue.get("kind",""),3 if issue else 4)
+	# A small circular contact print is paired to the same dispatch plate as the full copy.
+	disk(ip,38.,Color("101516e7"))
+	H.cameo(self,ip,34.,idx,Color.WHITE if hot else Color("ddd7c9"))
+	ring(ip,34.8,edge,1.09)
+	ring(ip,38.4,Color(edge,.58),.9,PI*.56,PI*1.44)
+	var label_area=Rect2(x+91,y+9,236,31)
+	sunk(label_area,next_label,19,bright,title_face(next_label) if guide_mark else SERIF,0)
+	sunk(Rect2(x+91,y+41,238,28),subtitle,15,H.MIST if not urgent else H.WHITE,SANS,0)
+	if urgent:
+		var tip=ip+Vector2(25,-23)
+		disk(tip,11.,Color("973829"))
+		ring(tip,11.,edge,.85)
+		sunk(Rect2(tip-Vector2(10,13),Vector2(20,26)),"!",15,H.WHITE,SERIF)
+	elif guide_mark:emblem(INSIGNIA,ip+Vector2(25,22),30.,-.16)
 
 func _draw_side():
 	var m=controller
 	if m.view=="W":draw_legend()
 	if not panel.visible and next_guide and not m.team_target and not (m.view=="W" and m.atlas.scale_px<1.39):
 		var r=advice_rect()
-		var bright=hit(r,next_guide,"查阅与处理")
-		softshadow(r,.46,9.)
-		var a=r.position
-		if next_guide=="guide":
-			draw_rect(r.grow(1),Color("574122"))
-			tile(RAG,r,Color.WHITE if bright else Color("f3ebd9"))
-			draw_rect(r.grow(-4),Color("68452a73"),false,1.)
-			for j in 4:
-				var y=a.y+14+j*15
-				line(Vector2(r.end.x-80,y),Vector2(r.end.x-4,y),Color("70482729"),.82)
-			sunk_paper(Rect2(a+Vector2(16,8),Vector2(195,32)),next_label,22,RUBY,title_face(next_label))
-			label(Rect2(a+Vector2(16,39),Vector2(209,24)),subtitle,16,SUBTLE,POST)
-			emblem(INSIGNIA,a+Vector2(246,37),57. if bright else 53.,-.16)
-		else:
-			cut(r,LACQUER if heading_warn else TEAL,Color(1.25,1.17,1.1) if bright else Color.WHITE)
-			emblem(DRIVE,a+Vector2(36,37),46.)
-			symbol("telegram" if heading_warn else "compass",a+Vector2(36,37),12,GOLD)
-			sunk(Rect2(a+Vector2(67,8),Vector2(213,31)),next_label,19,IVORY,SERIF,0)
-			label(Rect2(a+Vector2(67,38),Vector2(211,23)),subtitle,14,LETTER)
+		_dispatch(hit(r,next_guide,"查阅与处理"),r)
 	if modal:return
 	if m.team_target:
 		var r=Rect2(size.x*.5-154,88 if skin=="field" else 112,308,43)
@@ -295,25 +347,34 @@ func stock_hint(i:int):
 
 func draw_legend():
 	var n=controller.atlas
-	var y=87 if skin=="field" else 111
-	var x=16.
+	var y=86. if skin=="field" else 111.
 	var whole=n.scale_px<1.4
-	var r=Rect2(x,y,165,36)
-	var bright=hit(r,"home" if whole else "all","缩放至南岸" if whole else "拉远查看大陆全貌")
-	cut(r,TEAL,Color(1.22,1.17,1.1) if bright else Color.WHITE)
-	symbol("minus" if not whole else "plus",Vector2(x+21,y+18),11,GOLD)
-	sunk(r.grow_individual(-24,0,-4,0),"回到南岸" if whole else "大陆全貌",16,IVORY,SERIF)
+	var active=n.layer
+	var w=240.
+	var high=119. if not whole and active!="lands" else 78.
+	var tint=Color("091a22ed")
+	draw_rect(Rect2(0,y,w-40.,high),tint)
+	fade(Rect2(w-40.,y,77.,high),tint,H.CLEAR,true)
+	for alt in [y,y+high]:
+		fade(Rect2(0,alt,w,1),Color("cfaf78be"),H.CLEAR,true)
+		diamond(Vector2(187.,alt),2.2,H.HAIR)
+	var action="home" if whole else "all"
+	var bright=hit(Rect2(0,y,w-23,40),action,"缩放至南岸" if whole else "拉远查看大陆全貌")
+	var ico=Vector2(33,y+22)
+	ring(ico,10.,H.GILT if bright else H.HAIR,.91)
+	symbol("plus" if whole else "minus",ico,8,H.LEMON if bright else H.GILT)
+	sunk(Rect2(57,y+2,148,37),"回 到 南 岸" if whole else "大 陆 全 貌",17,H.LEMON if bright else H.WHITE,SERIF,0)
 	var keys=["lands","lines","goods"]
-	var labels=["疆域","运路","供给"]
 	for j in 3:
-		var box=Rect2(x+56*j,y+42,53,33)
-		var active=n.layer==keys[j]
+		var box=Rect2(11.+64*j,y+40,62,37)
+		var on=active==keys[j]
 		bright=hit(box,"layer/"+keys[j],["查看国界与旧驿道   1","查看转运和瓶颈   2","查看粮煤余缺   3"][j])
-		tile(TEAL if active else RAG,box)
-		draw_rect(box,BRIGHT if bright else Color("604a31"),false,1.)
-		label(box,labels[j],15,IVORY if active else SEPIA,SERIF,1)
-	if not whole and n.layer!="lands":
-		var caption="用量 / 运力   ·   满载标红" if n.layer=="lines" else "月末民存   ·   缺额含停工"
-		var hint=Rect2(x,y+82,195*text_scale,31)
-		fade(hint,Color("101c20e2"),Color("101c20bb"),true)
-		label(hint,caption,14,IVORY,SERIF,1)
+		if on or bright:
+			fade(box,H.CLEAR,Color(H.GILT,.19))
+			var p=box.get_center()+Vector2(0,18.5)
+			line(p-Vector2(27,0),p+Vector2(27,0),H.GILT,1.24)
+			diamond(p,3.3,H.LEMON)
+		sunk(box,["疆域","运路","供给"][j],15,H.LEMON if on or bright else H.MIST,SERIF)
+	if not whole and active!="lands":
+		var caption="运量 / 运力    满载标红" if active=="lines" else "月末民存    缺额含停工"
+		sunk(Rect2(18,y+80,w-37,35),caption,14,H.MIST,SANS,0)

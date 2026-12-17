@@ -153,7 +153,8 @@ func restore(slot: String,game) -> Dictionary:
 	game.decisions=d.decisions
 	game.reports=d.reports
 	game.events=d.events
-	game._projection={}
+	game.clear_cache()
+	game._registered={}
 	game.s.part=float(game.s.part)
 	game.speed=float(d.speed)
 	game.paused=true

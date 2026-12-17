@@ -92,7 +92,6 @@ static func register(u,k):
 	var line=Color("664d31")
 	var step=u.w/3.
 	var ht=47.*u.text_scale
-	var items=["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","Ⅵ"]
 	for i in t.blocks:
 		var name=r.blocks[i]
 		var slot="block"+str(i)
@@ -106,7 +105,7 @@ static func register(u,k):
 		var cell=Rect2(u.x+(i%3)*step,u.y+floori(i/3.)*ht,step,ht)
 		u.draw_rect(cell,Color(col,.105 if name else .04))
 		u.draw_rect(cell,Color(line,.55),false,.89)
-		u.label(Rect2(cell.position+Vector2(5,0),Vector2(27,ht)),items[i],14,col,u.SERIF,1)
+		u.label(Rect2(cell.position+Vector2(5,0),Vector2(27,ht)),u.Hall.roman(i+1),14,col,u.DIAL,1)
 		u.label(cell.grow_individual(-32,0,-6,0),text+("在建" if busy else ""),16,col,u.SERIF,1)
 	u.y+=ht*2.+10.
 
@@ -128,8 +127,10 @@ static func council(u,k):
 		if civ.kind:u.para(t.kinds[civ.kind].focus,16,u.BURNT)
 		if k in t.quay and not r.blocks[t.quay[k]]:
 			var q=u.game.quote("quay",k)
-			if not q.error:u.switcher("do/quay/"+k,"临河第三街区留给粮库",civ.quay)
+			if not q.error:u.switcher("do/quay/"+k,"临河 III 号街区留给粮库",civ.quay)
 	elif civ.kind:u.row("发展方向",t.kinds[civ.kind].name)
+	if r.blocks.has("market"):
+		u.row("商栈 / 当地纳税上限","%d / %d 座"%[r.blocks.count("market"),C.shop_limit(u.c,r)])
 	register(u,k)
 	for j in [r.private_job,r.job]:
 		if not j:continue

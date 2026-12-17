@@ -1,6 +1,6 @@
 {
   "camp":{"name":"常驻营地","cost":22,"months":1,"maint":1,"effect":"补给接通后纳入管理，取得开发权，科考可在此补给。"},
-  "ferry":{"name":"开设渡口","cost":20,"months":1,"maint":1,"effect":"通航季开放驳船，十二月至次年二月停航。"},
+  "ferry":{"name":"开设渡口","cost":20,"months":1,"maint":1,"effect":"通航季开放驳船，12 月至次年 2 月停航。"},
   "farm":{"name":"农田与温室","cost":34,"months":2,"maint":1,"effect":"扩大粮食生产。穗谷附设蒸汽温室，冬季仍可收割。"},
   "mine":{"name":"开发煤井","cost":42,"months":2,"maint":2,"effect":"增设煤井、绞车与装车台，增加煤产量和就业。"},
   "station":{"name":"复开驿站","cost":27,"months":2,"maint":1,"effect":"经过本站的每条陆路增加 2 批运力，可为周边驿站转运货物。"},
@@ -13,7 +13,7 @@
   "mill":{"name":"工场改造","cost":54,"months":3,"maint":1,"requires":"lathe","effect":"增加就业，满工时地方每月多缴 5 镑，另耗 2 批煤。"},
   "town":{"name":"设市建镇","cost":52,"months":3,"maint":2,"effect":"建市政厅、主街与首批住所，开放地方自治和公共街区。"},
   "house":{"name":"连排住宅","cost":19,"months":1,"maint":0,"effect":"可容纳 300 人，供本地居民与迁入家庭使用。"},
-  "market":{"name":"商栈街","cost":27,"months":2,"maint":0,"effect":"增加 200 个岗位，交易顺畅时可多征收 2 镑税款。"},
+  "market":{"name":"商栈街","cost":27,"months":2,"maint":0,"effect":"增加 200 个岗位。每 200 人可供养一座纳税商栈，不足一组按一组计。每座每月税收 2 镑，断供或停产时免税。"},
   "store":{"name":"民营仓街","cost":23,"months":2,"maint":0,"effect":"民间粮煤仓容各加 10 批，增加 100 个岗位。"},
   "wing":{"name":"临河粮库分仓","cost":17,"months":1,"maint":1,"effect":"使用白榆湾保留的临河地块加设分仓，国家粮库容量增加 8 批。"},
   "pave":{"name":"铺筑公路","cost":37,"months":2,"maint":1,"effect":"修整驿道与涵洞，全年可多运 5 批。"},

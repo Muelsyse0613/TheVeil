@@ -30,6 +30,9 @@ static func employment(c,r)->int:
 	if r.civic.kind=="industry":n+=c.towns.focus_jobs
 	return n+r.blocks.count("market")*c.towns.market+r.blocks.count("store")*c.towns.store-int("wing" in r.built)
 
+static func shop_limit(c,r)->int:
+	return ceili(r.pop/float(c.towns.customers))
+
 static func can_leave(s,c,k)->int:
 	var r=s.regions[k]
 	return maxi(0,r.pop-r.reserved-c.towns.leave.get(k,1)) if r.city else 0
@@ -129,7 +132,9 @@ static func quote(s,c,op,k,arg,opt)->Dictionary:
 			q.months=spec.months
 			q.cost=spec.cost
 			q.extra={"lot":index}
-			q.effect="第 %d 街区。%s"%[index+1,spec.effect]
+			q.effect=spec.effect
+			if arg=="market" and r.blocks.count("market")>=shop_limit(c,r):
+				q.effect+=" 当前居民已不足以支撑更多商税，此处暂只增加岗位。"
 		_:return {"error":"未知城务。"}
 	q.surcharge=ceili(q.cost*c.markets.poor_surcharge*.01) if r.lack else 0
 	q.cost+=q.surcharge
@@ -158,6 +163,7 @@ static func complete(s,c,k,job,report):
 			s.regions[x.source].reserved-=x.n
 			move(s,report,x.source,k,x.n,"建城")
 		r.city=true
+		if not s.flags.has("founded"):s.flags.founded=s.month
 		r.built.town=s.month
 		r.civic.since=s.month
 		r.civic.petition=0
@@ -233,6 +239,42 @@ static func enterprise(s,c,report,k):
 			bank.paid=spec.cost
 	bank.closing=civ.purse
 
+# Establish a sustainable ration before inviting a new group. Additions
+# require local production or an actual surplus and spare monthly freight.
+# A public stock release or a one-off requisition is not a permanent source.
+static func could_feed(s,c,report,dest):
+	var food=report.regions[dest].goods.food
+	var next=s.regions[dest].pop+1
+	if food.produced>=next:return true
+	# Re-route food to this district on the remaining ordinary capacity.
+	# Restore its own recurrent food shipments so full but adequate routes count.
+	var net=report.net.duplicate(true)
+	var room_in={}
+	for k in report.regions:
+		if k==dest:continue
+		var bill=report.regions[k].goods.food
+		room_in[k]=bill.produced-bill.basic-bill.outbound
+	for flow in report.flows:
+		if flow.dest!=dest or flow.good!="food" or flow.mode not in ["household","buffer"]:continue
+		for edge in flow.path:net[edge].used-=flow.amount
+		room_in[flow.src]+=flow.amount
+	for key in net:
+		var leg=net[key]
+		if leg.temporary:leg.cap=0
+		elif key in s.hires:leg.cap=maxi(0,leg.cap-c.markets.boost)
+	var demand=next-food.produced
+	for k in room_in:
+		while room_in[k]>0:
+			var route=Net.search(net,k,dest)
+			if not route.ok:break
+			var amount=mini(room_in[k],Net.room(route.path,net))
+			if amount<=0:break
+			demand-=amount
+			if demand<=0:return true
+			room_in[k]-=amount
+			Net.use(route.path,net,amount)
+	return false
+
 static func wander(s,c,report):
 	# Move at most one group per region. A charter keeps its own migrants.
 	var moved=[]
@@ -254,6 +296,7 @@ static func wander(s,c,report):
 		if not goal.city and not dest in c.towns.applications:continue
 		if goal.pop>=room(c,goal) or goal.pop>=employment(c,goal):continue
 		if goal.city and s.month-goal.civic.since<c.towns.local_delay:continue
+		if not could_feed(s,c,report,dest):continue
 		for k in ["A","B"]:
 			var src=s.regions[k]
 			if k in moved or src.pop-src.reserved<=c.towns.stable[k]:continue

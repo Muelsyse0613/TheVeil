@@ -7,6 +7,8 @@ const Expedition=preload("res://sim/expedition.gd")
 const Works=preload("res://sim/works.gd")
 const Dispatch=preload("res://sim/dispatch.gd")
 const Ledger=preload("res://sim/ledger.gd")
+const Counsel=preload("res://sim/counsel.gd")
+const Academy=preload("res://sim/academy.gd")
 const Towns=preload("res://sim/towns.gd")
 const SCENARIO="res://data/south.json"
 var c: Dictionary
@@ -20,6 +22,9 @@ var auto_pause := true
 var notice := ""
 var replaying:=false
 var _projection: Dictionary
+var _docket: Array
+var _trials: Dictionary
+var _registered: Dictionary
 signal settled(report: Dictionary)
 signal changed
 signal new_day
@@ -32,11 +37,16 @@ static func integers(value):
 	elif value is float and value==floor(value):return int(value)
 	return value
 
-func _init(seed_value: int=41):
+func _init(seed_value: int=41,config: Dictionary={}):
+	if config:
+		c=config
+		return
 	c=integers(JSON.parse_string(FileAccess.get_file_as_string(SCENARIO)))
 	c.works=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/works.json")))
 	c.markets=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/markets.json")))
 	c.towns=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json")))
+	c.academy=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/academy.json")))
+	c.tech=c.academy.tech
 	start(seed_value)
 
 func start(seed_value: int) -> bool:
@@ -57,12 +67,14 @@ func start(seed_value: int) -> bool:
 			"policy":{"food":{"target":0,"budget":16,"auto":1},"coal":{"target":0,"budget":16,"auto":1}},
 			"lack":0,"prices":{"food":1,"coal":1},"opened":{"food":0,"coal":0}}
 	Towns.register(s,c)
+	Academy.register(s,c)
 	decisions=[]
 	reports=[]
 	events=[]
 	notice=""
 	paused=true
 	speed=1.
+	_registered={}
 	_notify()
 	return true
 
@@ -89,7 +101,8 @@ func quote(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Dicti
 		"move","survey","return","pontoon":q=Expedition.quote(s,c,op,id,arg)
 		"build":q=Works.quote(s,c,id,arg,opts)
 		_:
-			if op in Towns.ACTIONS:q=Towns.quote(s,c,op,id,arg,opts)
+			if op in Academy.ORDERS:q=Academy.quote(s,c,op,id,opts)
+			elif op in Towns.ACTIONS:q=Towns.quote(s,c,op,id,arg,opts)
 			elif op in Dispatch.ORDERS:q=Dispatch.quote(s,c,op,id,arg,opts)
 	if not q.error and q.cost>0 and q.cost>s.treasury:q.error="国库还缺 %d 镑。"%(q.cost-s.treasury)
 	return q
@@ -101,10 +114,12 @@ func order(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Strin
 		"move","survey","return","pontoon":Expedition.issue(s,c,op,q)
 		"build":Works.issue(s,q)
 		_:
-			if op in Towns.ACTIONS:
+			if op in Academy.ORDERS:Academy.issue(s,op,id,opts,q)
+			elif op in Towns.ACTIONS:
 				Towns.issue(s,c,op,id,arg,q)
 				if q.months:Works.issue(s,q)
 			elif op in Dispatch.ORDERS:Dispatch.issue(s,op,id,arg,opts,q)
+	if op=="halt":Academy.connect_stations(s,c)
 	if q.cost:
 		s.treasury-=q.cost
 		s.spent+=q.cost
@@ -114,8 +129,49 @@ func order(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Strin
 	_notify()
 	return ""
 
-func _notify():
+func clear_cache():
 	_projection={}
+	_docket=[]
+	_trials={}
+
+func issues()->Array:
+	if s.result:return []
+	if not _docket:_docket=Counsel.collect(s,c,preview())
+	return _docket
+
+func issue(key):
+	for d in issues():
+		if d.key==key:return d
+	return {}
+
+static func read_code(code: String):
+	var parts=(code+"//////").split("/",true)
+	var extras={}
+	if parts[3].is_valid_int():extras.n=int(parts[3])
+	if parts[0]=="found":
+		extras.source=parts[4]
+		extras.tier=int(parts[5])
+	if parts[0]=="transfer":
+		extras.to=parts[4]
+		extras.relief=parts[5]!="reserve"
+	return {"op":parts[0],"id":parts[1],"arg":parts[2],"opts":extras}
+
+func trial(code: String)->Dictionary:
+	if code in _trials:return _trials[code]
+	var cmd=read_code(code)
+	var q=quote(cmd.op,cmd.id,cmd.arg,cmd.opts)
+	var data={"quote":q,"after":{}}
+	if not q.error:
+		var other=get_script().new(s.seed,c)
+		other.replaying=true
+		other.s=s.duplicate(true)
+		var err=other.order(cmd.op,cmd.id,cmd.arg,cmd.opts)
+		if not err:data.after=other.preview()
+	_trials[code]=data
+	return data
+
+func _notify():
+	clear_cache()
 	if not replaying:changed.emit()
 
 func preview() -> Dictionary:
@@ -127,13 +183,16 @@ func _close(state: Dictionary) -> Dictionary:
 	var report=Ledger.close(state,c)
 	Works.finish(state,c,report)
 	Towns.grow(state,c,report)
+	state.hires={}
 	Expedition.finish(state,c,report)
+	Academy.finish(state,c,report)
 	state.expenses=[]
 	state.spent=0
 	if not state.result:
 		state.month+=1
 		state.day=1
 		state.sky=Calendar.next(state.sky,state.month,c)
+	Academy.connect_stations(state,c)
 	return report
 
 func _settle():
@@ -145,8 +204,19 @@ func _settle():
 		events.append(line)
 	if s.result:paused=true
 	if report.news and auto_pause:paused=true
-	_projection={}
+	clear_cache()
 	if not replaying:
+		if auto_pause and not s.result:
+			var urgent={}
+			for d in issues():
+				if d.rank>=70:
+					var severity=2 if d.due==s.month else 1
+					if d.kind=="bridge" and not preview().net[d.route].cap:severity=3
+					if preview().streak>=c.economy.collapse_after or preview().morale<=0:severity=4
+					urgent[d.key]=severity
+			for key in urgent:
+				if urgent[key]>_registered.get(key,0):paused=true
+			_registered=urgent
 		settled.emit(report)
 		changed.emit()
 

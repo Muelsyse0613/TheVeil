@@ -1,12 +1,15 @@
 extends RefCounted
 ## Each sheet gets a read-only projection. An active choice is sent to Main for
 ## validation and is re-quoted by the simulation on the day it is signed.
+const Book=preload("res://ui/book.gd")
+const Docket=preload("res://ui/docket.gd")
+const Academy=preload("res://ui/academy.gd")
 const Borough=preload("res://ui/borough.gd")
 const Economy=preload("res://ui/economy.gd")
 const TEAMS=preload("res://sim/expedition.gd")
 const Net=preload("res://sim/network.gd")
 const Landmarks=preload("res://scenes/regions/landmarks.gd")
-const NAMES={"station":"铁路车站","mill":"机修工场","windmill":"风磨","farm":"田庄","hub":"货站",
+const NAMES={"granary":"国家粮库","bunker":"国家煤库","depot":"货运站","camp":"常驻营地","ferry":"渡口","station":"铁路车站","mill":"机修工场","windmill":"风磨","farm":"田庄","hub":"货站",
 	"town":"预定城址","train":"蒸汽列车","observatory":"天文台","survey":"镜山旧驿","plate":"旧观测站",
 	"ad":"南坡旧轨","de":"北坡旧轨","home":"锅炉房","grain":"民营粮栈","slope":"松岭煤层","mine":"采煤场"}
 
@@ -17,7 +20,7 @@ static func paint(u):
 	var k=u.detail
 	match u.page:
 		"guide":
-			u.eyebrow="复兴历十七年  /  测绘局留档"
+			u.eyebrow="复兴历 17 年  /  测绘局留档"
 			u.para("图上的山河还在。西岸的渡口、北山的星台，还有东边的矿脉，都已有多年无人复测。",19,u.SEPIA,u.POST)
 			u.para("点一处地名，下令科考队探路。抵达后调查，当地情形才会明朗。",16,u.BURNT)
 			u.btn("locate/F","西行  ·  白榆湾旧渡",true)
@@ -29,31 +32,19 @@ static func paint(u):
 		"place":place(u,k)
 		"teams":teams(u,k if k else "science")
 		"confirm":offer(u)
-		"network","route","build","projects","ledger","stock","reserves","manifest","supply","policy":Economy.paint(u)
-		"agenda":
-			if u.hud.next_guide:u.btn(u.hud.next_guide,u.hud.next_label,true)
-			u.btn("guide","查阅测绘局残图")
-			u.btn("teams","科考队与陆军")
-			u.btn("events","署中纪事")
-		"events":
-			if not g.events:u.body("这里记录你签发的命令和队伍发回的报告。")
-			for i in range(g.events.size()-1,maxi(-1,g.events.size()-31),-1):
-				var event=g.events[i]
-				u.row(g.date(event.month).short+" %02d 日"%event.day,g.region_name(event.at) if event.at else "",u.BURNT)
-				u.body(event.text)
-				if event.at:u.btn("locate/"+event.at,"前往"+g.region_name(event.at))
-				u.rule()
+		"ledger":Book.accounts(u)
+		"network","route","build","projects","stock","reserves","manifest","supply","policy":Economy.paint(u)
+		"agenda":Docket.docket(u)
+		"brief":Docket.brief(u)
+		"events":Docket.history(u)
 		"calendar":
 			u.para("复兴历 %s  %02d 日"%[g.date().short,s.day],22,u.BURNT,u.SERIF)
-			u.body("每月三十天，月末结算生产、转运和消费。十一月到来年三月供暖，十二月到二月河面封冻。")
+			u.body("每月 30 天，月末结算生产、转运和消费。11 月到来年 3 月供暖，12 月到次年 2 月河面封冻。")
 			u.row("度过的供暖季","%d 季"%s.winters)
 			u.btn("forecast","天幕观测",true)
-		"forecast","research":
-			u.row("当前读数","%s    %d"%[u.c.veil.grade[g.grade()],g.reading()])
-			for a in g.forecast():u.row(g.date(a.month).short,"尘值 %d — %d"%[a.low,a.high])
-			u.row("科考资料","%d 点"%s.samples)
-			u.row("镜山底片","已归档" if s.plates else "尚未入馆")
-			u.btn("teams/science","科考队履历")
+		"forecast":Academy.sky(u)
+		"research":Academy.research(u)
+		"syllabus":Academy.syllabus(u)
 
 static func segment(u,id):
 	var e=u.report.net[id]
@@ -105,8 +96,9 @@ static func teams(u,team):
 		if t.job.stall:u.para(t.job.stall,16,u.RUBY)
 		if t.job.type=="move":
 			var split=t.job.legs[t.job.index]
-			u.row("当前路段",u.c.routes[split.edge].name)
-			if team=="army":u.row("本月征用","%d 批"%u.report.net[split.edge].army)
+			var road=Net.passage(u.report.net,split)
+			u.row("改经" if road!=split.edge else "当前路段",u.c.routes[road].name if road else "等待恢复通路")
+			if team=="army" and road:u.row("本月征用","%d 批"%u.report.net[road].army)
 			u.btn("locate/"+t.job.to,"查看目的地")
 		else:u.btn("locate/"+k,"查看所在地")
 	else:
@@ -165,7 +157,7 @@ static func place(u,key):
 		if lot>=0 and lot<local.blocks.size():
 			var flag=local.blocks[lot]
 			if k=="F" and lot==2 and local.built.has("wing"):flag="wing"
-			u.heading="第 %d 街区"%(lot+1)
+			u.heading="%s 号街区"%u.Hall.roman(lot+1)
 			for job in [local.job,local.private_job]:
 				if job.get("slot","")==key:
 					flag=job.id

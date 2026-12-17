@@ -152,7 +152,8 @@ static func person(u,n,team,offset):
 		var leg=unit.job.legs[unit.job.index]
 		var d=unit.job.rem
 		var t=clampf(1.-(d-(u.game.s.day-1)/30.)/leg.time,.17,.88)
-		point=n.segment(leg.edge,t if leg.from==u.game.c.routes[leg.edge].a else 1.-t)+Vector2(0,-15)
+		var key=u.game.Net.passage(u.report.net,leg)
+		if key:point=n.segment(key,t if leg.from==u.game.c.routes[key].a else 1.-t)+Vector2(0,-15)
 	var r=Rect2(point-Vector2(14,15),Vector2(28,30))
 	var code="unit/"+team
 	var lit=u.controller.target==code
@@ -221,9 +222,13 @@ static func draw(u):
 	if u.hidden_map:return
 	var area=Rect2(13.,81.,u.size.x-26.,u.size.y-193.)
 	var used=[]
-	if u.panel.visible and not u.modal:used.append(u.panel.get_rect().grow(10.))
-	elif u.next_guide and n.scale_px>=1.39:used.append(u.advice_rect().grow(7.))
-	used.append(Rect2(0,75,172,87))
+	if n.incident_view:
+		area=Rect2(20.,20.,u.size.x*.49-40.,u.size.y*.36-38.)
+	else:
+		if u.panel.visible and not u.modal:used.append(u.panel.get_rect().grow(10.))
+		elif u.next_guide and n.scale_px>=1.39:used.append(u.advice_rect().grow(7.))
+		used.append(Rect2(0,75,245,161))
+		used.append(Rect2(u.size.x*.5-59,0,118,113))
 	for k in n.points:
 		var p=n.project(n.points[k])
 		var r=m.game.s.regions[k]

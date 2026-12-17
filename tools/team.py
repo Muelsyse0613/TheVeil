@@ -19,6 +19,10 @@ SCOPES = {
     'annex': ['tools/model/annex*.py', 'art/models/annex*', 'tests/annex.gd*', 'docs/02/ANNEX.md'],
     'sound': ['audio/soundscape.gd', 'audio/ambience*', 'tools/ambience*.py', 'tests/acoustics.gd*', 'docs/02/SOUND.md'],
     'survey': ['tools/survey/*', 'art/survey/*', 'docs/02/PHOTOS.md'],
+    'dies': ['tools/dies/*', 'art/dies/*', 'docs/02/DIES.md'],
+    'cabinet': ['tools/cabinet/*', 'art/cabinet/*', 'docs/02/CABINET.md'],
+    'letterpress': ['tools/letterpress.py','art/fonts/NorthLine.ttf','docs/02/TYPE.md'],
+    'fittings': ['tools/fittings/*','art/fittings/*','docs/02/FITTINGS.md'],
     'integration': []
 }
 

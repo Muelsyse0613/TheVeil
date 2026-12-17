@@ -1,0 +1,21 @@
+{
+  "basis":["基础摄影","有线电报"],
+  "branches":[
+    {"name":"天文学","first":"ephemeris","second":"joint"},
+    {"name":"交通电讯","first":"clock","second":"block"},
+    {"name":"工业","first":"gauge","second":"lathe"},
+    {"name":"仓储","first":"vent","second":"insulate"}
+  ],
+  "budget":[{"price":2,"rate":1,"name":"节用"},{"price":5,"rate":2,"name":"常额"},{"price":9,"rate":3,"name":"加拨"}],
+  "extra":2,"plate":4,"sites":["D","J"],
+  "tech":{
+    "ephemeris":{"gain":"预报延至 3 个月","name":"尘带星历","points":12,"requires":[],"effect":"以摄影底片校正星历。预报延至 3 个月，尘值区间缩窄至 12 格。"},
+    "joint":{"gain":"联测预报 6 个月","name":"多站联测","points":14,"requires":["ephemeris","clock"],"effect":"第二座国内观测台联网后，预报延至 6 个月，误差区间缩至 6 格。断联时按星历预报。"},
+    "clock":{"gain":"开设观测台","name":"电报校时","points":8,"requires":[],"effect":"允许重建镜山口或黑杉谷的观测台，向灯港发报校时。多站联测需要这项技术。"},
+    "block":{"gain":"铁路每段 +7 批","name":"闭塞行车","points":12,"requires":["clock"],"effect":"可在线路调度中投资闭塞所，每段完成升级的铁路每月多运 7 批。"},
+    "gauge":{"gain":"异地维护 −1 镑","name":"标准量具","points":8,"requires":[],"effect":"统一各地零件尺寸。灯港以外有维护开支的地区，每月少付 1 镑。"},
+    "lathe":{"gain":"改造机修工场","name":"精密机床","points":14,"requires":["gauge"],"effect":"解锁机修工场改造。满工时每月增收 5 镑，另需煤 2 批。"},
+    "vent":{"gain":"仓容增加 8 批","name":"粮仓通风","points":8,"requires":[],"effect":"改善潮湿仓库的通风。各地民间粮仓和已建国家粮库的容量各增 8 批。"},
+    "insulate":{"gain":"前哨少用 1 批煤","name":"隔热库房","points":12,"requires":["vent"],"effect":"前哨改用隔热房，供暖季每座未设市的常驻营地每月少耗 1 批煤。"}
+  }
+}

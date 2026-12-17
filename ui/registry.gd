@@ -51,7 +51,7 @@ static func paint(u):
 			u.btn("menu","返回调度台")
 		"restart":
 			u.heading="重返南岸"
-			u.body("以天幕 %s 从复兴历十七年四月重新开始。未保存的进度会丢失，下次月结将替换自动档。"%u.detail)
+			u.body("以天幕 %s 从复兴历 17 年 4 月重新开始。未保存的进度会丢失，下次月结将替换自动档。"%u.detail)
 			u.btn("start/"+u.detail,"开始新局",true)
 			u.btn("new","重选天幕")
 			u.btn("save","先存档")

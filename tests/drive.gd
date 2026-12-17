@@ -81,6 +81,7 @@ func b(id,on_panel=false):
 	if errors:return
 	var h=main.hud
 	var p=h.panel
+	on_panel=on_panel or (p.visible and p.wide)
 	var control=p if on_panel else h
 	var did_wrap=false
 	for attempt in 32:
@@ -90,7 +91,7 @@ func b(id,on_panel=false):
 				expect("disabled "+id,"",item.tip)
 				return
 			var pos=item.rect.get_center()
-			if on_panel and id!="close" and (pos.y<91 or pos.y>=p.size.y-23):continue
+			if on_panel and not p.wide and id!="close" and (pos.y<91 or pos.y>=p.size.y-23):continue
 			await press(control.global_position+pos)
 			return
 		if not on_panel or not p.visible or p.extent<1:break

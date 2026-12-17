@@ -2,6 +2,7 @@ extends RefCounted
 ## Reserve policy, freight warrants and the emergency orders are separate
 ## from investment. No civil stock may go negative to honour a public order.
 const Net=preload("res://sim/network.gd")
+const Works=preload("res://sim/works.gd")
 const GOODS=["food","coal"]
 const ORDERS=["target","budget","release","open","transfer","revoke","priority","commodity","hire","halt","ration"]
 
@@ -35,7 +36,14 @@ static func quote(s,c,op,id,arg,opt)->Dictionary:
 		q.scope=c.routes[id].name
 		if op=="halt":
 			q.title="恢复货运" if id in s.halts else "暂停货运"
-			q.effect="本段所有大宗供给按新状态结算。人员仍可通行。"
+			q.effect="本段所有大宗供给按新状态结算，不改变人员通行条件。"
+			if c.routes[id].has("parallel"):
+				var copy=s.duplicate(true)
+				var at=Works.location(c,id,"rail")
+				if id in copy.halts:copy.halts.erase(id)
+				else:copy.halts[id]=true
+				q.maint_delta=Works.maintenance(copy,c,at)-Works.maintenance(s,c,at)
+				q.effect+=" 支线封存期间免维护费。本月维护开支变化 %+d 镑。"%q.maint_delta
 		else:
 			if not e.cap:return {"error":"断路或封冻时不能征用。"}
 			if id in s.hires:return {"error":"本月已经征用。"}
