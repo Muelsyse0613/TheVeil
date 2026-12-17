@@ -1,0 +1,22 @@
+{
+  "camp":{"name":"常驻营地","cost":22,"months":1,"maint":1,"effect":"补给接通后纳入管理，取得开发权，科考可在此补给。"},
+  "ferry":{"name":"开设渡口","cost":20,"months":1,"maint":1,"effect":"通航季开放驳船，十二月至次年二月停航。"},
+  "farm":{"name":"农田与温室","cost":34,"months":2,"maint":1,"effect":"扩大粮食生产。穗谷附设蒸汽温室，冬季仍可收割。"},
+  "mine":{"name":"开发煤井","cost":42,"months":2,"maint":2,"effect":"增设煤井、绞车与装车台，增加煤产量和就业。"},
+  "station":{"name":"复开驿站","cost":27,"months":2,"maint":1,"effect":"经过本站的每条陆路增加 2 批运力，可为周边驿站转运货物。"},
+  "bridge":{"name":"重建长桥","cost":46,"months":2,"maint":1,"effect":"永久恢复长桥坪至镜山口的货运，允许建设进山铁路。"},
+  "home":{"name":"改造供热管网","cost":42,"months":2,"maint":1,"effect":"减少管网散热，灯港每月可少耗 2 批民用煤。"},
+  "depot":{"name":"扩建货站","cost":39,"months":2,"maint":1,"effect":"增加 8 批民营仓容，进出本站的每段铁路每月多运 3 批。"},
+  "granary":{"name":"国家粮库","cost":26,"months":2,"maint":1,"effect":"在此储存 16 批国粮。自定收储预算、目标和开仓授权。"},
+  "bunker":{"name":"国家煤库","cost":24,"months":1,"maint":1,"effect":"在此储存 16 批国煤。自定收储预算、目标和开仓授权。"},
+  "observatory":{"name":"联网观测台","cost":58,"months":3,"maint":2,"requires":"clock","effect":"通过电报与灯港校时。完成多站联测后可发布六个月预报。"},
+  "mill":{"name":"工场改造","cost":54,"months":3,"maint":1,"requires":"lathe","effect":"增加就业，满工时地方每月多缴 5 镑，另耗 2 批煤。"},
+  "town":{"name":"设市建镇","cost":52,"months":3,"maint":2,"effect":"建市政厅、主街与首批住所，开放地方自治和公共街区。"},
+  "house":{"name":"连排住宅","cost":19,"months":1,"maint":0,"effect":"可容纳 300 人，供本地居民与迁入家庭使用。"},
+  "market":{"name":"商栈街","cost":27,"months":2,"maint":0,"effect":"增加 200 个岗位，交易顺畅时可多征收 2 镑税款。"},
+  "store":{"name":"民营仓街","cost":23,"months":2,"maint":0,"effect":"民间粮煤仓容各加 10 批，增加 100 个岗位。"},
+  "pave":{"name":"铺筑公路","cost":37,"months":2,"maint":1,"effect":"修整驿道与涵洞，全年可多运 5 批。"},
+  "rail":{"name":"增铺铁路","cost":125,"months":4,"maint":3,"effect":"沿既有陆路铺设独立铁路，每月可运 17 批，马车仍可通行。"},
+  "signal":{"name":"增设闭塞所","cost":53,"months":2,"maint":1,"requires":"block","effect":"在既有铁路增加分区信号，每月多运 7 批。"},
+  "repair":{"name":"修复冲毁桥墩","cost":32,"months":2,"maint":0,"effect":"委托本地桥工恢复当前受损铁路的全部运力。"}
+}

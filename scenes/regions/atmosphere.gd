@@ -24,6 +24,8 @@ var engine_cloud: Node3D
 var sparks: Node3D
 var clear_ice: Node3D
 var sky_value=0.
+var active_groups:=[]
+var base_lamps=[]
 var cold_mist=Color("a4b8c2")
 
 func _billboards(parent: Node3D, group: Array, mat: ShaderMaterial, count: int) -> MultiMeshInstance3D:
@@ -73,8 +75,19 @@ func _lighting_map(locations: Array):
 	var pools=ImageTexture.create_from_image(tex)
 	zone.paint.set_shader_parameter("lamplight",pools)
 	zone.water.set_shader_parameter("lamplight",pools)
-	zone.water.set_shader_parameter("quay",{"A":1,"E":2}.get(zone.region,0))
+	zone.water.set_shader_parameter("quay",{"A":1,"F":3,"G":3,"L":3,"M":3}.get(zone.region,0))
 	zone.water.set_shader_parameter("gap",2.16-zone.layout.water)
+
+func update_lights():
+	var ids=[]
+	var grouped=zone.layout.props.get("group_lights",{})
+	for id in grouped:
+		if zone.groups.has(id) and zone.groups[id].visible:ids.append(id)
+	if ids==active_groups:return
+	active_groups=ids
+	var lights=base_lamps.duplicate()
+	for id in ids:lights.append_array(grouped[id])
+	_lighting_map(lights)
 
 func setup(district):
 	zone=district
@@ -103,7 +116,14 @@ func setup(district):
 			for z in [2.764,5.236]: lights.append([x,1.577,z,2.98,1.25])
 		for h in [[-14.74,6.33,1.81],[-16.43,6.33,-.44]]:
 			lights.append(h+[4.26,.27])
+	base_lamps=lights
 	_lighting_map(lights)
+	for type in ["group_lights","group_steam"]:
+		var grouped=zone.layout.props.get(type,{})
+		for key in grouped:
+			if key not in zone.groups:continue
+			if type=="group_lights":_billboards(zone.groups[key],grouped[key],glows,1)
+			else:_billboards(zone.groups[key],grouped[key],plumes,29)
 	_billboards(self,lights,glows,1)
 	_billboards(self,zone.layout.steam,plumes,29)
 	if zone.train:

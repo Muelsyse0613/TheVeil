@@ -1,6 +1,7 @@
 extends RefCounted
 ## Each sheet gets a read-only projection. An active choice is sent to Main for
 ## validation and is re-quoted by the simulation on the day it is signed.
+const Economy=preload("res://ui/economy.gd")
 const TEAMS=preload("res://sim/expedition.gd")
 const Net=preload("res://sim/network.gd")
 const Landmarks=preload("res://scenes/regions/landmarks.gd")
@@ -26,30 +27,7 @@ static func paint(u):
 		"place":place(u,k)
 		"teams":teams(u,k if k else "science")
 		"confirm":offer(u)
-		"network":
-			for id in u.c.routes:segment(u,id)
-		"route":
-			u.heading=u.c.routes[k].name
-			var e=u.report.net[k]
-			u.eyebrow=g.region_name(e.a)+"  /  "+g.region_name(e.b)
-			u.row("通行方式",u.c.modes[e.mode])
-			u.row("人员","可通过" if e.foot else "中断")
-			if e.charted:
-				u.row("已用运力","%d / %d 批"%[e.used,e.cap])
-				u.row("陆军征用","%d 批"%e.army)
-			if e.reason:u.para(e.reason,16,u.RUBY)
-			if not e.charted:u.para("沿路调查尚未完成，无法安排常规货运。",16)
-			if k=="gd" and not s.regions.G.built.has("bridge"):
-				if s.teams.army.at in ["D","G"]:u.btn("plan/pontoon/gd","架设便桥",true)
-				else:u.btn("plan/move/G/army","派陆军进驻长桥坪",true)
-			u.pair("locate/"+e.a,g.region_name(e.a),"locate/"+e.b,g.region_name(e.b))
-			u.btn("network","全部线路")
-		"build":
-			u.btn("network","路网与通行")
-			for id in s.regions:
-				var r=s.regions[id]
-				var title="城市" if r.city else "矿区" if r.owned else "勘明" if r.known else "待查"
-				u.btn("locate/"+id,"%s    ·    %s"%[g.region_name(id),title],r.owned)
+		"network","route","build","projects","ledger","stock","reserves","manifest","supply","policy":Economy.paint(u)
 		"agenda":
 			if u.hud.next_guide:u.btn(u.hud.next_guide,u.hud.next_label,true)
 			u.btn("guide","查阅测绘局残图")
@@ -68,16 +46,6 @@ static func paint(u):
 			u.body("每月三十天，月末结算生产、转运和消费。十一月到来年三月供暖，十二月到二月河面封冻。")
 			u.row("度过的供暖季","%d 季"%s.winters)
 			u.btn("forecast","天幕观测",true)
-		"ledger","stock":
-			u.row("国库","%d 镑"%s.treasury)
-			u.row("本月已付","%d 镑"%s.spent)
-			for e in s.expenses:u.row(e.text,"−%d 镑"%e.cost)
-			u.rule()
-			u.table_line(["地区","人口","民粮","民煤"],u.BURNT)
-			for id in g.places("owned"):
-				var r=s.regions[id]
-				u.table_line([g.region_name(id),r.pop*100,r.stock.food,r.stock.coal])
-			u.btn("network","查阅线路")
 		"forecast","research":
 			u.row("当前读数","%s    %d"%[u.c.veil.grade[g.grade()],g.reading()])
 			for a in g.forecast():u.row(g.date(a.month).short,"尘值 %d — %d"%[a.low,a.high])
@@ -105,7 +73,8 @@ static func region(u,k):
 		if r.owned:
 			u.row("常住人口","%d 人"%(r.pop*100))
 			u.row("民间市场","存粮 %d   煤 %d"%( [r.stock.food,r.stock.coal] ))
-		else:u.body(info.note)
+		else:u.para(info.note,16)
+		Economy.local_actions(u,k)
 	else:u.para(info.hint,19,u.BURNT,u.POST)
 	if not unit.job and unit.at==k:
 		if not r.known:u.btn("plan/survey/"+k,"调查"+info.name,true)
@@ -119,7 +88,7 @@ static func region(u,k):
 	if r.known:u.btn("teams","队伍与行程")
 	u.rule()
 	u.section("通往此地")
-	for key in u.c.routes:
+	for key in u.report.net:
 		var e=u.c.routes[key]
 		if k in [e.a,e.b]:segment(u,key)
 
@@ -164,6 +133,9 @@ static func offer(u):
 		u.btn("cancel","返回")
 		return
 	u.heading=q.title
+	if not q.has("team"):
+		Economy.offer(u,q)
+		return
 	u.eyebrow="南岸调度署  /  "+TEAMS.NAMES[q.team]
 	if q.path:u.para(Net.describe(u.c,q.path),19,u.BURNT,u.SERIF)
 	u.row("总计","%d 镑"%q.cost,u.BURNT)
@@ -187,6 +159,10 @@ static func place(u,key):
 	if key=="town" and u.s.regions[k].city:u.heading="市街"
 	if key=="observatory" or key=="plate":u.btn("forecast","查看天幕观测",true)
 	if key in ["station","train","bridge","road"]:u.btn("network","查阅运力",true)
-	u.para(u.c.regions[k].get("note",u.c.regions[k].hint),18,u.BURNT,u.POST)
+	if key in ["bunker","granary"]:
+		u.btn("reserves/"+k+("/coal" if key=="bunker" else "/food"),"管理国家仓库",true)
+	elif key in ["camp","farm","town","mill","mine","home","depot","ferry","station","bridge","observatory","hub"]:
+		u.btn("projects/"+k,"查看本区工程")
+	else:u.para(u.c.regions[k].get("note",u.c.regions[k].hint),18,u.BURNT,u.POST)
 	u.btn("region/"+k,"查阅"+u.game.region_name(k),true)
 	u.btn("map","返回国家图")

@@ -1,0 +1,18 @@
+{
+  "goods":{"food":{"name":"粮食","short":"粮","store":"granary","prices":[2,3,5]},"coal":{"name":"煤炭","short":"煤","store":"bunker","prices":[2,4,6]}},
+  "prices":["宽裕","平稳","紧缺"],
+  "release":["封存","保民生","保生产"],
+  "targets":[0,4,8,12,16,20,24],
+  "limits":[0,8,16,32,64],
+  "buffers":{"food":2,"coal":1},
+  "city_capacity":28,"camp_capacity":14,"store":10,"depot":8,"warehouse":16,"vent":8,
+  "administration":9,"armament":4,"survey":2,"old_rail":3,"requisition":9,"boost":3,
+  "starvation":9,"pressure":4,"recover":1,"recovery_limit":86,"ration_cut":0.23,
+  "resident_heat":3,"winter_heat":3,"home_bonus":2,"mill_coal":2,"mill_tax":5,
+  "wages":{"A":6,"B":4,"C":5,"F":3,"K":4},
+  "industrial":{"A":3,"B":1,"C":1,"F":1,"K":2},
+  "production":{"A":1,"B":25,"C":20,"H":10,"F":7,"K":12},
+  "boost_food":6,"boost_mine":6,"tax_per_worker":1,"civic_tax":2,
+  "travel_cost":4,"camp_heat":1,"occupation_threshold":4,
+  "poor_surcharge":25,"road_relief":2,"construction_in":1
+}

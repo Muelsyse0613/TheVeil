@@ -25,6 +25,7 @@ static func edge(s: Dictionary,c: Dictionary,id: String) -> Dictionary:
 	var held=a.owned and b.owned
 	var foot=true
 	var level=s.links.get(id,"")
+	var exists=not e.has("parallel") or id in s.links
 	if mode=="river":
 		fare=1
 		if not held or (e.has("ferry") and not s.regions[e.ferry].built.has("ferry")):
@@ -41,27 +42,26 @@ static func edge(s: Dictionary,c: Dictionary,id: String) -> Dictionary:
 			foot=false
 	else:
 		if level=="pave":mx+=c.transport.road_bonus
-		if level=="rail":
-			mx=c.transport.rail_cap
-			mode="rail"
-			fare=2
-		if level=="signal":
-			mx=c.transport.rail_cap+c.transport.block_bonus
-			mode="rail"
-			fare=2
 		if "station" in a.built or "station" in b.built:mx+=2
 		if e.get("bridge",false) and not "bridge" in s.regions.G.built and not temporary:cause="断桥，仅能步行"
-	if temporary and (hazard or (id=="gd" and not s.regions.G.built.has("bridge"))):
-		mx=c.transport.temporary
+	if not exists:
+		cause="铁路尚未铺设"
+		foot=false
+	elif temporary and (hazard or (id=="gd" and not s.regions.G.built.has("bridge"))):
+		mx=mini(e.cap,c.transport.temporary)
 		mode="road"
 		fare=4
+	if id in s.halts:cause="货运停开"
+	if id in s.hires:mx+=c.markets.boost
 	var charted=a.known and b.known
 	return {"a":e.a,"b":e.b,"mode":mode,"cap":mx if not cause else 0,"design":mx,"foot":foot,
-		"charted":charted,"held":held,"reason":cause,"fare":fare,"army":0,"sent":0,"temporary":temporary,"used":0}
+		"exists":exists,"charted":charted,"held":held,"reason":cause,"fare":fare,"army":0,"sent":0,"temporary":temporary,"used":0}
 
 static func edges(s: Dictionary,c: Dictionary,with_army:=true) -> Dictionary:
 	var out={}
-	for id in c.routes:out[id]=edge(s,c,id)
+	for id in c.routes:
+		if c.routes[id].has("parallel") and not id in s.links:continue
+		out[id]=edge(s,c,id)
 	if with_army:
 		var job=s.teams.army.job
 		if job and job.type=="move" and job.index<job.legs.size():
@@ -108,7 +108,7 @@ static func search(net: Dictionary,origin: String,goal: String,kind: String="mer
 					w=3 if e.mode=="rail" else (5 if e.mode=="river" else 4)
 				"supply":
 					if e.cap<=0 or not e.charted:continue
-					if not e.held and here!=origin and dest!=goal:continue
+					if dest!=goal and not e.held:continue
 				_:
 					if not e.held or remaining(e)<=0:continue
 					if via and e.mode!=via:continue

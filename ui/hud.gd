@@ -248,7 +248,7 @@ func advice_rect()->Rect2:
 func _draw_side():
 	var m=controller
 	if m.view=="W":draw_legend()
-	if not panel.visible and next_guide and not m.team_target:
+	if not panel.visible and next_guide and not m.team_target and not (m.view=="W" and m.atlas.scale_px<1.39):
 		var r=advice_rect()
 		var bright=hit(r,next_guide,"查阅与处理")
 		softshadow(r,.46,9.)
@@ -312,3 +312,8 @@ func draw_legend():
 		tile(TEAL if active else RAG,box)
 		draw_rect(box,BRIGHT if bright else Color("604a31"),false,1.)
 		label(box,labels[j],15,IVORY if active else SEPIA,SERIF,1)
+	if not whole and n.layer!="lands":
+		var caption="用量 / 运力   ·   满载标红" if n.layer=="lines" else "月末民存   ·   缺额含停工"
+		var hint=Rect2(x,y+82,195*text_scale,31)
+		fade(hint,Color("101c20e2"),Color("101c20bb"),true)
+		label(hint,caption,14,IVORY,SERIF,1)

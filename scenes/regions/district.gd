@@ -68,6 +68,36 @@ func _instances(root: Node3D, key: String, items: Array, group: String) -> void:
 	node.name = key
 	root.add_child(node)
 
+## Extensions retain the old street mesh and all of its valid interaction IDs.
+func _annex(id: String):
+	var filename="res://art/models/annex_"+id+".json"
+	if not FileAccess.file_exists(filename):return
+	_load_meshes(load("res://art/models/annex.glb"))
+	var annex=JSON.parse_string(FileAccess.get_file_as_string(filename))
+	for tag in annex.get("prune",{}):
+		for key in annex.prune[tag]:
+			var original=layout.instances[tag][key]
+			var kept=[]
+			for idx in original.size():
+				if idx not in annex.prune[tag][key]:kept.append(original[idx])
+			if kept:layout.instances[tag][key]=kept
+			else:layout.instances[tag].erase(key)
+	for tag in annex.instances:
+		var group=layout.instances.get_or_add(tag,{})
+		for key in annex.instances[tag]:
+			group.get_or_add(key,[]).append_array(annex.instances[tag][key])
+	for field in ["lights","steam","points"]:
+		layout[field].append_array(annex.get(field,[]))
+	for field in ["boxes","group_lights","group_walks","group_steam","group_rotors","landmarks"]:
+		if not annex.props.has(field):continue
+		var data=annex.props[field]
+		if data is Array:layout.props.get_or_add(field,[]).append_array(data)
+		else:
+			var old=layout.props.get_or_add(field,{})
+			for group in data:
+				if group in old and old[group] is Array:old[group].append_array(data[group])
+				else:old[group]=data[group]
+
 func setup(id: String) -> void:
 	region = id
 	vegetation.shader=preload("res://art/shaders/foliage.gdshader")
@@ -83,6 +113,7 @@ func setup(id: String) -> void:
 		if path and ResourceLoader.exists(path):_load_meshes(load(path))
 	_load_meshes(load("res://art/models/region_%s.glb" % id))
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://art/models/region_%s.json" % id))
+	if id in ["A","B","C","D"]:_annex(id)
 	_item("site",self,Vector3.ZERO)
 	for tag in layout.instances:
 		var group := Node3D.new()
@@ -189,7 +220,8 @@ func refresh(public: Dictionary) -> void:
 			"old":groups[tag].visible=not done
 			"work":groups[tag].visible=working
 			"done":groups[tag].visible=done
-	if ferry:ferry.apply_traffic(public.frozen,public.finished.has("ferry"))
+	if ferry:ferry.apply_traffic(public.frozen,public.finished.has("ferry"),public.get("idle",false))
+	if atmosphere:atmosphere.update_lights()
 
 func _sign(text: String, point: Vector3, angle: float, w: float, parent=null):
 	var l=Label3D.new()

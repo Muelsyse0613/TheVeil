@@ -33,7 +33,7 @@ static func quote(s: Dictionary,c: Dictionary,op: String,id: String,arg: String)
 		if s.pontoons.get(id,0)>=s.month:return {"error":"便桥仍在使用。"}
 		q.title="架设临时便桥"
 		q.cost=f.bridge
-		q.effect="下月起恢复每月 %d 批运力，维持 %d 个月。"%( [c.transport.temporary,c.transport.temporary_months] )
+		q.effect="下月起恢复每月 %d 批运力，维持 %d 个月。"%( [mini(e.cap,c.transport.temporary),c.transport.temporary_months] )
 		q.risk="驻地施工，部队本月无法调动"
 	else:
 		if op=="return":

@@ -25,10 +25,16 @@ const Routes={
 func setup(district):
 	zone=district
 	if zone.train: train_start=zone.train.position
-	for r in zone.layout.props.get("rotors",[]):
-		var rotor=zone._item(r[0],self,Vector3(r[1],r[2],r[3]),r[4])
-		rotor.scale=Vector3.ONE*r[5]
-		gear.append([rotor,r[6]])
+	var grouped=zone.layout.props.get("group_rotors",{}).duplicate()
+	grouped[""]=zone.layout.props.get("rotors",[])
+	for key in grouped:
+		for r in grouped[key]:
+			var rotor=zone._item(r[0],zone.groups[key] if key else self,Vector3(r[1],r[2],r[3]),r[4])
+			rotor.scale=Vector3.ONE*r[5]
+			gear.append([rotor,r[6]])
+	var walks=zone.layout.props.get("group_walks",{})
+	for key in walks:
+		if zone.groups.has(key):_crowd(walks[key],zone.groups[key])
 	if zone.region=="C" and zone.meshes.has("pit_sheave"):
 		for z in [-9.47,-8.13]:
 			gear.append([zone._item("pit_sheave",self,Vector3(-8.9,15.55,z)),.42])
@@ -68,11 +74,12 @@ func _crowd(routes,parent):
 		batch.extra_cull_margin=2
 		parent.add_child(batch)
 		for i in groups[key].size():
-			folk.append([data,i]+groups[key][i])
+			folk.append([data,i]+groups[key][i]+[parent])
 	_people()
 
 func _people():
 	for person in folk:
+		if not person.back().is_visible_in_tree():continue
 		var data=person[0]
 		var j=person[1]
 		var start=person[2]

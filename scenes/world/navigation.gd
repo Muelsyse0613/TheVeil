@@ -27,7 +27,14 @@ func init(main):
 		areas[k]=_array(r.boundary)
 	for key in main.game.c.routes:
 		var item=main.game.c.routes[key]
-		if item.has("trunk"):
+		if item.has("parallel"):
+			var base=lines[item.parallel]
+			var path=PackedVector2Array()
+			for i in base.size():
+				var offset=(base[mini(i+1,base.size()-1)]-base[maxi(i-1,0)]).orthogonal().normalized()*2.8
+				path.append(base[i]+(offset if i>0 and i<base.size()-1 else Vector2.ZERO))
+			lines[key]=path
+		elif item.has("trunk"):
 			lines[key]=_array(coordinates.trunks[item.trunk].points)
 		elif item.has("river"):
 			lines[key]=_river(item)
@@ -131,7 +138,14 @@ func refresh(report):
 	edges={}
 	for id in report.net:
 		var e=report.net[id]
-		edges[id]={"data":e,"active":id in marked,"shown":false}
+		edges[id]={"data":e,"active":id in marked,"shown":false,"forward":0,"back":0}
+	for flow in report.flows:
+		var at=flow.src
+		for key in flow.path:
+			var item=edges[key]
+			var forward=item.data.a==at
+			item["forward" if forward else "back"]+=flow.amount
+			at=item.data.b if forward else item.data.a
 
 func routes_for_draw():
 	for id in edges:

@@ -220,14 +220,15 @@ func refresh():
 	if view=="D":
 		if info.known:built.survey=true
 		if game.s.plates or "D" in game.s.teams.science.cargo:built.plate=true
-		if game.s.links.get("gd","") in ["rail","signal"]:built.ad=true
-		if game.s.links.get("dj","") in ["rail","signal"]:built.de=true
+		if "gdx" in game.s.links:built.ad=true
+		if "djx" in game.s.links:built.de=true
 	if view=="G" and not built.has("bridge") and game.s.pontoons.get("gd",0)>=game.s.month:built.temp=true
 	var planned=false
 	for line in hud.report.net.values():
 		if view in [line.a,line.b] and line.mode=="rail" and line.sent:planned=true
 	if view=="D" and not (built.has("ad") and built.has("de")):planned=false
-	district.refresh({"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice})
+	var idle=hud.report.regions.has(view) and hud.report.regions[view].stopped>0
+	district.refresh({"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice})
 	if district.traffic:district.traffic.animate(0.,(game.s.day-1.+game.s.part)/game.c.calendar.days,game.speed)
 
 func on_month(report):
@@ -362,8 +363,13 @@ func option(key):
 	hud.panel.queue_redraw()
 
 func make_order(code: String,confirm: bool):
-	var parts=(code+"///").split("/",true)
-	var order={"op":parts[0],"id":parts[1],"arg":parts[2],"opts":plan_options.duplicate(true),
+	var parts=(code+"//////").split("/",true)
+	var extras={}
+	if parts[3].is_valid_int():extras.n=int(parts[3])
+	if parts[0]=="transfer":
+		extras.to=parts[4]
+		extras.relief=parts[5]!="reserve"
+	var order={"op":parts[0],"id":parts[1],"arg":parts[2],"opts":extras,
 		"prev":current_page,"detail":hud.panel.detail,"scroll":hud.panel.scroll}
 	if confirm:
 		draft=order
@@ -395,7 +401,9 @@ func issue(cmd: Dictionary):
 	hud.tell(q.title+("   ·   %d 个月"%q.months if q.months else ""))
 	if cmd.op in ["move","return","survey","pontoon"]:
 		hud.show_page("teams",q.team)
-	else:back_order()
+	else:
+		draft=cmd
+		back_order()
 
 func locate(id: String):
 	if not id in atlas.points:return
@@ -511,6 +519,10 @@ func dispatch(action: String):
 			if view!="W":switch_scene("W")
 			hud.show_page("")
 			reset_camera()
+		"layers":
+			switch_scene("W")
+			atlas.layer="lines"
+			hud.queue_redraw()
 		"layer":
 			atlas.layer=arg
 			hud.queue_redraw()
@@ -518,7 +530,7 @@ func dispatch(action: String):
 			if view!="W":switch_scene("W")
 			team_target=arg
 			hud.show_page("")
-			hud.tell("点击目的地查阅行程。按 Esc 取消。")
+			if arg:hud.tell("点击目的地查阅行程。按 Esc 取消。")
 		"plan":make_order(arg,true)
 		"do":make_order(arg,false)
 		"send":issue(draft)

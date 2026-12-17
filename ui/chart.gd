@@ -66,7 +66,7 @@ static func transport(u,n,key):
 	var e=rec.data
 	var bright=m.target==key or m.selection==key
 	var freight=n.layer=="lines"
-	var faint=not (e.held or bright or rec.active or freight)
+	var faint=not (e.held or bright or rec.active)
 	var path=PackedVector2Array()
 	for p in n.lines[key]:path.append(n.project(p))
 	var rail=e.mode=="rail"
@@ -93,12 +93,54 @@ static func transport(u,n,key):
 		if paved:u.draw_polyline(path,col,1.86*width,true)
 		else:striped(u,path,col,1.48*width,4.25,3.8)
 	if rec.active or bright:striped(u,path,OXIDE if bright else Color("ad390e"),2.4,8.,4.)
-	if blocked and (not river or freight):
+	if blocked and (not river or freight) and (e.held or bright or freight):
 		var pt=n.segment(key,.47)
 		for dx in [-1,1]:
 			var v=Vector2(dx,1)*5.
 			u.line(pt-v,pt+v,CREAM,4)
 			u.line(pt-v,pt+v,OXIDE,2.3)
+
+static func volumes(u,n,key,area,used):
+	var item=n.edges[key]
+	var e=item.data
+	if not e.held:return
+	var bright=key in [u.controller.selection,u.controller.target]
+	var tint=OXIDE if not e.cap or e.used==e.cap else SLATE
+	if not e.used and e.cap:tint=SEPIA
+	for forward in [true,false]:
+		if not (item.forward if forward else item.back):continue
+		var ratio=.73 if forward else .27
+		var mark=n.segment(key,ratio)
+		var dir=(n.segment(key,ratio+.02)-n.segment(key,ratio-.02)).normalized()
+		if not forward:dir=-dir
+		for col in [CREAM,tint]:
+			u.path([mark-dir*3.+dir.orthogonal()*4.,mark+dir*3.,mark-dir*3.-dir.orthogonal()*4.],col,4.3 if col==CREAM else 2.1)
+	var msg="%d/%d"%[e.used,e.cap] if e.cap else ("封河" if e.mode=="river" and e.reason=="河面封冻" else "停运")
+	var face=u.DIAL if e.cap else u.SERIF
+	var pt=roundi((17 if e.cap else 14)*lerpf(1.,u.text_scale,.55))
+	var dim=face.get_string_size(msg,0,-1,pt).ceil()+Vector2(7,3)
+	var mid=n.segment(key,.47)
+	var norm=(n.segment(key,.55)-n.segment(key,.39)).normalized().orthogonal()
+	for sign1 in [1.,-1.,0.,1.65,-1.65]:
+		var pos=(mid+norm*sign1*(13.+absf(norm.x)*7.)).round()
+		var rect=Rect2(pos-dim*.5,dim)
+		if not area.encloses(rect) or not clear_of(rect,used):continue
+		if absf(sign1)>1.:
+			u.line(mid,pos,CREAM,2.)
+			u.line(mid,pos,tint,1.)
+		ink(u,pos,msg,pt,face,OXIDE if bright else tint,CREAM,5)
+		n.symbols.append({"id":key,"rect":rect})
+		used.append(rect)
+		break
+
+static func stocks(u,k):
+	var loc=u.report.regions[k]
+	var msg=[]
+	for item in ["food","coal"]:
+		var bill=loc.goods[item]
+		var missing=bill.missing+bill.stopped
+		msg.append(u.game.c.markets.goods[item].short+("缺%d"%missing if missing else " %d"%bill.stock))
+	return "   ".join(msg)
 
 static func person(u,n,team,offset):
 	var unit=u.game.s.teams[team]
@@ -145,14 +187,25 @@ static func place_name(u,n,k,used,area,zoom):
 	if zoom<1.4:pt=18
 	var msg=" ".join(title.split("")) if (r.owned and zoom>2.1) or chosen else title
 	var dim=face.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).ceil()+Vector2(6,4)
-	var col=OXIDE if chosen else (Color("271f16") if r.owned else SEPIA if known else Color("544633"))
-	var shade=Color("fff1d5e6") if known else Color("f9ecd0b6")
+	var details=n.layer=="goods" and r.owned and zoom>=1.74
+	var sub=stocks(u,k) if details else ""
+	var subpt=roundi(15*lerpf(1.,u.text_scale,.7))
+	var extra=0.
+	if sub:
+		extra=subpt+6.
+		dim.x=maxf(dim.x,u.SERIF.get_string_size(sub,0,-1,subpt).x+5.)
+		dim.y+=extra
+	var col=OXIDE if chosen else (Color("271f16") if r.owned else SEPIA if known else Color("493926"))
+	var shade=Color("fff1d5e6") if known else Color("f9ecd0ef")
 	var gap=9. if not r.owned else 14.
 	for ax in [NAMES[k],Vector2(1,0),Vector2(-1,0),Vector2(0,-1),Vector2(0,1),Vector2(.9,.9),Vector2(-.9,-.9),Vector2(.9,-.9),Vector2(-.9,.9)]:
 		var pt2=(p+(dim*.5+Vector2.ONE*gap)*ax).round()
 		var box=Rect2(pt2-dim*.5,dim)
 		if not area.encloses(box) or not clear_of(box,used):continue
-		ink(u,pt2,msg,pt,face,col,shade,4 if r.owned else 3)
+		ink(u,pt2-Vector2(0,extra*.5),msg,pt,face,col,shade,4 if r.owned else 3)
+		if sub:
+			var attention="缺" in sub
+			ink(u,pt2+Vector2(0,(dim.y-extra)*.5),sub,subpt,u.SERIF,OXIDE if attention else SLATE,CREAM,4)
 		n.names.append({"id":k,"rect":box})
 		used.append(box.grow(3.))
 		break
@@ -169,7 +222,7 @@ static func draw(u):
 	var area=Rect2(13.,81.,u.size.x-26.,u.size.y-193.)
 	var used=[]
 	if u.panel.visible and not u.modal:used.append(u.panel.get_rect().grow(10.))
-	elif u.next_guide:used.append(u.advice_rect().grow(7.))
+	elif u.next_guide and n.scale_px>=1.39:used.append(u.advice_rect().grow(7.))
 	used.append(Rect2(0,75,172,87))
 	for k in n.points:
 		var p=n.project(n.points[k])
@@ -194,4 +247,9 @@ static func draw(u):
 		if not k in n.points:continue
 		if n.names.any(func(l):return l.id==k):continue
 		place_name(u,n,k,used,area,n.scale_px)
+	if n.layer=="lines" and n.scale_px>1.75:
+		for active in [true,false]:
+			for id in n.edges:
+				var e=n.edges[id].data
+				if active==(e.used>0 or not e.cap):volumes(u,n,id,area,used)
 	u.map_labels=n.names.duplicate()

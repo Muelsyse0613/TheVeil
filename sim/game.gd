@@ -4,6 +4,8 @@ extends RefCounted
 const Calendar=preload("res://sim/calendar.gd")
 const Net=preload("res://sim/network.gd")
 const Expedition=preload("res://sim/expedition.gd")
+const Works=preload("res://sim/works.gd")
+const Dispatch=preload("res://sim/dispatch.gd")
 const Ledger=preload("res://sim/ledger.gd")
 const SCENARIO="res://data/south.json"
 var c: Dictionary
@@ -31,6 +33,8 @@ static func integers(value):
 
 func _init(seed_value: int=41):
 	c=integers(JSON.parse_string(FileAccess.get_file_as_string(SCENARIO)))
+	c.works=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/works.json")))
+	c.markets=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/markets.json")))
 	start(seed_value)
 
 func start(seed_value: int) -> bool:
@@ -39,6 +43,7 @@ func start(seed_value: int) -> bool:
 		"month":1,"day":1,"part":0.0,"sky":Calendar.next({"x":seed_value,"dust":0},1,c),
 		"forecast":0,"samples":0,"plates":false,"treasury":c.economy.treasury,"spent":0,"expenses":[],
 		"morale":c.economy.morale,"ration":false,"streak":0,"winters":0,"flags":{},"result":"",
+		"transfers":[],"priority":"","first":"food","hires":{},"halts":{},"learned":{},
 		"regions":{},"links":{},"repairs":{},"pontoons":{},"teams":{"science":Expedition.unit(),"army":Expedition.unit()}}
 	for k in c.regions:
 		var p=c.regions[k]
@@ -46,7 +51,9 @@ func start(seed_value: int) -> bool:
 		var start_values=p.get("start",[0,0,0])
 		s.regions[k]={"known":owned,"reached":owned,"owned":owned,"city":p.get("city",false),
 			"pop":start_values[0],"stock":{"food":start_values[1],"coal":start_values[2]},
-			"reserve":{"food":0,"coal":0},"built":{},"job":{},"blocks":[]}
+			"reserve":{"food":0,"coal":0},"built":{},"job":{},"blocks":[],
+			"policy":{"food":{"target":0,"budget":16,"auto":1},"coal":{"target":0,"budget":16,"auto":1}},
+			"lack":0,"prices":{"food":1,"coal":1},"opened":{"food":0,"coal":0}}
 	decisions=[]
 	reports=[]
 	events=[]
@@ -77,6 +84,9 @@ func quote(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Dicti
 	var q={"error":"无此指令。"}
 	match op:
 		"move","survey","return","pontoon":q=Expedition.quote(s,c,op,id,arg)
+		"build":q=Works.quote(s,c,id,arg,opts)
+		_:
+			if op in Dispatch.ORDERS:q=Dispatch.quote(s,c,op,id,arg,opts)
 	if not q.error and q.cost>0 and q.cost>s.treasury:q.error="国库还缺 %d 镑。"%(q.cost-s.treasury)
 	return q
 
@@ -85,6 +95,9 @@ func order(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Strin
 	if q.error:return q.error
 	match op:
 		"move","survey","return","pontoon":Expedition.issue(s,c,op,q)
+		"build":Works.issue(s,q)
+		_:
+			if op in Dispatch.ORDERS:Dispatch.issue(s,op,id,arg,opts,q)
 	if q.cost:
 		s.treasury-=q.cost
 		s.spent+=q.cost
@@ -105,6 +118,7 @@ func preview() -> Dictionary:
 
 func _close(state: Dictionary) -> Dictionary:
 	var report=Ledger.close(state,c)
+	Works.finish(state,c,report)
 	Expedition.finish(state,c,report)
 	state.expenses=[]
 	state.spent=0
