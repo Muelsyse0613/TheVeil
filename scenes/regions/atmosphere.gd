@@ -191,9 +191,10 @@ func animate(delta: float, month: int, fraction: float, grade: int, mode: String
 	sun.shadow_opacity=1.-sky_value*.38
 	env.ambient_light_color=Color("698bb3").lerp(Color("849db9").lerp(Color("a4b5bf"),noon),day).lerp(Color("b2bbbe"),sky_value*day*.44)
 	# Part of the fill moves to the hemispheric term of the paint shader.
-	env.ambient_light_energy=(.28+.39*day+sky_value*day*.055)*.8
+	env.ambient_light_energy=(.28+.39*day+sky_value*day*.055)*.9
 	_dome(day,twilight,snow,sky_value)
-	env.tonemap_exposure=.99+.055*night+.05*gold
+	# Crisper shadows and occlusion take light out of the frame. Give it back.
+	env.tonemap_exposure=(.99+.055*night+.05*gold)*1.07
 	env.glow_intensity=.13+night*.39+twilight*.13
 	# Clear days keep the play field legible. Haze closes in only under the veil.
 	env.fog_depth_begin=lerpf(73.,86.,day*(1.-sky_value))-13.*sky_value

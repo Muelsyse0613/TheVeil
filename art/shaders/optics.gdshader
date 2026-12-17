@@ -25,7 +25,7 @@ float z(vec2 p){
 	return (1.-textureLod(depth_map,p,0.).r)*far_clip;
 }
 
-uniform float ground_shade=.8;
+uniform float ground_shade=.5;
 uniform float edge_light=.5;
 
 vec3 surface_normal(vec2 s,vec2 step_uv,float d,out vec4 taps){
@@ -87,9 +87,10 @@ void fragment(){
 	}
 	col*=vec3(1.)-ao*vec3(1.,.96,.89);
 	float light=dot(col,vec3(.24,.64,.12));
-	col=mix(vec3(light),col,.87-haze*.17);
-	// Gentle toe and shoulder around mid grey for local separation.
-	col=mix(col,col*col*(3.-2.*clamp(col,0.,1.)),.22*(1.-haze*.6));
+	// The chart keeps its engraved grade. Districts keep a little more colour
+	// and a slight toe and shoulder around mid grey for local separation.
+	col=mix(vec3(light),col,chart>.5?.79-haze*.13:.80-haze*.13);
+	if(chart<.5)col=mix(col,col*col*(3.-2.*clamp(col,0.,1.)),.06*(1.-haze*.6));
 	col*=mix(vec3(.72,.96,1.21),vec3(1.04,1.00,.985),smoothstep(.003,.3,light));
 	vec2 edge_pos=uv-.5;
 	vec3 world=(INV_VIEW_MATRIX*vec4(edge_pos*vec2(VIEWPORT_SIZE.x/VIEWPORT_SIZE.y,-1.)*span,-(d+.05*(1.-d/far_clip)),1.)).xyz;

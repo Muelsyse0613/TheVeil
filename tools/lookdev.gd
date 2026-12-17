@@ -11,25 +11,28 @@ func _initialize():call_deferred("run")
 func frames(n:=1):
 	for i in n:await process_frame
 
-## --pair=res://before,res://after NAME... writes a before | after sheet.
+## --pair=res://before,res://after[,res://third] NAME... writes a side-by-side
+## sheet, one column per folder and one row per shot.
 func compare(pair: String,names: Array):
 	var dirs=pair.split(",")
 	var rows=[]
 	for name in names:
-		var left=Image.load_from_file(dirs[0].path_join(name+".png"))
-		var right=Image.load_from_file(dirs[1].path_join(name+".png"))
-		if not left or not right:continue
-		for img in [left,right]:img.resize(img.get_width()/2,img.get_height()/2,Image.INTERPOLATE_LANCZOS)
-		rows.append([left,right])
+		var row=[]
+		for dir in dirs:
+			var img=Image.load_from_file(dir.path_join(name+".png"))
+			if not img:break
+			img.resize(img.get_width()/2,img.get_height()/2,Image.INTERPOLATE_LANCZOS)
+			row.append(img)
+		if row.size()==dirs.size():rows.append(row)
 	if not rows:return
 	var w=rows[0][0].get_width()
 	var h=rows[0][0].get_height()
-	var sheet=Image.create(w*2+6,(h+6)*rows.size()-6,false,Image.FORMAT_RGB8)
+	var sheet=Image.create((w+6)*dirs.size()-6,(h+6)*rows.size()-6,false,Image.FORMAT_RGB8)
 	sheet.fill(Color("10181c"))
 	for i in rows.size():
-		for j in 2:sheet.blit_rect(rows[i][j],Rect2i(Vector2i.ZERO,Vector2i(w,h)),Vector2i(j*(w+6),i*(h+6)))
+		for j in dirs.size():sheet.blit_rect(rows[i][j],Rect2i(Vector2i.ZERO,Vector2i(w,h)),Vector2i(j*(w+6),i*(h+6)))
 	sheet.save_png(out.path_join("compare.png"))
-	print("LOOKDEV sheet ",rows.size()," rows")
+	print("LOOKDEV sheet ",rows.size()," rows ",dirs.size()," columns")
 
 func run():
 	for arg in OS.get_cmdline_user_args():
