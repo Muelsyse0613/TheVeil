@@ -79,7 +79,7 @@ func _annex(id: String):
 			var original=layout.instances[tag][key]
 			var kept=[]
 			for idx in original.size():
-				if idx not in annex.prune[tag][key]:kept.append(original[idx])
+				if float(idx) not in annex.prune[tag][key]:kept.append(original[idx])
 			if kept:layout.instances[tag][key]=kept
 			else:layout.instances[tag].erase(key)
 	for tag in annex.instances:
@@ -205,6 +205,9 @@ func prepare_air() -> void:
 		ferry.setup(self)
 
 func allows(key: String) -> bool:
+	if (region in ["A","C"] and key=="depot") or (region=="C" and key in ["mine","mill"]) or (region=="D" and key in ["camp","observatory"]):
+		return key in visible_projects or key in site_jobs
+	if (region in ["I","L","M"] and key=="station") or (region=="H" and key=="farm") or (region=="K" and key=="mine"):return true
 	if key in ["town","ferry","bridge","observatory","camp"] or layout.props.get("landmarks",{}).has(key):return true
 	if key.begins_with("block"):return key in visible_projects or key in site_jobs
 	if region in ["A","B","C","D"] and key not in ["bunker","granary"]:return true
