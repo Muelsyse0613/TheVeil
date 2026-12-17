@@ -2,6 +2,7 @@ extends RefCounted
 ## Civil investment uses one contractor per district. Teams never build city
 ## projects. Maintenance is due from the month after completion.
 const Net=preload("res://sim/network.gd")
+const Towns=preload("res://sim/towns.gd")
 const LINKS=["pave","rail","signal","repair"]
 const FREE=["camp","farm","mine","ferry","bridge"]
 const STORES={"food":"granary","coal":"bunker"}
@@ -94,6 +95,7 @@ static func complete(s,c,k,job,r):
 	var p=job.id
 	var land=s.regions[k]
 	match p:
+		"town","house","market","store","wing":Towns.complete(s,c,k,job,r)
 		"pave","signal":s.links[job.target]=p
 		"rail":s.links[job.target+"x"]="rail"
 		"repair":
@@ -112,6 +114,8 @@ static func finish(s,c,r):
 		var work=s.regions[k].job
 		if not work:continue
 		var path=supply(r.net,k)
+		if work.id=="town" and work.extra.source and path.ok:
+			path=Net.search(r.net,work.extra.source,k,"supply")
 		if not path.ok:
 			work.stall="大宗补给中断，等待通路"
 			r.stalled.append(k)

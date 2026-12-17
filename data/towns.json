@@ -1,0 +1,20 @@
+{
+  "modes":{"auto":"自治","guide":"指导","take":"接管"},
+  "kinds":{
+    "farm":{"name":"农业","focus":"田庄带动移民开垦。每座农业城每月多产 2 批粮，地方先添民仓。"},
+    "industry":{"name":"工业","focus":"引入机械作坊。增加 200 个岗位，满工时税收多 3 镑，每月另需煤 1 批。"},
+    "transfer":{"name":"转运","focus":"兴办栈房与车行。进出本站的驿道运力增加 1 批，民间仓容各增 4 批。"}
+  },
+  "tiers":[
+    {"name":"简建","cost":-12,"months":-1,"homes":0,"capital":4},
+    {"name":"常规","cost":0,"months":0,"homes":1,"capital":13},
+    {"name":"拓建","cost":24,"months":1,"homes":3,"capital":25}
+  ],
+  "settlers":[2,3,4],"per_settler":4,"applications":{"C":{"people":3,"months":3,"cost":27,"works":2}},
+  "found":["F","K"],"sites":["A","B","C","F","K"],"blocks":6,"quay":{"F":2},"wing":8,
+  "leave":{"A":4,"B":2,"C":2,"F":1,"K":1},"stable":{"A":7,"B":4,"C":3,"F":2,"K":2},
+  "housing":{"A":10,"B":5,"C":3},"jobs":{"A":9,"B":5,"C":4},"house":3,"market":2,"store":1,
+  "extra_jobs":{"mine":2,"farm":2,"depot":1,"mill":2,"ferry":1,"town":1},
+  "income_limit":75,"focus_food":2,"focus_coal":1,"focus_jobs":2,"focus_tax":3,"focus_road":1,"focus_capacity":4,
+  "cycle":4,"absent":2,"local_delay":2,"income_cap":6,"defer":6
+}

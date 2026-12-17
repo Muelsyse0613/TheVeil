@@ -11,8 +11,8 @@ import tempfile
 BASE = Path(__file__).resolve().parents[1]
 WORK = BASE / '.work' / 'south'
 LOGS = WORK / 'validation'
-CASES = {'expedition': 37, 'market': 5000, 'plate': 862}
-WINDOW = {'fieldwork': 37, 'ferries': 15}
+CASES = {'expedition': 37, 'market': 5000, 'cities': 7600, 'plate': 862}
+WINDOW = {'fieldwork': 39, 'ferries': 15, 'charter': 24}
 BAD = re.compile(r'^\s*(?:SCRIPT ERROR|ERROR|FATAL|[A-Za-z]+ Error:|WARNING: .*leaked|FAIL\b)', re.M)
 
 def execute(editor, label, cmd, pattern, expect, seconds):

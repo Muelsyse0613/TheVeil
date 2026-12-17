@@ -1,5 +1,6 @@
 extends RefCounted
 ## All figures, line loads and offers are produced by the monthly solver.
+const Borough=preload("res://ui/borough.gd")
 const Net=preload("res://sim/network.gd")
 const Directorate=preload("res://sim/dispatch.gd")
 const Works=preload("res://sim/works.gd")
@@ -35,6 +36,7 @@ static func offer(u,q):
 	if q.get("surcharge",0):u.para("当地供给紧张，报价已含 %d 镑加价。"%q.surcharge,15,u.RUBY)
 	if q.get("path",[]).size()>1:
 		u.para(("补给经 " if q.months else "预计经 ")+Net.describe(u.c,q.path),16,u.BURNT)
+	if q.get("journey",q.get("path",[]))!=q.get("path",[]):u.para("移民经 "+Net.describe(u.c,q.journey),16)
 	u.rule()
 	u.body(q.effect)
 	if q.error:u.para(q.error,16,u.RUBY)
@@ -46,6 +48,7 @@ static func local_actions(u,k):
 	if r.job:
 		u.row(r.job.title,r.job.stall if r.job.stall else "在建 · 余 %d 个月"%r.job.left,u.RUBY if r.job.stall else u.BURNT)
 	if r.owned:
+		Borough.entry(u,k)
 		u.pair("projects/"+k,"地方工程","supply/"+k,"市场与仓库",true)
 	elif r.known:
 		if not r.job:
@@ -100,6 +103,7 @@ static func projects(u,k):
 	u.eyebrow="地方承包  /  "+u.c.regions[k].role
 	u.heading=u.game.region_name(k)+"工程"
 	u.pair("visit/"+k,"查看实景","locate/"+k,"地图定位")
+	Borough.entry(u,k)
 	job(u,k)
 	if r.owned:
 		u.pair("supply/"+k,"地方市场","network","路网投资")

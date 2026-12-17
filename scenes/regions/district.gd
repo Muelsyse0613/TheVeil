@@ -125,6 +125,13 @@ func setup(id: String) -> void:
 		if name.get_slice("_",0) in ["old","done","work","lot"] or name.begins_with("floes"):
 			if groups.has(name):_item(name,groups[name],Vector3.ZERO)
 			else:groups[name]=_item(name,self,Vector3.ZERO)
+	if groups.has("floes_H"):
+		var ice=groups.floes_H
+		ice.material_override=paint.duplicate()
+		ice.material_override.set_shader_parameter("snow",.36)
+		ice.material_override.set_shader_parameter("lamps",0.)
+		ice.material_override.set_shader_parameter("lamplight",null)
+		ice.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for a in layout.points:
 		points[a[0]] = Vector3(a[1],a[2],a[3])
 	if id=="B":
@@ -208,6 +215,7 @@ func refresh(public: Dictionary) -> void:
 	visible_projects=public.finished
 	site_jobs=public.jobs
 	for tag in groups:
+		if tag.begins_with("floes_"):groups[tag].visible=public.frozen
 		var stage=tag.get_slice("_",0)
 		if not stage in ["lot","old","work","done"]:continue
 		var key=tag.get_slice("_",1)

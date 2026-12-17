@@ -1,6 +1,7 @@
 extends RefCounted
 ## Each sheet gets a read-only projection. An active choice is sent to Main for
 ## validation and is re-quoted by the simulation on the day it is signed.
+const Borough=preload("res://ui/borough.gd")
 const Economy=preload("res://ui/economy.gd")
 const TEAMS=preload("res://sim/expedition.gd")
 const Net=preload("res://sim/network.gd")
@@ -23,6 +24,7 @@ static func paint(u):
 			u.btn("locate/D","北上  ·  镜山旧底片")
 			u.btn("locate/K","东行  ·  赤岩矿脉")
 			u.pair("dismiss","以后再读","skip_guide","本局收起引导")
+		"city":Borough.paint(u,k)
 		"region":region(u,k)
 		"place":place(u,k)
 		"teams":teams(u,k if k else "science")
@@ -156,13 +158,28 @@ static func place(u,key):
 	u.heading=props.get("landmarks",{}).get(key,Landmarks.NAMES.get(key,NAMES.get(key,"街区")))
 	if key=="mill" and k=="B":u.heading="穗谷水磨"
 	u.eyebrow=u.game.region_name(k)+"  /  "+u.c.regions[k].role
-	if key=="town" and u.s.regions[k].city:u.heading="市街"
+	if key=="town" and u.s.regions[k].city:u.heading="市政厅"
+	if key.begins_with("block") and key.trim_prefix("block").is_valid_int():
+		var lot=int(key.trim_prefix("block"))
+		var local=u.s.regions[k]
+		if lot>=0 and lot<local.blocks.size():
+			var flag=local.blocks[lot]
+			if k=="F" and lot==2 and local.built.has("wing"):flag="wing"
+			u.heading="第 %d 街区"%(lot+1)
+			for job in [local.job,local.private_job]:
+				if job.get("slot","")==key:
+					flag=job.id
+					u.row("施工中","余 %d 月"%job.left)
+			if flag:
+				u.section(u.c.works[flag].name)
+				u.body(u.c.works[flag].effect)
+	if key=="town" or key.begins_with("block") or key in ["street","bay_belfry","camp"]:Borough.entry(u,k)
 	if key=="observatory" or key=="plate":u.btn("forecast","查看天幕观测",true)
 	if key in ["station","train","bridge","road"]:u.btn("network","查阅运力",true)
 	if key in ["bunker","granary"]:
 		u.btn("reserves/"+k+("/coal" if key=="bunker" else "/food"),"管理国家仓库",true)
 	elif key in ["camp","farm","town","mill","mine","home","depot","ferry","station","bridge","observatory","hub"]:
 		u.btn("projects/"+k,"查看本区工程")
-	else:u.para(u.c.regions[k].get("note",u.c.regions[k].hint),18,u.BURNT,u.POST)
+	elif not key.begins_with("block"):u.para(u.c.regions[k].get("note",u.c.regions[k].hint),18,u.BURNT,u.POST)
 	u.btn("region/"+k,"查阅"+u.game.region_name(k),true)
 	u.btn("map","返回国家图")

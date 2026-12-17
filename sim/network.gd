@@ -42,6 +42,7 @@ static func edge(s: Dictionary,c: Dictionary,id: String) -> Dictionary:
 			foot=false
 	else:
 		if level=="pave":mx+=c.transport.road_bonus
+		if a.civic.kind=="transfer" or b.civic.kind=="transfer":mx+=c.towns.focus_road
 		if "station" in a.built or "station" in b.built:mx+=2
 		if e.get("bridge",false) and not "bridge" in s.regions.G.built and not temporary:cause="断桥，仅能步行"
 	if not exists:

@@ -7,6 +7,7 @@ const Expedition=preload("res://sim/expedition.gd")
 const Works=preload("res://sim/works.gd")
 const Dispatch=preload("res://sim/dispatch.gd")
 const Ledger=preload("res://sim/ledger.gd")
+const Towns=preload("res://sim/towns.gd")
 const SCENARIO="res://data/south.json"
 var c: Dictionary
 var s: Dictionary
@@ -35,6 +36,7 @@ func _init(seed_value: int=41):
 	c=integers(JSON.parse_string(FileAccess.get_file_as_string(SCENARIO)))
 	c.works=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/works.json")))
 	c.markets=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/markets.json")))
+	c.towns=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json")))
 	start(seed_value)
 
 func start(seed_value: int) -> bool:
@@ -54,6 +56,7 @@ func start(seed_value: int) -> bool:
 			"reserve":{"food":0,"coal":0},"built":{},"job":{},"blocks":[],
 			"policy":{"food":{"target":0,"budget":16,"auto":1},"coal":{"target":0,"budget":16,"auto":1}},
 			"lack":0,"prices":{"food":1,"coal":1},"opened":{"food":0,"coal":0}}
+	Towns.register(s,c)
 	decisions=[]
 	reports=[]
 	events=[]
@@ -86,7 +89,8 @@ func quote(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Dicti
 		"move","survey","return","pontoon":q=Expedition.quote(s,c,op,id,arg)
 		"build":q=Works.quote(s,c,id,arg,opts)
 		_:
-			if op in Dispatch.ORDERS:q=Dispatch.quote(s,c,op,id,arg,opts)
+			if op in Towns.ACTIONS:q=Towns.quote(s,c,op,id,arg,opts)
+			elif op in Dispatch.ORDERS:q=Dispatch.quote(s,c,op,id,arg,opts)
 	if not q.error and q.cost>0 and q.cost>s.treasury:q.error="国库还缺 %d 镑。"%(q.cost-s.treasury)
 	return q
 
@@ -97,7 +101,10 @@ func order(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Strin
 		"move","survey","return","pontoon":Expedition.issue(s,c,op,q)
 		"build":Works.issue(s,q)
 		_:
-			if op in Dispatch.ORDERS:Dispatch.issue(s,op,id,arg,opts,q)
+			if op in Towns.ACTIONS:
+				Towns.issue(s,c,op,id,arg,q)
+				if q.months:Works.issue(s,q)
+			elif op in Dispatch.ORDERS:Dispatch.issue(s,op,id,arg,opts,q)
 	if q.cost:
 		s.treasury-=q.cost
 		s.spent+=q.cost
@@ -119,6 +126,7 @@ func preview() -> Dictionary:
 func _close(state: Dictionary) -> Dictionary:
 	var report=Ledger.close(state,c)
 	Works.finish(state,c,report)
+	Towns.grow(state,c,report)
 	Expedition.finish(state,c,report)
 	state.expenses=[]
 	state.spent=0

@@ -15,6 +15,7 @@
   "house":{"name":"连排住宅","cost":19,"months":1,"maint":0,"effect":"可容纳 300 人，供本地居民与迁入家庭使用。"},
   "market":{"name":"商栈街","cost":27,"months":2,"maint":0,"effect":"增加 200 个岗位，交易顺畅时可多征收 2 镑税款。"},
   "store":{"name":"民营仓街","cost":23,"months":2,"maint":0,"effect":"民间粮煤仓容各加 10 批，增加 100 个岗位。"},
+  "wing":{"name":"临河粮库分仓","cost":17,"months":1,"maint":1,"effect":"使用白榆湾保留的临河地块加设分仓，国家粮库容量增加 8 批。"},
   "pave":{"name":"铺筑公路","cost":37,"months":2,"maint":1,"effect":"修整驿道与涵洞，全年可多运 5 批。"},
   "rail":{"name":"增铺铁路","cost":125,"months":4,"maint":3,"effect":"沿既有陆路铺设独立铁路，每月可运 17 批，马车仍可通行。"},
   "signal":{"name":"增设闭塞所","cost":53,"months":2,"maint":1,"requires":"block","effect":"在既有铁路增加分区信号，每月多运 7 批。"},

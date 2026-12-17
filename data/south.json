@@ -21,7 +21,7 @@
   },
   "routes":{
     "ab":{"a":"B","b":"A","mode":"rail","cap":17,"trunk":0,"name":"穗谷干线"},
-    "ac":{"a":"C","b":"A","mode":"rail","cap":15,"trunk":1,"name":"铁松矿线"},
+    "ac":{"a":"C","b":"A","mode":"rail","cap":18,"trunk":1,"name":"铁松矿线"},
     "bar":{"a":"B","b":"A","mode":"river","cap":9,"river":0,"name":"下游漕线"},
     "ba":{"a":"B","b":"A","mode":"road","cap":2,"via":[[538,512],[554,526],[576,531]],"name":"南堤驿道"},
     "ca":{"a":"C","b":"A","mode":"road","cap":2,"via":[[631,453],[614,475],[612,496]],"name":"旧煤道"},

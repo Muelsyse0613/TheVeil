@@ -9,13 +9,15 @@ static func capacity(s,c,k,item)->int:
 	var r=s.regions[k]
 	if not c.markets.goods[item].store in r.built:return 0
 	var extra=c.markets.vent if item=="food" and "vent" in s.learned else 0
+	if item=="food" and "wing" in r.built:extra+=c.towns.wing
 	return c.markets.warehouse+extra
 
 static func civil_capacity(s,c,k,item)->int:
 	var r=s.regions[k]
 	var n=c.markets.city_capacity if r.city else c.markets.camp_capacity
 	var extra=c.markets.vent if item=="food" and "vent" in s.learned else 0
-	return n+c.markets.store*r.blocks.count("store")+c.markets.depot*int("depot" in r.built)+extra
+	if r.civic.kind=="transfer":extra+=c.towns.focus_capacity
+	return n+c.markets.store*(r.blocks.count("store")-int("wing" in r.built))+c.markets.depot*int("depot" in r.built)+extra
 
 static func requested(s,k,item) -> int:
 	var committed=0

@@ -1,6 +1,7 @@
 extends RefCounted
 const Net=preload("res://sim/network.gd")
 
+const Towns=preload("res://sim/towns.gd")
 const Calendar=preload("res://sim/calendar.gd")
 const Works=preload("res://sim/works.gd")
 const Dispatch=preload("res://sim/dispatch.gd")
@@ -38,6 +39,7 @@ static func make(s,c,k,grade,season)->Dictionary:
 			if r.built.has("farm"):wheat=m.production[k]-winter*2-ceili(c.veil.loss[grade]*.5)
 		"K":
 			if r.built.has("mine"):coal=m.production.K
+	if r.civic.kind=="farm":wheat+=c.towns.focus_food
 	return {"food":maxi(0,wheat),"coal":maxi(0,coal)}
 
 static func rates(s,c,k,grade,season)->Dictionary:
@@ -55,6 +57,7 @@ static func rates(s,c,k,grade,season)->Dictionary:
 	var factories=m.industrial.get(k,0) if r.city or k=="C" else 0
 	if k=="B" and "farm" in r.built:factories+=1
 	if "mill" in r.built:factories+=m.mill_coal
+	if r.civic.kind=="industry":factories+=c.towns.focus_coal
 	return {"food":food,"coal":maxi(0,heat),"industry":factories}
 
 static func open_market(s,c,id,grade,season)->Dictionary:
@@ -78,7 +81,7 @@ static func open_market(s,c,id,grade,season)->Dictionary:
 static func tax(s,c,id,local)->int:
 	var m=c.markets
 	var a=s.regions[id]
-	var value=a.pop*m.tax_per_worker
+	var value=mini(a.pop,Towns.employment(c,a))*m.tax_per_worker
 	if local.shortage:return floori(value*.3)
 	if not local.stopped:
 		if a.city or id=="C":value+=m.wages.get(id,0)
@@ -86,6 +89,7 @@ static func tax(s,c,id,local)->int:
 		value+=a.blocks.count("market")*m.civic_tax
 		if "mine" in a.built:value+=3
 		if "farm" in a.built:value+=2
+		if a.civic.kind=="industry":value+=c.towns.focus_tax
 	return value
 
 static func resolve(s,c,r):
@@ -127,7 +131,7 @@ static func close(s: Dictionary,c: Dictionary) -> Dictionary:
 	var m=c.markets
 	var r={"month":s.month,"veil":s.sky.dust,"grade":grade,"season":season,"news":[],"net":Net.edges(s,c),
 		"cost":s.spent,"expenses":s.expenses.duplicate(true),"tax":0,"regions":{},"flows":[],"warrants":[],
-		"stalled":[],"worst":"","missing":{"food":0,"coal":0},"stopped":0,"purchase":0,"research":0,
+		"migration":[],"enterprises":{},"stalled":[],"worst":"","missing":{"food":0,"coal":0},"stopped":0,"purchase":0,"research":0,
 		"base":m.administration+m.armament+m.survey+m.old_rail,"maint":0,"opening":s.treasury+s.spent,"ration":s.ration}
 	for id in s.regions:
 		if s.regions[id].owned:

@@ -2,7 +2,7 @@
   "goods":{"food":{"name":"粮食","short":"粮","store":"granary","prices":[2,3,5]},"coal":{"name":"煤炭","short":"煤","store":"bunker","prices":[2,4,6]}},
   "prices":["宽裕","平稳","紧缺"],
   "release":["封存","保民生","保生产"],
-  "targets":[0,4,8,12,16,20,24],
+  "targets":[0,4,8,12,16,20,24,28,32],
   "limits":[0,8,16,32,64],
   "buffers":{"food":2,"coal":1},
   "city_capacity":28,"camp_capacity":14,"store":10,"depot":8,"warehouse":16,"vent":8,

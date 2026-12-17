@@ -144,8 +144,17 @@ func wrap_lines(msg: String, font: Font, pt: int, aw: float) -> Array:
 			current=""
 			continue
 		if _size(font,pt,current+ch).x>aw and current.length()>0:
-			result.append(current)
-			current=""
+			# Keep terminal marks and closing brackets with the preceding word.
+			var cut=current.length()
+			if ch in "，。！？、；：）】」』”’…％" and cut>1:cut-=1
+			if current[-1] in "（【「『“‘" and cut>1:cut-=1
+			if ch.is_valid_int():
+				var i=cut
+				while i>1 and current[i-1].is_valid_int():i-=1
+				if i>1:cut=i
+			result.append(current.left(cut).strip_edges())
+			current=current.substr(cut)
+		if ch==" " and not current:continue
 		current+=ch
 	if current:result.append(current)
 	return result

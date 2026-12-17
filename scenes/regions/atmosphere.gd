@@ -75,7 +75,7 @@ func _lighting_map(locations: Array):
 	var pools=ImageTexture.create_from_image(tex)
 	zone.paint.set_shader_parameter("lamplight",pools)
 	zone.water.set_shader_parameter("lamplight",pools)
-	zone.water.set_shader_parameter("quay",{"A":1,"F":3,"G":3,"L":3,"M":3}.get(zone.region,0))
+	zone.water.set_shader_parameter("quay",{"A":1,"F":3,"G":3,"H":3,"L":3,"M":3}.get(zone.region,0))
 	zone.water.set_shader_parameter("gap",2.16-zone.layout.water)
 
 func update_lights():

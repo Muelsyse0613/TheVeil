@@ -212,6 +212,7 @@ func refresh():
 	var built=info.built.duplicate()
 	var jobs=[]
 	if info.job:jobs.append(info.job.get("slot",info.job.id))
+	if info.private_job:jobs.append(info.private_job.slot)
 	if info.city:built.town=true
 	if built.has("depot"):built.hub=true
 	if "depot" in jobs:jobs.append("hub")
@@ -366,6 +367,9 @@ func make_order(code: String,confirm: bool):
 	var parts=(code+"//////").split("/",true)
 	var extras={}
 	if parts[3].is_valid_int():extras.n=int(parts[3])
+	if parts[0]=="found":
+		extras.source=parts[4]
+		extras.tier=int(parts[5])
 	if parts[0]=="transfer":
 		extras.to=parts[4]
 		extras.relief=parts[5]!="reserve"
@@ -401,6 +405,7 @@ func issue(cmd: Dictionary):
 	hud.tell(q.title+("   ·   %d 个月"%q.months if q.months else ""))
 	if cmd.op in ["move","return","survey","pontoon"]:
 		hud.show_page("teams",q.team)
+	elif cmd.op in ["found","recognize","street","wing"]:hud.show_page("city",cmd.id)
 	else:
 		draft=cmd
 		back_order()
@@ -531,6 +536,12 @@ func dispatch(action: String):
 			team_target=arg
 			hud.show_page("")
 			if arg:hud.tell("点击目的地查阅行程。按 Esc 取消。")
+		"cityset":
+			var fields=arg.split("/")
+			var form=plan_options.get_or_add(fields[0],{})
+			form[fields[1]]=int(fields[2]) if fields[1] in ["tier","n"] else fields[2]
+			hud.panel.queue_redraw()
+			sound.action("notch")
 		"plan":make_order(arg,true)
 		"do":make_order(arg,false)
 		"send":issue(draft)
