@@ -1,0 +1,251 @@
+Tianmu - South Shore 0.2.0
+Runtime revision adccf4d  /  Godot 4.8.stable.official.6b1d9928d  /  Apple M4  /  Metal 4.0
+Original engine output excerpts. See ../QA.md for commands and scope.
+
+[Clean import and regression]
+import
+  Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+expedition
+  EXPEDITION checks=37 errors=0
+market
+  MARKET months=84 checks=8616 errors=0
+winters
+  WINTERS months=3627 checks=482006 errors=0
+archives
+  ARCHIVES months=144 checks=1801 errors=0
+cities
+  CITIES months=70 checks=8359 errors=0
+research
+  RESEARCH months=81 checks=7907 errors=0
+relief
+  RELIEF months=1925 checks=191397 errors=0
+elm
+  ELM district checks=563 errors=0
+acoustics
+  ACOUSTICS mix checks=383 errors=0
+frontier
+  FRONTIER districts=7 checks=2036 errors=0
+annex
+  ANNEX sites=34 leases=54 picks=2282 checks=8796 errors=0
+plate
+  PLATE regions=12 edges=28 frames=0 checks=862 errors=0
+plate-1440x900
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+fieldwork-1440x900
+  FIELDWORK inputs=29 checks=39 errors=0
+fieldwork-1280x800
+  FIELDWORK inputs=30 checks=39 errors=0
+ferries-1440x900
+  FERRIES inputs=52 checks=18 errors=0
+ferries-1280x800
+  FERRIES inputs=54 checks=18 errors=0
+docket-1440x900
+  DOCKET inputs=33 checks=22 errors=0
+docket-1280x800
+  DOCKET inputs=34 checks=22 errors=0
+charter-1440x900
+  CHARTER inputs=73 checks=24 errors=0
+charter-1280x800
+  CHARTER inputs=75 checks=24 errors=0
+astrolabe-1440x900
+  ASTROLABE inputs=68 checks=9 errors=0
+astrolabe-1280x800
+  ASTROLABE inputs=69 checks=9 errors=0
+planner-1440x900
+  PLANNER inputs=69 checks=87 errors=0
+planner-1280x800
+  PLANNER inputs=70 checks=87 errors=0
+stores-1440x900
+  STORES inputs=39 checks=37 errors=0
+stores-1280x800
+  STORES inputs=43 checks=37 errors=0
+fullplay-1440x900
+  FULLPLAY inputs=142 checks=185 errors=0
+fullplay-1280x800
+  FULLPLAY inputs=143 checks=185 errors=0
+handbook-1440x900
+  HANDBOOK inputs=27 checks=53 errors=0
+handbook-1280x800
+  HANDBOOK inputs=28 checks=53 errors=0
+interaction-1440x900
+  INTERACTION inputs=114 checks=191 errors=0
+interaction-1280x800
+  INTERACTION inputs=114 checks=191 errors=0
+display-1440x900
+  DISPLAY checks=113 errors=0
+display-1280x800
+  DISPLAY checks=114 errors=0
+lenses-1440x900
+  LENSES poses=3456 names=745 charts=120 checks=58896 errors=0
+lenses-1280x800
+  LENSES poses=3456 names=745 charts=120 checks=58896 errors=0
+sound_ui-1440x900
+  SOUND_UI inputs=64 checks=63 errors=0
+sound_ui-1280x800
+  SOUND_UI inputs=64 checks=63 errors=0
+faders-2560x1600
+  FADERS inputs=20 checks=72 errors=0
+plate-1280x800
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+plate-1920x1080
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+plate-2560x1600
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+Passed 43/43. Logs in .work/south/validation
+
+[White Elm winter]
+LIVE white elm bank=F road=false before=16 missing=0 factory=0
+LIVE white elm bank=C road=false before=16 missing=9 factory=3
+LIVE white elm bank= road=false before=0 missing=9 factory=3
+LIVE white elm bank= road=true before=0 missing=0 factory=0
+CITIES months=70 checks=8359 errors=0
+
+[Archive stress]
+ARCHIVE malformed cases=69
+ARCHIVE seed=41 months=144 save_us median=3073 p95=4195 metadata_us median=149 final_cold_read_us=147266
+ARCHIVE seed=44 months=144 save_us median=3069 p95=3875 metadata_us median=147 final_cold_read_us=144610
+ARCHIVE seed=48 months=144 save_us median=3035 p95=3887 metadata_us median=141 final_cold_read_us=149394
+ARCHIVE seed=1729 months=144 save_us median=3128 p95=3897 metadata_us median=142 final_cold_read_us=149762
+ARCHIVES months=576 checks=4705 errors=0
+
+[Long routes]
+WINTERS £60→120 or M! collapse, seeds=[41, 44, 48, 1729]
+north  988→2632  996→2676  992→2672  998→2678
+west  768→2618  818→2658  794→2634  864→2712
+continent  814→2787  830→2810  815→2795  830→2810
+repair  1336→2656  1332→2652  1325→2645  1336→2656
+pontoon  1282→2602  1268→2588  1269→2589  1310→2630
+passive  M21!  M21!  M20!  M21!
+first_only  M47!  M47!  M47!  M47!
+late  1196→2508  1188→2508  1173→2493  1208→2528
+last_chance  1203→2515  1195→2515  M20!  1215→2535
+ration  M24!  M24!  M24!  M24!
+fifth  M60!  M60!  M60!  M60!
+continued  1336→2525  1332→2521  1325→2514  1336→2531
+WINTERS deep=true elapsed_ms=13863
+WINTERS months=4347 checks=579968 errors=0
+
+[Native release application]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+
+[Exported PCK / 1-deployment]
+PACK start month=1 size=(1440, 900)
+PACK review month=61 size=(1440, 900)
+PACK continent month=62 size=(1440, 900)
+DEPLOYMENT orders=57 frames=28 checks=421 errors=0
+
+[Exported PCK / 2-acoustics]
+ACOUSTICS mix checks=383 errors=0
+
+[Exported PCK / 3-deployment]
+PACK start month=1 size=(1280, 800)
+PACK review month=61 size=(1280, 800)
+PACK continent month=62 size=(1280, 800)
+DEPLOYMENT orders=57 frames=28 checks=421 errors=0
+
+[Exported PCK / 4-deployment]
+PACK start month=1 size=(1920, 1080)
+PACK review month=61 size=(1920, 1080)
+PACK continent month=62 size=(1920, 1080)
+DEPLOYMENT orders=57 frames=28 checks=421 errors=0
+
+[Movie Maker / academy]
+REEL 0.0 title month=1 scene=W page=
+REEL 1.8 dependencies month=1 scene=W page=research
+REEL 13.53 research order month=1 scene=W page=research
+REEL 20.5 astrolabe month=14 scene=W page=research
+REEL 25.63 end month=14 scene=W page=research
+FILM frames=852 orders=25 checks=53 errors=0
+
+[Movie Maker / tour]
+REEL 0.0 title month=1 scene=W page=
+REEL 1.8 inland sea month=1 scene=W page=
+REEL 11.4 dependencies month=1 scene=W page=research
+REEL 23.13 research order month=1 scene=W page=research
+REEL 30.1 arrival at Central month=2 scene=A page=
+REEL 35.6 valley month=2 scene=B page=
+REEL 39.07 coal month=5 scene=C page=
+REEL 42.73 survey month=9 scene=W page=region
+REEL 47.63 old river crossing month=10 scene=F page=
+REEL 51.4 astrolabe month=14 scene=W page=research
+REEL 54.97 bridge decision month=18 scene=W page=brief
+REEL 62.3 dispatch month=19 scene=W page=network
+REEL 65.03 packet month=27 scene=F page=
+REEL 68.7 charter month=28 scene=F page=city
+REEL 74.53 building month=29 scene=F page=
+REEL 76.63 town month=34 scene=F page=
+REEL 80.33 restored crossing month=34 scene=G page=
+REEL 83.5 mirror pass month=45 scene=D page=
+REEL 87.07 forecast month=45 scene=D page=forecast
+REEL 90.33 routes month=55 scene=W page=
+REEL 96.43 yearbook month=61 scene=W page=ending
+REEL 100.6 fifth anniversary month=62 scene=A page=
+REEL 107.13 end month=62 scene=A page=
+FILM frames=3297 orders=57 checks=153 errors=0
+
+[Foreground / 1440x900]
+HOST macOS 27.0.0 Apple M4 (Apple9) metal scale=2.0 size=(1440, 900) mixed=true motion=true timestamps=false
+STATS {"GPU_MB":797,"drawn":240,"draws":757,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":19.58,"p99":24.04,"peak":27.89,"primitives":81292,"quality":true,"seconds":4.0,"series":"map","size":"(1440, 900)","skin":"field","static_MB":105,"unfocused":0}
+STATS {"GPU_MB":797,"drawn":240,"draws":708,"fps":60.0,"frames":240,"over33":0,"p50":16.49,"p95":18.41,"p99":21.28,"peak":23.04,"primitives":33290,"quality":true,"seconds":4.0,"series":"research","size":"(1440, 900)","skin":"field","static_MB":107,"unfocused":0}
+STATS {"GPU_MB":830,"drawn":240,"draws":650,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":17.95,"p99":20.53,"peak":22.88,"primitives":505768,"quality":true,"seconds":4.0,"series":"train","size":"(1440, 900)","skin":"field","static_MB":122,"travel":9.217,"unfocused":0}
+SWITCH F 79.1ms
+STATS {"GPU_MB":862,"drawn":240,"draws":892,"fps":60.0,"frames":240,"over33":0,"p50":16.67,"p95":18.28,"p99":20.66,"peak":21.53,"primitives":837568,"quality":true,"seconds":4.0,"series":"F","size":"(1440, 900)","skin":"field","static_MB":137,"unfocused":0}
+SWITCH B 95.9ms
+STATS {"GPU_MB":862,"drawn":240,"draws":671,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":17.8,"p99":21.38,"peak":22.6,"primitives":692933,"quality":true,"seconds":4.0,"series":"B","size":"(1440, 900)","skin":"field","static_MB":132,"travel":1.762,"unfocused":0}
+SWITCH C 58.0ms
+STATS {"GPU_MB":862,"drawn":240,"draws":685,"fps":60.0,"frames":240,"over33":0,"p50":16.68,"p95":17.83,"p99":20.97,"peak":21.25,"primitives":661176,"quality":true,"seconds":4.0,"series":"C","size":"(1440, 900)","skin":"field","static_MB":131,"travel":2.87,"unfocused":0}
+SWITCH D 28.9ms
+STATS {"GPU_MB":862,"drawn":240,"draws":535,"fps":60.0,"frames":240,"over33":0,"p50":16.67,"p95":16.88,"p99":20.48,"peak":22.88,"primitives":567442,"quality":true,"seconds":4.0,"series":"D","size":"(1440, 900)","skin":"field","static_MB":128,"travel":0.0,"unfocused":0}
+SWITCH G 54.4ms
+STATS {"GPU_MB":862,"drawn":240,"draws":493,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":17.5,"p99":21.7,"peak":25.08,"primitives":515919,"quality":true,"seconds":4.0,"series":"G","size":"(1440, 900)","skin":"field","static_MB":127,"unfocused":0}
+SWITCH H 43.4ms
+STATS {"GPU_MB":862,"drawn":240,"draws":512,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":17.9,"p99":21.53,"peak":24.13,"primitives":265680,"quality":true,"seconds":4.0,"series":"H","size":"(1440, 900)","skin":"field","static_MB":129,"unfocused":0}
+SWITCH I 48.3ms
+STATS {"GPU_MB":862,"drawn":240,"draws":473,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":16.96,"p99":17.05,"peak":17.06,"primitives":594360,"quality":true,"seconds":4.0,"series":"I","size":"(1440, 900)","skin":"field","static_MB":127,"unfocused":0}
+SWITCH J 45.1ms
+STATS {"GPU_MB":862,"drawn":240,"draws":483,"fps":60.0,"frames":240,"over33":0,"p50":16.67,"p95":17.74,"p99":18.99,"peak":23.05,"primitives":565834,"quality":true,"seconds":4.0,"series":"J","size":"(1440, 900)","skin":"field","static_MB":127,"unfocused":0}
+SWITCH K 59.9ms
+STATS {"GPU_MB":862,"drawn":240,"draws":657,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":17.49,"p99":21.77,"peak":24.29,"primitives":543804,"quality":true,"seconds":4.0,"series":"K","size":"(1440, 900)","skin":"field","static_MB":130,"unfocused":0}
+SWITCH L 33.6ms
+STATS {"GPU_MB":862,"drawn":240,"draws":477,"fps":60.0,"frames":240,"over33":0,"p50":16.68,"p95":17.46,"p99":19.92,"peak":24.07,"primitives":302914,"quality":true,"seconds":4.0,"series":"L","size":"(1440, 900)","skin":"field","static_MB":126,"unfocused":0}
+SWITCH M 45.7ms
+STATS {"GPU_MB":862,"drawn":240,"draws":480,"fps":60.0,"frames":240,"over33":0,"p50":16.68,"p95":17.58,"p99":19.38,"peak":25.37,"primitives":396399,"quality":true,"seconds":4.0,"series":"M","size":"(1440, 900)","skin":"field","static_MB":127,"unfocused":0}
+SWITCH A 109.1ms
+STATS {"GPU_MB":862,"drawn":240,"draws":688,"fps":59.8,"frames":240,"over33":2,"p50":16.66,"p95":20.17,"p99":22.88,"peak":40.63,"primitives":582516,"quality":true,"seconds":4.01,"series":"A","size":"(1440, 900)","skin":"field","static_MB":131,"travel":9.949,"unfocused":0}
+STATS {"GPU_MB":862,"drawn":240,"draws":994,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":22.66,"p99":26.03,"peak":29.26,"primitives":103695,"quality":true,"seconds":4.0,"series":"network","size":"(1440, 900)","skin":"field","static_MB":126,"unfocused":0}
+VISIBILITY missed=0 unfocused=0
+PROFILE frames=3840 errors=0
+
+[Foreground / 2560x1600]
+HOST macOS 27.0.0 Apple M4 (Apple9) metal scale=2.0 size=(2560, 1600) mixed=true motion=true timestamps=false
+STATS {"GPU_MB":973,"drawn":240,"draws":599,"fps":60.0,"frames":240,"over33":0,"p50":16.68,"p95":18.64,"p99":20.43,"peak":21.26,"primitives":67135,"quality":true,"seconds":4.0,"series":"map","size":"(2560, 1600)","skin":"cabin","static_MB":115,"unfocused":0}
+STATS {"GPU_MB":973,"drawn":240,"draws":738,"fps":60.0,"frames":240,"over33":0,"p50":16.64,"p95":17.63,"p99":18.78,"peak":21.41,"primitives":33259,"quality":true,"seconds":4.0,"series":"research","size":"(2560, 1600)","skin":"cabin","static_MB":121,"unfocused":0}
+STATS {"GPU_MB":1102,"drawn":240,"draws":501,"fps":54.3,"frames":240,"over33":1,"p50":18.01,"p95":21.97,"p99":24.69,"peak":41.26,"primitives":518208,"quality":true,"seconds":4.42,"series":"train","size":"(2560, 1600)","skin":"cabin","static_MB":136,"travel":10.629,"unfocused":0}
+SWITCH F 71.8ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":749,"fps":48.9,"frames":240,"over33":0,"p50":19.86,"p95":24.49,"p99":26.91,"peak":27.7,"primitives":843313,"quality":true,"seconds":4.91,"series":"F","size":"(2560, 1600)","skin":"cabin","static_MB":151,"unfocused":0}
+SWITCH B 94.7ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":531,"fps":53.9,"frames":240,"over33":0,"p50":18.21,"p95":21.28,"p99":24.44,"peak":25.2,"primitives":696130,"quality":true,"seconds":4.45,"series":"B","size":"(2560, 1600)","skin":"cabin","static_MB":145,"travel":2.469,"unfocused":0}
+SWITCH C 65.6ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":547,"fps":53.3,"frames":240,"over33":0,"p50":18.32,"p95":21.63,"p99":23.45,"peak":24.85,"primitives":665381,"quality":true,"seconds":4.5,"series":"C","size":"(2560, 1600)","skin":"cabin","static_MB":144,"travel":3.75,"unfocused":0}
+SWITCH D 36.1ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":391,"fps":60.0,"frames":240,"over33":0,"p50":16.72,"p95":17.75,"p99":19.23,"peak":19.54,"primitives":556006,"quality":true,"seconds":4.0,"series":"D","size":"(2560, 1600)","skin":"cabin","static_MB":141,"travel":0.0,"unfocused":0}
+SWITCH G 45.7ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":345,"fps":60.0,"frames":240,"over33":0,"p50":16.65,"p95":17.83,"p99":18.18,"peak":18.39,"primitives":542861,"quality":true,"seconds":4.0,"series":"G","size":"(2560, 1600)","skin":"cabin","static_MB":141,"unfocused":0}
+SWITCH H 39.7ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":365,"fps":59.2,"frames":240,"over33":0,"p50":16.65,"p95":19.25,"p99":20.02,"peak":20.64,"primitives":256028,"quality":true,"seconds":4.05,"series":"H","size":"(2560, 1600)","skin":"cabin","static_MB":143,"unfocused":0}
+SWITCH I 42.3ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":325,"fps":60.0,"frames":240,"over33":0,"p50":16.65,"p95":17.77,"p99":17.99,"peak":18.22,"primitives":584615,"quality":true,"seconds":4.0,"series":"I","size":"(2560, 1600)","skin":"cabin","static_MB":140,"unfocused":0}
+SWITCH J 41.2ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":335,"fps":60.0,"frames":240,"over33":0,"p50":16.64,"p95":18.5,"p99":19.73,"peak":19.82,"primitives":556540,"quality":true,"seconds":4.0,"series":"J","size":"(2560, 1600)","skin":"cabin","static_MB":141,"unfocused":0}
+SWITCH K 51.1ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":509,"fps":60.0,"frames":240,"over33":0,"p50":16.63,"p95":17.87,"p99":18.8,"peak":19.02,"primitives":533465,"quality":true,"seconds":4.0,"series":"K","size":"(2560, 1600)","skin":"cabin","static_MB":144,"unfocused":0}
+SWITCH L 32.7ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":329,"fps":60.0,"frames":240,"over33":0,"p50":16.68,"p95":17.73,"p99":17.91,"peak":18.05,"primitives":291712,"quality":true,"seconds":4.0,"series":"L","size":"(2560, 1600)","skin":"cabin","static_MB":140,"unfocused":0}
+SWITCH M 39.5ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":332,"fps":60.0,"frames":240,"over33":0,"p50":16.69,"p95":17.81,"p99":18.21,"peak":18.24,"primitives":414394,"quality":true,"seconds":4.0,"series":"M","size":"(2560, 1600)","skin":"cabin","static_MB":140,"unfocused":0}
+SWITCH A 99.4ms
+STATS {"GPU_MB":1134,"drawn":240,"draws":500,"fps":53.2,"frames":240,"over33":0,"p50":18.34,"p95":21.94,"p99":24.36,"peak":24.88,"primitives":525716,"quality":true,"seconds":4.51,"series":"A","size":"(2560, 1600)","skin":"cabin","static_MB":144,"travel":10.883,"unfocused":0}
+STATS {"GPU_MB":1134,"drawn":240,"draws":833,"fps":60.0,"frames":240,"over33":0,"p50":16.66,"p95":17.21,"p99":17.57,"peak":17.8,"primitives":88763,"quality":true,"seconds":4.0,"series":"network","size":"(2560, 1600)","skin":"cabin","static_MB":140,"unfocused":0}
+VISIBILITY missed=0 unfocused=0
+PROFILE frames=3840 errors=0

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南岸留影 · 天幕 0.2</title>
+<style>
+:root{color-scheme:dark;--paper:#e9e3d2;--ivory:#ffedc2;--gold:#ddb677;--low:#a9baba;--edge:#a0987542}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 16%,#192930,#0a141a 66%,#060b0e);color:var(--paper);min-height:100dvh;font:15px/1.55 'PingFang SC','Microsoft YaHei',sans-serif}
+main{margin:0 auto;width:min(96vw,1700px);padding:10px 0}
+header,nav,footer,.control,.choose,.pair,.counter{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;border-bottom:1px solid var(--edge);padding:0 1vw;min-height:67px}
+h1,h2,nav,button,.number,.counter,.link{font-family:'Iowan Old Style','Songti SC',STSong,'SimSun',serif}
+h1,h2,p{margin:0}h1{color:var(--ivory);letter-spacing:.2em;font-size:25px;font-weight:600;white-space:nowrap}
+header small{color:var(--low);letter-spacing:.12em;font-size:13px}
+button,.link{cursor:pointer;color:inherit;text-decoration:none;background:none;border:1px solid transparent;font-size:16px;padding:6px 12px}
+button:hover,.link:hover,:focus-visible,button[aria-pressed=true]{color:var(--ivory);background-color:#dfbe7a0e}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+nav{gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{white-space:nowrap;color:#b6c2c4;position:relative;min-height:46px;letter-spacing:.06em}
+nav button[aria-pressed=true]{color:var(--ivory);border-bottom-color:var(--gold);background:linear-gradient(transparent,#aa874c18)}
+nav button[aria-pressed=true]:after{content:"";display:block;position:absolute;width:5px;height:5px;background:var(--gold);bottom:-2.5px;left:50%;transform:rotate(45deg)}
+.counter {color:var(--low);gap:8px;font-size:16px;font-variant-numeric:tabular-nums}
+.counter b{color:var(--ivory);font-weight:400;font-size:21px}.counter button{padding:0 12px;color:var(--gold);font:28px Georgia,serif}
+.viewer{width:clamp(50%,calc((100dvh - 270px)*1.6),100%);margin:18px auto 0}
+.stage{position:relative;aspect-ratio:1.6;box-shadow:0 0 0 1px #74664d,0 0 0 4px #071016,0 10px 32px #010709b3;overflow:hidden;background:#0a1115}
+.stage img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage a{display:block;position:absolute;inset:0;cursor:zoom-in}
+#compare{position:absolute;inset:0;--cut:50%}
+#compare img{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#compare:after{content:"";position:absolute;top:0;bottom:0;width:2px;background:#fff7db;left:var(--cut);box-shadow:0 0 9px #19100b;pointer-events:none}
+#compare:before{content:"‹ ›";font:bold 18px/35px Georgia,serif;position:absolute;z-index:1;width:35px;top:50%;left:var(--cut);transform:translate(-50%,-50%);border-radius:50%;color:#ffedc2;background:#17262c;border:1px solid var(--gold);text-align:center;pointer-events:none}
+#compare input{position:absolute;margin:0;top:0;left:0;width:100%;height:100%;opacity:.001;cursor:ew-resize}
+#compare:focus-within{box-shadow:inset 0 0 0 2px var(--gold)}
+[hidden]{display:none!important}
+footer{justify-content:space-between;padding:14px 0 12px;gap:20px}
+h2{font-weight:600;font-size:21px;white-space:nowrap;color:var(--ivory);letter-spacing:.06em}
+footer p{color:#c1cdd1;font-size:14px;flex:1;line-height:1.42}
+.control{gap:3px;white-space:nowrap}
+.link,.control button{font-size:14px;color:var(--gold);border-color:var(--edge)}
+#strip{display:flex;gap:8px;overflow-x:auto;scrollbar-color:#685e4a transparent;scrollbar-width:thin;justify-content:safe center;padding:4px 1px 8px;border-top:1px solid var(--edge)}
+#strip button{position:relative;padding:3px;min-width:100px;max-width:137px;flex:1 1 137px;color:var(--low);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#strip button img{display:block;width:100%;aspect-ratio:1.6;margin-bottom:0;object-fit:cover;opacity:.67}
+#strip button span{position:absolute;bottom:3px;left:3px;right:3px;padding:10px 4px 3px;background:linear-gradient(transparent,#010809da 55%,#010809ed);text-shadow:1px 1px 2px #000;overflow:hidden;text-overflow:ellipsis}
+#strip button[aria-pressed=true] img,#strip button:hover img{opacity:1}
+#strip button[aria-pressed=true]{color:var(--ivory);border-top-color:var(--gold)}
+@media(max-height:850px){#strip button{max-width:105px}.viewer{width:clamp(50%,calc((100dvh - 230px)*1.6),100%);margin-top:10px}header{min-height:56px}footer{padding:10px 0}main{padding-top:2px}}
+@media(max-width:1060px){header{flex-wrap:wrap;gap:2px}nav{order:3;width:100%;justify-content:safe center}.viewer{width:100%}footer{flex-wrap:wrap;gap:6px 14px}footer p{order:3;flex:1 1 100%}.control{margin-left:auto}}
+@media(max-width:580px){h1{font-size:21px}header small{display:none}nav button{font-size:15px;padding:3px 9px}footer p{font-size:14px}h2{font-size:18px}.viewer{margin-top:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>南岸留影</h1><small>天幕 · 0.2.0 &nbsp; 实机图集</small></div>
+<nav aria-label="卷目" id="chapters"></nav>
+<div class="counter"><button aria-label="上一幅" title="上一幅  ←" id="prev">‹</button><b id="index"></b> / <span id="length"></span><button aria-label="下一幅" title="下一幅  →" id="next">›</button></div>
+</header>
+<div class="viewer">
+<div class="stage">
+<a id="full" title="查看原图" target="_blank" rel="noopener"><img id="photo" alt=""></a>
+<div id="compare" hidden><img src="camp.png" alt="左侧为白榆湾的旧渡和营地"><input id="divider" aria-label="拖动比较营地和落成后的城镇" type="range" min="0" max="100" value="50"></div>
+</div>
+<footer aria-live="polite">
+<h2 id="title"></h2><p id="desc"></p>
+<div class="control"><button id="change" hidden>对比建城前后</button><a id="raw" class="link" target="_blank" rel="noopener">查看原图 ↗</a></div>
+</footer>
+</div>
+<div id="strip" aria-label="本卷实机图"></div>
+<noscript>启用 JavaScript 可以翻页。也可以直接打开同一目录里的 PNG 文件。</noscript>
+</main>
+<script>
+const plates = [
+  ["academy","南岸研究院","多站联测","沿金线向下追溯，可见尘带星历与电报校时。按 R 进入，方向键选题。"],
+  ["trace","南岸研究院","校时与两项后续","鼠标停在电报校时时，银白线临时标出多站联测和闭塞行车。左页仍保留原选题。"],
+  ["plan","南岸研究院","八项排期","罗马数字表示先后次序。此时仍在预览，按 Esc 或右键撤回。"],
+  ["progress","南岸研究院","主研与进度","青色对勾表示掌握。金圈标出查看的课题，外沿刻度记录进度。已攻克的前置仍留在原位。"],
+  ["order","南岸研究院","研究次序","调换课题前后顺序，查看各项拨款、预计月份和所需前置。"],
+  ["forecast","南岸研究院","六个月的天幕","区间给出观测误差。灯港与第二处台站保持联系后，联测才可用。"],
+  ["shore","大陆舆图","南岸三地","开局由灯港、穗谷和铁松岭相连。纸色斜线保留待勘线索，红褐线圈出实际辖境。"],
+  ["world","大陆舆图","大陆全貌","内海、山系和群岛围绕南岸向外延伸。这版开放南岸的十二个区域。"],
+  ["survey","大陆舆图","科考令","沿北驿道去镜山口。确认前可查看沿途占用、耗时与出发后的补给。"],
+  ["bridge","大陆舆图","铁松矿线断运","地图标出受影响的线路。下方把不介入、便桥和抢修放在一起比较。"],
+  ["dispatch","大陆舆图","南岸运路","货运共享每段线路的容量。对照中转节点和运单，找出断桥后的瓶颈。"],
+  ["coal","大陆舆图","十二地物资","民间库存、国家储备与短缺分别统计。按地点查正在生效的收储安排。"],
+  ["camp","白榆湾","旧渡与营地","西岸科考队带来旧渡的消息。营地与渡口已经建好，台地仍未设市。"],
+  ["building","白榆湾","搭架开工","迁入名额先在原城预留。沿河营地还在，市政厅上方已经搭起脚手架。"],
+  ["town","白榆湾","第一场雪","首批居民沿市政厅周围安家。河面封冻，轮船回泊，工场能否继续开动取决于本地库存和陆路。"],
+  ["takeover","白榆湾","接管城务","切换接管后可以指派街区用途。自治、指导和接管共用同一批居民与库存。"],
+  ["F","白榆湾","第六年春","十二地巡勘路线中的白榆湾。春季重新通航，沿岸城镇已经扩建。"],
+  ["A","地方留影","灯港","中央车站、河港、栈桥与山坡天文台构成首府。列车根据当月实际货运出现。"],
+  ["B","地方留影","穗谷","玻璃温室与风磨对着铁路线。谷底的商栈不断增建，余粮从这里南运。"],
+  ["C","地方留影","铁松岭","采矿井架和卷扬机位于坡上，低处的市街与站台相连。"],
+  ["D","地方留影","镜山口","沿旧驿向山顶恢复观测台。老底片和联网的望远镜分别影响工期与预报。"],
+  ["G","地方留影","长桥坪","峡谷中红色钢桁桥已经合龙，桥头可以看见旧征费所。"],
+  ["H","地方留影","芦泽","闸口、浅滩和风泵。围堤内是新垦田，支流连向白榆湾。"],
+  ["I","地方留影","松风隘","驿路穿过高处的挡雪廊，盘旋下到谷底。"],
+  ["J","地方留影","黑杉谷","测站立在避开城市烟尘的林间，旧仪器沿水岸保存。"],
+  ["K","地方留影","赤岩台","山路沿红岩绕开平地。靠近矿井的新镇已经立起钟楼，与井架隔街相望。"],
+  ["L","地方留影","西岬","悬崖上的灯塔与驿站守着西岸绕行路。"],
+  ["M","地方留影","东岬","旧关署和石堤标出海岸。向内陆的道路可以绕过铁松主线。"],
+  ["ledger","账簿与复盘","国库收支","左页记录税收和支出，右页逐地核对。结算数据与试算使用同一套规则。"],
+  ["manual","账簿与复盘","调度员手册","按 F1 可查当前页面的要点，合上手册回到原来的位置。"],
+  ["five","账簿与复盘","第五个供暖季","第 60 月末送达报纸。在这一局里，十二地已纳管，五城都有人居住。合上报纸可继续。"],
+  ["defeat","账簿与复盘","断供之后","另一条路线没有及时处理连续危机。失守时仍可翻看历史与供给缺口。"]
+];
+const get = id => document.getElementById(id);
+const groups = [...new Set(plates.map(p => p[1]))];
+let current = -1, comparing = false;
+const jump = i => {
+  const next = plates[(i+plates.length)%plates.length][0];
+  if (location.hash.slice(1) === next) render();
+  else location.hash = next;
+};
+function makeButton(text, selected, action) {
+  const b = document.createElement('button');
+  b.textContent = text;
+  b.setAttribute('aria-pressed',String(selected));
+  b.addEventListener('click',action);
+  return b;
+}
+function highlight(row, index) {
+  Array.from(row.children).forEach((b,i) => {
+    b.setAttribute('aria-pressed', String(i===index));
+    if (i === index) {
+      const displ = b.getBoundingClientRect().left - row.getBoundingClientRect().left;
+      row.scrollLeft += displ + (b.offsetWidth-row.clientWidth)*0.5;
+    }
+  });
+}
+function cut() {
+  get('compare').style.setProperty('--cut',get('divider').value+'%');
+}
+function paint() {
+  const [id,group,title,story] = plates[current];
+  get('photo').src = (comparing?'town':id)+'.png';
+  get('photo').alt = comparing ? '右侧为封河后的白榆湾' : group+' · '+title;
+  get('title').textContent = comparing ? '白榆湾建城前后' : title;
+  get('desc').textContent = comparing ? '左右拖动，比较旧渡营地与入冬后的街区。' : story;
+  get('compare').hidden = !comparing;
+  get('full').tabIndex = comparing ? -1 : 0;
+  get('raw').href = get('full').href = id+'.png';
+  get('raw').hidden = comparing;
+  get('change').hidden = !['camp','building','town'].includes(id);
+  get('change').textContent = comparing ? '退出对比' : '对比建城前后';
+  get('change').setAttribute('aria-pressed',String(comparing));
+  document.title = title+' · 南岸留影 · 天幕 0.2';
+}
+function render() {
+  const previousGroup = current === -1 ? '' : plates[current][1];
+  current = Math.max(0, plates.findIndex(p => p[0]===location.hash.slice(1)));
+  comparing = false;
+  const [id,group] = plates[current];
+  get('index').textContent = String(current+1).padStart(2,'0');
+  const items = plates.filter(p => p[1]===group);
+  if (group !== previousGroup) {
+    get('strip').replaceChildren(...items.map(p => {
+      const b = makeButton(p[2],p[0]===id,()=>jump(plates.indexOf(p)));
+      b.title = p[2];
+      const img = new Image();
+      img.alt = '';
+      img.src = p[0]+'.png';
+      const caption = document.createElement('span');
+      caption.textContent = p[2];
+      b.replaceChildren(img,caption);
+      return b;
+    }));
+  }
+  paint();
+  highlight(get('chapters'),groups.indexOf(group));
+  highlight(get('strip'),items.indexOf(plates[current]));
+}
+get('length').textContent = plates.length;
+get('chapters').append(...groups.map(group => makeButton(group,false,() => jump(plates.findIndex(p=>p[1]===group)))));
+get('change').onclick = () => {
+  comparing = !comparing;
+  paint();
+  if (comparing) {
+    get('divider').value = 50;
+    cut();
+    get('divider').focus({preventScroll:true});
+  }
+};
+get('divider').oninput = cut;
+get('prev').onclick = () => jump(current-1);
+get('next').onclick = () => jump(current+1);
+window.addEventListener('hashchange',render);
+window.addEventListener('keydown',e=>{
+  if (e.altKey||e.metaKey||e.ctrlKey) return;
+  if (e.key==='Escape' && comparing) {
+    comparing=false;
+    paint();
+    get('change').focus({preventScroll:true});
+  }
+  if (e.target===get('divider')) return;
+  if (e.key==='ArrowLeft'||e.key==='ArrowRight') {
+    e.preventDefault();
+    jump(current+(e.key==='ArrowLeft'?-1:1));
+  }
+});
+render();
+</script>
+</body>
+</html>
