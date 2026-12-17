@@ -15,6 +15,7 @@ SCOPES = {
             'scenes/regions/elm_river.gd*', 'docs/02/ELM.md'],
     'frontier': ['tools/model/frontier*.py', 'art/models/region_[GHIJKLM].*',
                  'art/models/frontier*', 'docs/02/FRONTIER.md'],
+    'annex': ['tools/model/annex*.py', 'art/models/annex*', 'docs/02/ANNEX.md'],
     'integration': []
 }
 
