@@ -1,6 +1,6 @@
-North Line | Recording credits
+Tianmu - Southern Shore | Recording credits
 
-Sound design and original ending cues by the North Line project.
+Sound design and original ending cues by the Tianmu project.
 The following excerpts and measured impulse responses are licensed CC0 1.0.
 https://creativecommons.org/publicdomain/zero/1.0/
 Public HQ renditions on Freesound, edited and mixed offline.
@@ -94,9 +94,6 @@ https://freesound.org/people/bruno.auzet/sounds/837996/
 
 Walla Teatro | Mariayolanda511
 https://freesound.org/people/Mariayolanda511/sounds/850562/
-
-Train Steam Whistle, Distant | CHallSmith
-https://freesound.org/people/CHallSmith/sounds/870877/
 
 Live instrument samples | VSCO 2 Community Edition, CC0 1.0
 Versilian Studios LLC | https://versilian-studios.com/vsco-community/

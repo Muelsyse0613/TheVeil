@@ -121,10 +121,15 @@ func direct(code):
 func until(m):
 	stop_clock()
 	game.speed=1.
+	# Off-screen months still run all orders, news, ledger and autosave
+	# code. Only send notices that belong to a scene shown in the edit.
+	var silent=main.sound.demo_silent
 	while game.s.month<m and not game.s.result:
+		main.sound.demo_silent=silent or academy_only or game.s.month!=m-1 or m==10
 		while index<due().size():direct(due()[index])
 		game.skip_month()
 		index=0
+	main.sound.demo_silent=silent
 	require(game.s.month==m and not game.s.result,"month %d"%m)
 	if m!=61:stop_clock()
 

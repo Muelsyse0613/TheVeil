@@ -24,10 +24,10 @@
 
 ## 现场录音与室内乐
 
-2026-12-17 使用 31 份 Freesound 录音与空间脉冲响应、19 份乐器单音。均按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。[录音清单](licenses/FieldRecordings.txt) 列出每一位作者、标题与对应的公开页面。源文件摘要和直达录音的链接保留在源码包的 `tools/recordings.json` 和 `tools/instruments.json`。发布应用内只使用剪辑和混音后的 37 个片段，其中包括 14 个环境声层。
+2026-12-17 使用 30 份 Freesound 录音与空间脉冲响应、19 份乐器单音。均按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。[录音清单](licenses/FieldRecordings.txt) 列出每一位作者、标题与对应的公开页面。源文件摘要和直达录音的链接保留在源码包的 `tools/recordings.json` 和 `tools/instruments.json`。发布应用内只使用剪辑和混音后的 37 个片段，其中包括 14 个环境声层。
 
 - 调速开关取自 SoundsofTheMachine 的[老式黄铜开关](https://freesound.org/people/SoundsofTheMachine/sounds/797930/)，纸张取自 [TRP](https://freesound.org/people/TRP/sounds/577292/)、[jephwallace](https://freesound.org/people/jephwallace/sounds/318615/) 等作者。签发声包含 I.fekry 的[橡皮印章](https://freesound.org/people/I.fekry/sounds/470710/)。
-- 新电报使用 yottasounds 的[三个独立打字机按键录音](https://freesound.org/people/yottasounds/sounds/380136/)，按五次机械动作重新编排。预警来自 Kinoton 的[座钟](https://freesound.org/people/Kinoton/sounds/347139/)，到货来自 CHallSmith 的[远处蒸汽汽笛](https://freesound.org/people/CHallSmith/sounds/870877/)。
+- 新电报使用 yottasounds 的[三个独立打字机按键录音](https://freesound.org/people/yottasounds/sounds/380136/)，按五次机械动作重新编排。预警来自 Kinoton 的[座钟](https://freesound.org/people/Kinoton/sounds/347139/)。新城授印用近处的签发、公簿和翻页实录，远处保留座钟原音和楼梯间响应。
 - 矿场与灯港使用 pnwheeler 录制的[维多利亚时期梁式蒸汽机](https://freesound.org/people/pnwheeler/sounds/832099/)和[泄压阀](https://freesound.org/people/pnwheeler/sounds/832100/)。谷地使用 pcwvdmark 录制的[荷兰传统风车](https://freesound.org/people/pcwvdmark/sounds/345846/)。
 - 近处拟音使用 Nox_Sound 的[房间脉冲响应](https://freesound.org/people/Nox_Sound/sounds/585743/)。座钟和乐句加入 djericmark 的[楼梯间混响](https://freesound.org/people/djericmark/sounds/731459/)。脉冲响应仅用于离线卷积。
 - 配乐由复盘和失守各自的钢琴、中提琴与大提琴声部组成。采样来自 [Versilian Studios 的 VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)，其中立式钢琴由 Ivy Audio 的 Simon Dalzell 录制。[固定采样版本](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e)。

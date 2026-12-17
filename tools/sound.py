@@ -1,4 +1,4 @@
-"""Offline mix for North Line. Run fieldrecordings.py and instruments.py first.
+"""Offline mix for Southern Shore. Run fieldrecordings.py and instruments.py first.
 
 No oscillators, MIDI rendering, generated noise or network access. The game's
 PCM files are checked in. Rebuilding this session needs numpy, scipy, ffmpeg.
@@ -184,9 +184,23 @@ def notifications():
     gong=rate_change(edge(gong,.086,1.74),.846)
     gong=focus(tone(eq(gong,124,3600),-1,-4),width=.75)
     emit('alarm',room(gong,-14,True),-21,200)
-    whistle=slice_fx(870877,.83,6.38,1.,120,4400,-2,width=.84,fade=(.4,1.75))
-    approach=slice_fx(574786,20.36,25.26,1.,120,4380,-4,width=.86,fade=(.31,1.44))
-    emit('arrival',layer((0,whistle,0,-.14),(.19,approach,-6,.21)),-20,275)
+    founding()
+
+
+def founding():
+    # Approving the first town charter need not involve a railway. A close
+    # seal lands on the register, then a mantel clock sounds across the hall.
+    leaf=slice_fx(577292,1.9,2.304,.988,116,4860,-4,fade=(.038,.072))
+    press=slice_fx(470710,.478,.9,.895,74,3400,-4,fade=(.011,.096))
+    book=slice_fx(584868,3.465,3.73,.915,91,2940,-5)
+    stamp=room(layer((0,leaf,-9,-.21),(.269,press,0,-.02),(.274,book,-5,.07)),-14.5)
+    bell=take(347139,.782,2.74)
+    bell=np.column_stack((bell[:,0],.82*bell[:,0]+.18*bell[:,1]))
+    bell=gain(tone(eq(edge(bell,.115,1.15),154,3300),-1,-6),0,130)
+    bell=edge(room(bell,-8.5,True)[:n(2.3)],.013,.55)
+    air=slice_fx(653920,4.11,6.57,.99,145,990,-3,fade=(.32,1.12))
+    voice=layer((0,stamp,0,-.025),(.42,bell,-7.6,.21),(0,air,-21,.13))
+    emit('arrival',voice,-17.8,65,-3.)
 
 
 # Three cadences for the same northbound call. Piano notes are MIDI key
@@ -299,8 +313,8 @@ def loops():
 
 def credits():
     rows=[]
-    lines=['North Line | Recording credits','',
-           'Sound design and original ending cues by the North Line project.',
+    lines=['Tianmu - Southern Shore | Recording credits','',
+           'Sound design and original ending cues by the Tianmu project.',
            'The following excerpts and measured impulse responses are licensed CC0 1.0.',
            'https://creativecommons.org/publicdomain/zero/1.0/',
            'Public HQ renditions on Freesound, edited and mixed offline.','']

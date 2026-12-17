@@ -328,6 +328,31 @@ func priorities():
 	sound.events({"result":"","flags":{"plates":1}},false)
 	expect(sound.last_event=="","no replay after restore")
 
+func founding():
+	# A town can open before there is a railway. Isolate the seal and the
+	# distant clock, then check that the notices fader silences their tail.
+	sound.quiet(true)
+	sound.quiet(false)
+	sound.reset({"flags":{}})
+	var cue=sound.samples.arrival
+	expect(cue.get_length()>2.55 and cue.get_length()<2.69,"civic cue duration")
+	expect(sound.lane("arrival")=="notice","civic channel")
+	var snapshot={"result":"","flags":{"founded":9}}
+	var start=sound.cues
+	sound.events(snapshot,false)
+	expect(sound.last_event=="arrival" and sound.event.stream==cue and sound.event.playing,"founding plays")
+	sound.events(snapshot,false)
+	expect(sound.cues==start+1,"founding plays once")
+	var seal=await probe("town charter",false,1.41,0.)
+	expect(seal.rms>.003 and seal.rms<.031 and seal.peak<.25,"short restrained notice")
+	sound.set_level("notice",0)
+	expect(not sound.event.playing,"civic tail muted")
+	await probe("silent charter",true)
+	sound.apply_levels(sound.DEFAULTS)
+	sound.reset(snapshot)
+	sound.events(snapshot,false)
+	expect(sound.last_event=="" and sound.cues==start+1,"no second charter on load")
+
 func run():
 	Engine.max_fps=18
 	fixture()
@@ -337,6 +362,7 @@ func run():
 	await interiors()
 	await steer()
 	await priorities()
+	await founding()
 	sound.stop_all()
 	await create_timer(.29).timeout
 	scene.free()

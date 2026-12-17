@@ -81,7 +81,7 @@ static func paint(u):
 			u.gain_control("music","复盘配乐")
 			u.divider(u.x,u.y+3,u.w,u.SUBTLE)
 			u.y+=9
-			var names=["翻页","扳杆","盖章","呈报","座钟","汽笛","河岸","弦乐"]
+			var names=["翻页","扳杆","盖章","呈报","座钟","授印","河岸","弦乐"]
 			var ids=[]
 			var active=m.sound.PREVIEWS.find(m.sound.audition)
 			for id in m.sound.PREVIEWS:ids.append("preview/"+id)

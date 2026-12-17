@@ -22,7 +22,7 @@ const WIDE=["valley_wind","study"]
 const PREVIEWS=["paper","lever","seal","telegraph","alarm","arrival","quayside","wintered"]
 const TRIM={"touch":-8.0,"lever":-7.6,"latch":-6.6,"notch":-7.2,"paper":-6.9,
 	"mail":-5.0,"atlas":-5.9,"seal":-6.0,"calendar":-8.9,
-	"telegraph":-7.25,"alarm":-4.3,"arrival":-3.6,"quayside":-11.5}
+	"telegraph":-7.25,"alarm":-4.3,"arrival":-4.9,"quayside":-11.5}
 const SPACING={"touch":.154,"notch":.116,"paper":.23,"seal":.28,"mail":.34,"atlas":.43,"calendar":1.05}
 const CUE_FLAGS={"plates":"telegraph","founded":"arrival","risk":"alarm","review":"wintered"}
 const LISTENERS={"A":Vector3(-14.7,1.,1.48),"B":Vector3(-.5,1.,3.6),
