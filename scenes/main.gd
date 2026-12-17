@@ -45,6 +45,7 @@ var light_mode := "auto"
 var curtain := ColorRect.new()
 var fade: Tween
 var backgrounded:=false
+var leaving:=false
 var previous_fps:=-1
 var current_page:
 	get:return hud.panel.page
@@ -712,6 +713,7 @@ func _exit_tree():
 	sync_frame_rate()
 
 func _process(delta: float) -> void:
+	if leaving:return
 	if backgrounded:sync_frame_rate()
 	if not is_equal_approx(aside,target_aside):
 		aside=lerpf(aside,target_aside,1.-exp(-delta*24.))
@@ -754,6 +756,9 @@ func zoom(factor: float,about:=Vector2(-1,-1)):
 	update_camera()
 
 func _input(event: InputEvent):
+	if leaving:
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			# Repair an interrupted drag before hit testing a fresh press.
@@ -866,7 +871,15 @@ func _notification(what):
 			hud.show_page("quit")
 
 func leave():
+	if leaving:return
+	leaving=true
 	game.paused=true
 	sound.stop_all()
-	await get_tree().create_timer(.16).timeout
+	# A SceneTreeTimer counts the frame that requested the exit. A slow
+	# frame can exhaust it before the mixer sees the queued stops. Give
+	# the audio thread real time and allow deferred releases to run.
+	var start=Time.get_ticks_msec()
+	var first=Engine.get_process_frames()
+	while Time.get_ticks_msec()-start<180 or Engine.get_process_frames()-first<3:
+		await get_tree().process_frame
 	get_tree().quit()

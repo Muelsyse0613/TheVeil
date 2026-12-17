@@ -112,7 +112,7 @@ func probe(label:String,quiet:=false,seconds:=.34,delay:=.21):
 	return {"rms":rms,"side":side,"peak":peak}
 
 func inventory():
-	expect(sound.samples.size()==24 and sound.beds.size()==14,"source counts")
+	expect(sound.samples.size()==23 and sound.beds.size()==14 and not "reconnected" in sound.samples,"source counts")
 	for key in sound.samples:
 		var cue=sound.samples[key]
 		expect(cue.stereo and cue.mix_rate==44100 and cue.get_length()>.28,"cue "+key)
@@ -216,11 +216,11 @@ func interiors():
 	expect(sound.field.size()==1 and sound.field.has("study"),"national chart")
 	place("F")
 	show({"town":true,"mill":true,"ferry":true})
-	for page in ["ledger","agenda","build","network","stock","events","ending","policy","research","forecast"]:
+	for page in ["ledger","agenda","build","network","stock","events","ending","policy","help","research","forecast","syllabus","warrant"]:
 		sound.office(page)
 		sample_field()
 		expect("study" in sound.field and "valley_wind" not in sound.field,"indoor "+page)
-		expect(("orrery" in sound.field)==(page in ["research","forecast"]),"instruments "+page)
+		expect(("orrery" in sound.field)==(page in ["research","forecast","syllabus","warrant"]),"instruments "+page)
 	sound.office("research")
 	settle(80)
 	var lab=await probe("research")

@@ -1,4 +1,4 @@
-# 《天幕 · 北线回电》美术、音频与许可
+# 《天幕 · 南岸复兴》美术、音频与许可
 
 首次制作与取得外部资源为 2026-12-16，界面仪器制作于 2026-12-17（新加坡时间）。所有游戏素材随项目本地提供，游戏运行时不调用在线服务。
 
@@ -6,26 +6,31 @@
 
 | 输出 | 制作方式与源文件 |
 | --- | --- |
-| `art/models/works.glb`、`region_A.glb` 至 `region_E.glb`、`region_W.glb` 及对应 JSON | 按场景手工定坐标、截面、建筑细节与实例。自有网格工具见 `tools/model/forge.py`，入口为 `tools/model/build.py`。站房、厂房、民居、穹顶、货物、列车、码头、田地、矿架和人物分别建模。JSON 含实例、地标、灯位与轨迹 |
-| 大陆测绘与 `art/surfaces/{terrain_field,survey_index,alignment}.png` | `tools/model/{atlas,relief,survey_maps,lines,survey_land,survey_towns,survey_lines,post_road}.py`。固定构图、河网、山脊、侵蚀、坡向场、界线和真实轨道距离 |
+| `art/models/works.glb`、`region_A` 至 `region_D` 及扩建图层 | 用 `tools/model/forge.py` 的网格工具和 `tools/model/build.py` 构造原来的四处地区。`annex` 系列脚本提供扩建材质、建筑、施工态与位点 |
+| `art/models/region_F` 至 `region_M` | 白榆湾沿河街道、塔楼、轮船与渡口见 `tools/model/elm*.py`。长桥坪等七处地区和新设施见 `tools/model/frontier*.py`，各有独立网格和实例布置 |
+| `art/atlas02/` | 按提供的 `data/Tianmu_Atlas_02.json` 固定大陆坐标绘制。地形、海岸、植被与等深线来自 `tools/cartography/`。勘明与国界由 `scenes/world/plate.gd` 分开着色，图注由 `ui/chart.gd` 排印 |
+| `art/survey/` | 从本项目 12 个地区场景拍摄的初勘档案、六幅专题照片，构图与渲染工具在 `tools/survey/` |
+| `art/chamber/room.png` | `tools/chamber/` 用 Blender 原创圆顶建筑、工作台、城市天际线和大型赤道仪，Cycles 本地摄影。没有外部模型、贴图或生图模型成图 |
+| `art/dies/`、`art/cabinet/`、`art/fittings/` | 黄铜仪器、八枚勋章、调度台九件器物及按键。Blender 建模与渲染见 `tools/` 内同名目录 |
+| `art/meridian/` | `tools/orrery.py` 以曲线路径绘制十种图记、铭牌、镜片与刻度。研究线由程序根据前置实时排布 |
 | `art/shaders/`、`art/surfaces/{growth,stratus}.png` | 自编材质、程序植被和气象场。见 `tools/grow.gd`、`tools/weather.gd`、`tools/model/railway.py` 和着色器目录 |
 | `art/engravings/` | `tools/model/engravings.py` 以建筑几何、隐线剔除、排线和点刻生成七张透底单色插图 |
-| `art/insignia/`、`art/crests/`、`art/gauges/` | 自绘罗盘、封蜡、角花、精密表盘及物资和指令图标。分别见 `tools/insignia.py`、`tools/crests.py`、`tools/gauges.py` |
+| `art/insignia/`、`art/gauges/` | 自绘罗盘、封蜡、角花、表针与旋钮。分别见 `tools/insignia.py` 和 `tools/gauges.py` |
 | `art/stationery/` | `tools/stationery.py` 合成纸张纤维、污渍、金属、烤漆和磨损 |
 | `art/instruments/` | `tools/instruments/` 生成计数器、时计、天幕仪、五个扳键及五挡机械调速器。使用 Blender 5.2.1 自建几何、材质和灯光，Cycles 透明底正交渲染。文字、指针、操作反馈由游戏绘制 |
 |  `art/{mark.svg,frontispiece.svg,icon.png,splash.png}` | 原创天幕与观测站纹章、星盘扉页。见 `tools/mark.py`、`tools/frontispiece.py` 和 `tools/emblem.gd` |
-| `art/fonts/NorthLine.ttf` | 为片名、地名、电报、机构及结局逐字绘制的 51 枚中文标题字。原创轮廓与造字工具见 `tools/letterpress.py`。分叉衬线与腰刺的设计参考 [Hamilton Wood Type & Printing Museum 的十九世纪木活字资料](https://woodtype.org/blogs/news/91-antique-tuscans-in-america) |
-| `audio/` | 实录剪辑与分层、立体声混音、三段原创结局配乐。制作工具为 `tools/sound.py`，素材来源见下节 |
+| `art/fonts/NorthLine.ttf` | 为片名、地名、电报、机构及结局逐字绘制的 153 枚中文标题字。原创轮廓与造字工具见 `tools/letterpress.py`。分叉衬线与腰刺的设计参考 [Hamilton Wood Type & Printing Museum 的十九世纪木活字资料](https://woodtype.org/blogs/news/91-antique-tuscans-in-america) |
+| `audio/` | 实录剪辑与分层、立体声混音、两段原创复盘与失守配乐。制作工具为 `tools/sound.py` 和 `tools/ambience.py`，素材来源见下节 |
 
 ## 现场录音与室内乐
 
-2026-12-17 使用 31 份 Freesound 录音与空间脉冲响应、19 份乐器单音。均按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。[录音清单](licenses/FieldRecordings.txt) 列出每一位作者、标题与对应的公开页面。源文件摘要和直达录音的链接保留在源码包的 `tools/recordings.json` 和 `tools/instruments.json`。发布应用内只使用剪辑和混音后的 34 个片段。
+2026-12-17 使用 31 份 Freesound 录音与空间脉冲响应、19 份乐器单音。均按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。[录音清单](licenses/FieldRecordings.txt) 列出每一位作者、标题与对应的公开页面。源文件摘要和直达录音的链接保留在源码包的 `tools/recordings.json` 和 `tools/instruments.json`。发布应用内只使用剪辑和混音后的 37 个片段，其中包括 14 个环境声层。
 
 - 调速开关取自 SoundsofTheMachine 的[老式黄铜开关](https://freesound.org/people/SoundsofTheMachine/sounds/797930/)，纸张取自 [TRP](https://freesound.org/people/TRP/sounds/577292/)、[jephwallace](https://freesound.org/people/jephwallace/sounds/318615/) 等作者。签发声包含 I.fekry 的[橡皮印章](https://freesound.org/people/I.fekry/sounds/470710/)。
 - 新电报使用 yottasounds 的[三个独立打字机按键录音](https://freesound.org/people/yottasounds/sounds/380136/)，按五次机械动作重新编排。预警来自 Kinoton 的[座钟](https://freesound.org/people/Kinoton/sounds/347139/)，到货来自 CHallSmith 的[远处蒸汽汽笛](https://freesound.org/people/CHallSmith/sounds/870877/)。
 - 矿场与灯港使用 pnwheeler 录制的[维多利亚时期梁式蒸汽机](https://freesound.org/people/pnwheeler/sounds/832099/)和[泄压阀](https://freesound.org/people/pnwheeler/sounds/832100/)。谷地使用 pcwvdmark 录制的[荷兰传统风车](https://freesound.org/people/pcwvdmark/sounds/345846/)。
 - 近处拟音使用 Nox_Sound 的[房间脉冲响应](https://freesound.org/people/Nox_Sound/sounds/585743/)。座钟和乐句加入 djericmark 的[楼梯间混响](https://freesound.org/people/djericmark/sounds/731459/)。脉冲响应仅用于离线卷积。
-- 配乐由三个结局各自的钢琴、中提琴与大提琴声部组成。采样来自 [Versilian Studios 的 VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)，其中立式钢琴由 Ivy Audio 的 Simon Dalzell 录制。[固定采样版本](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e)。
+- 配乐由复盘和失守各自的钢琴、中提琴与大提琴声部组成。采样来自 [Versilian Studios 的 VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)，其中立式钢琴由 Ivy Audio 的 Simon Dalzell 录制。[固定采样版本](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e)。
 
 ## 其他中文与数字字体
 

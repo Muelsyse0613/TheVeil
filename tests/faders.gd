@@ -69,6 +69,9 @@ func _run():
 	await stretch_drag(Vector2(2096,446),Vector2(2262,446),Vector2(2358,446),[35,75,98])
 	await stretch_drag(Vector2(2358,446),Vector2(1950,446),Vector2(1450,333),[98,0,0])
 	await stretch_drag(Vector2(1950,446),Vector2(2158,444),Vector2(2547,490),[0,50,100])
+	# Synthetic capture continues beyond the window bounds before mouse-up.
+	await stretch_drag(Vector2(2366,446),Vector2(2158,446),Vector2(-51,416),[100,50,0])
+	await stretch_drag(Vector2(1950,446),Vector2(2262,446),Vector2(2620,403),[0,75,100])
 	expect("camera unaffected",before,main.pivot)
 	for channel in ["notice","world","music"]:
 		expect("unchanged "+channel,saved[channel],gains[channel])

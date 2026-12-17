@@ -11,7 +11,7 @@ const GROUPS={
 	"lever":["lever"],"latch":["latch"],"atlas":["atlas"],"mail":["mail"]
 }
 const NOTICES=["telegraph","alarm","arrival"]
-const MUSIC=["reconnected","wintered","collapse"]
+const MUSIC=["wintered","collapse"]
 const ADDITIONS=["wash","piston","rafters","orrery"]
 const LOOPS=["quayside","backwater","valley_wind","flywheel","valves","windmill","wheels","steam","study","platform"]+ADDITIONS
 const MOVING=["steam","wheels","piston","wash"]
