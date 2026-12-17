@@ -32,7 +32,7 @@ const MAT=preload("res://art/shaders/office.gdshader")
 const LIGHT_BOX=preload("res://art/shaders/meridian.gdshader")
 const IMAGE=preload("res://art/chamber/room.png")
 const ACADEMIC=["warrant","research","forecast","syllabus"]
-const OFFICES=["ending","ledger","events","agenda","build","network","stock","policy","brief"]
+const OFFICES=["help","ending","ledger","events","agenda","build","network","stock","policy","brief"]
 const TITLES={"syllabus":"研究次序","research":"南岸研究院","forecast":"天幕观测","ledger":"国家账簿","agenda":"待决事项","events":"署中纪事",
 	"ending":"南岸复盘","build":"营建与城务","network":"南岸运路","stock":"物资调度","policy":"国家调度","help":"调度员手册","teams":"队伍调度"}
 
@@ -170,7 +170,7 @@ static func heading(u,subtitle):
 	var dx=clampf(22.*title.length()*u.text_scale+51.,126.,240.)
 	for side in [-1.,1.]:flourish(u,Vector2(x+dx*side,46),side)
 	centre(u,Vector2(x,87),650,33,subtitle,15,GILT,u.SERIF)
-	if not s.result:
+	if not s.result and u.page!="help":
 		var advance=Rect2(w-323.,27,153,49)
 		link(u,advance,"next","推进至月末",false,16)
 

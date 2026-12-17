@@ -276,8 +276,8 @@ static func accounts(u):
 	H.centre(u,center,290,48,day,17,H.WHITE,u.SERIF)
 	if last:
 		u.turns=["report/"+str(prev) if not old or index>1 else "", "report/"+str(following) if old else ""]
-		if not old or index>1:H.link(u,Rect2(center.x-281,h-67,126,48),"report/"+str(prev),"‹   上月")
-		if old:H.link(u,Rect2(center.x+155,h-67,126,48),"report/"+str(following),"下月   ›" if following else "本月   ›")
+		if not old or index>1:H.link(u,Rect2(center.x-281,h-67,126,48),"report/"+str(prev),"←   上月")
+		if old:H.link(u,Rect2(center.x+155,h-67,126,48),"report/"+str(following),"下月   →" if following else "本月   →")
 	H.link(u,Rect2(60,h-67,133,48),"stock/food","粮食盘点")
 	H.link(u,Rect2(217,h-67,133,48),"stock/coal","煤炭盘点")
 	H.link(u,Rect2(w-365,h-67,138,48),"policy","民生与配给")

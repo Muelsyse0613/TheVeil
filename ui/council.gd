@@ -2,6 +2,7 @@ extends RefCounted
 ## Each sheet gets a read-only projection. An active choice is sent to Main for
 ## validation and is re-quoted by the simulation on the day it is signed.
 const Almanac=preload("res://ui/almanac.gd")
+const Handbook=preload("res://ui/handbook.gd")
 const Book=preload("res://ui/book.gd")
 const Docket=preload("res://ui/docket.gd")
 const Academy=preload("res://ui/academy.gd")
@@ -20,6 +21,7 @@ static func paint(u):
 	var g=u.game
 	var k=u.detail
 	match u.page:
+		"help":Handbook.paint(u)
 		"guide":
 			u.eyebrow="复兴历 17 年  /  测绘局留档"
 			u.para("图上的山河还在。西岸的渡口、北山的星台，还有东边的矿脉，都已有多年无人复测。",19,u.SEPIA,u.POST)

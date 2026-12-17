@@ -107,6 +107,6 @@ for s in [-1,1]:
     line([(440+s*43,388),(440+s*54,388)],'#cc9e62',1)
     disk(440+s*60,388,2,'#d8b97e')
 print_text("天幕",(363,517),143,151,True)
-print_text("北线回电",(363.5,414.5,465.5,516.5),312,37.4,False)
+print_text("南岸复兴",(363.5,414.5,465.5,516.5),312,37.4,False)
 ink('</svg>')
 (ROOT/'art'/'frontispiece.svg').write_text('\n'.join(drawing))

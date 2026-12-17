@@ -119,12 +119,3 @@ static func paint(u):
 			u.para("Godot Engine © 2014–2026 Godot Engine contributors. MIT License.",15,u.SUBTLE)
 			u.para("来源清单见 art/SOURCES.md，许可原文见 art/licenses。",15,u.SUBTLE)
 			u.btn("menu","返回调度台")
-		"help":
-			u.eyebrow="南岸行政署  /  调度员手册"
-			u.pair("guide","灾前残图","agenda","待决事项",true)
-			u.section("探路与返程")
-			u.body("点地图上的地名，派科考队前往。抵达后再调查，带着资料回灯港。路过不会占领土地。铁松岭的煤仍由商人调运。")
-			u.section("操作")
-			u.body("点地图或建筑查看。拖动平移，滚轮、双指滚动或捏合缩放。按 Q 或 E 旋转地区，Tab 往返两张图。国家图上按 1、2、3 切换图层。")
-			u.body("空格暂停，N 推进至月末，R 进入研究院。F2 隐藏界面，F3 切换操作台，F5 管理存档，M 静音。")
-			u.btn("menu","返回调度台")

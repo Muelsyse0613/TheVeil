@@ -15,7 +15,7 @@ const MUSIC=["reconnected","wintered","collapse"]
 const ADDITIONS=["wash","piston","rafters","orrery"]
 const LOOPS=["quayside","backwater","valley_wind","flywheel","valves","windmill","wheels","steam","study","platform"]+ADDITIONS
 const MOVING=["steam","wheels","piston","wash"]
-const DESKS=["ledger","agenda","build","network","stock","events","ending","policy"]
+const DESKS=["help","ledger","agenda","build","network","stock","events","ending","policy"]
 const WIND={"A":.124,"B":.191,"C":.189,"D":.223,"F":.153,"G":.195,
 	"H":.146,"I":.221,"J":.206,"K":.181,"L":.188,"M":.157}
 const WIDE=["valley_wind","study"]

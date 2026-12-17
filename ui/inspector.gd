@@ -42,7 +42,7 @@ var drag_gain=""
 var disabled={}
 var pages={
 	"guide":"测绘局的残图","agenda":"待决事项","ledger":"国家账簿","stock":"粮煤调度","forecast":"天文台","events":"署中纪事",
-	"calendar":"行事历","menu":"系统菜单","build":"营建与城务","teams":"队伍调度","research":"南岸研究院","help":"调度员手册",
+	"calendar":"行事历","menu":"系统菜单","build":"营建与城务","teams":"队伍调度","research":"南岸研究院",
 	"confirm":"签发命令","about":"制作与许可","reserves":"国家仓库","supply":"地方市场","projects":"承包工程","manifest":"异地调拨","route":"线路调度","network":"南岸路网","ending":"阶段复盘",
 	"view":"时光与镜头","new":"更换天幕","save":"存档室","settings":"偏好设置","sound":"声音与试听"
 }
@@ -85,7 +85,7 @@ func _draw():
 	art=""
 	if page=="region" and s.regions[detail].known:art=CITIES.get(detail,"")
 	if page in ["teams","guide"]:art="scope"
-	if page in ["calendar","menu","help"]:art="station"
+	if page in ["calendar","menu"]:art="station"
 	if page in ["view","forecast"]:art="dome"
 	if page=="place":art=CITIES.get(hud.controller.view,"")
 	if art:
@@ -93,7 +93,7 @@ func _draw():
 		var ht=width*384./1400.
 		if y+ht>83:tile(ETCHINGS[art],Rect2((size.x-width)*.5,y-5,width,ht),Color("ffffffef"))
 		y+=ht+8
-	if page in ["menu","new","settings","about","help","sound","view","restart","restore","overwrite","save","quit"]:
+	if page in ["menu","new","settings","about","sound","view","restart","restore","overwrite","save","quit"]:
 		Registry.paint(self)
 	else:Council.paint(self)
 	var full_height=y+scroll+35

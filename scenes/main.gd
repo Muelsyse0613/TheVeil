@@ -16,6 +16,7 @@ var qa_mode=false
 var motion_art=true
 var selected_ledger=0
 var edition_return=-1
+var handbook_return={}
 var test_dir=""
 var sound=preload("res://audio/soundscape.gd").new()
 var click_origin=Vector2.ZERO
@@ -426,7 +427,8 @@ func dispatch(action: String):
 	var id=pair[0]
 	var arg=pair[1] if pair.size()>1 else ""
 	var s=game.s
-	if current_page=="ending" and id in ["ledger","report"]:
+	if id in ["help","leaf"] or (current_page=="help" and id=="close"):pass
+	elif current_page=="ending" and id in ["ledger","report"]:
 		edition_return=int(hud.panel.detail) if hud.panel.detail.is_valid_int() else 0
 	elif current_page!="ledger" or id not in ["report","chapter","close","ledger","mute"]:
 		edition_return=-1
@@ -448,8 +450,23 @@ func dispatch(action: String):
 		"scale":
 			if Archive.TEXT[int(arg)]!=hud.text_scale:sound.action("notch")
 	match id:
+		"help":
+			if current_page=="help":
+				dispatch("close")
+			else:
+				var sheet=hud.panel
+				handbook_return={"page":current_page,"detail":sheet.detail,"scroll":sheet.scroll}
+				hud.show_page("help",str(sheet.Council.Handbook.section_for(current_page)))
+		"leaf":
+			if current_page=="help" and hud.panel.detail!=arg:
+				sound.action("paper")
+				hud.show_page("help",arg)
 		"close":
-			if current_page in ["confirm","warrant"]:back_order()
+			if current_page=="help" and handbook_return:
+				hud.show_page(handbook_return.page,handbook_return.detail)
+				hud.panel.scroll=handbook_return.scroll
+				handbook_return={}
+			elif current_page in ["confirm","warrant"]:back_order()
 			elif current_page=="syllabus":hud.show_page("research",hud.panel.detail)
 			elif current_page=="ledger" and edition_return>=0:
 				hud.show_page("ending",str(edition_return))
@@ -776,7 +793,11 @@ func _input(event: InputEvent):
 			KEY_2:dispatch("layer/lines")
 			KEY_3:dispatch("layer/goods")
 			KEY_R:dispatch("research")
-			KEY_N:dispatch("next")
+			KEY_N:
+				if current_page!="help":dispatch("next")
+			KEY_F1:
+				hud.visible=true
+				dispatch("help")
 			KEY_F2:
 				hud.visible=not hud.visible
 				hud.hover=""

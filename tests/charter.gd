@@ -76,6 +76,11 @@ func _run():
 	await shot("guidance")
 	await b("do/focus/F/transfer",true)
 	await b("do/govern/F/take",true)
+	var panel=main.hud.panel
+	for turn in 12:
+		if panel.hits.any(func(el):return el.id=="plan/street/F/market" and el.rect.end.y<panel.size.y-23.):break
+		await press(panel.global_position+Vector2(42,panel.size.y*.5),4)
+	await shot("takeover")
 	await sign_order("street/F/market")
 	var paid=g.s.treasury
 	await b("do/govern/F/auto",true)

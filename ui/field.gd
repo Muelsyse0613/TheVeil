@@ -200,7 +200,7 @@ static func navigation(u):
 	u.sunk(Rect2(130,h-48,157,27),("返回"+u.game.region_name(m.previous) if world else "大陆图")+"   ·   Tab",15,GOLD,u.SERIF,0)
 	for i in 2:
 		var q=Vector2(313+i*53,h-57)
-		var hot=u.hit(Rect2(q-Vector2.ONE*23,Vector2.ONE*46),["view","help"][i],["镜头与时光","调度员手册"][i])
+		var hot=u.hit(Rect2(q-Vector2.ONE*23,Vector2.ONE*46),["view","help"][i],["镜头与时光","调度员手册    F1"][i])
 		u.disk(q,18.5,Color("0310185c"))
 		u.ring(q,18.5,AMBER if hot else HAIR,1.)
 		if not i:u.symbol("compass",q,11,AMBER if hot else PALE)

@@ -139,7 +139,7 @@ static func council(u,k):
 	if mode=="take":
 		if not r.job and C.available(u.c,r,k)>=0:
 			u.para("选择由国库出资的下一街区。",16,u.BURNT)
-			u.choices(C.STREETS.map(func(id):return "plan/street/"+k+"/"+id),C.STREETS.map(func(id):return SHORT[id]+"  £"+str(u.game.quote("street",k,id).get("cost","—"))),-1)
+			u.choices(C.STREETS.map(func(id):return "plan/street/"+k+"/"+id),C.STREETS.map(func(id):return SHORT[id]+"  "+str(u.game.quote("street",k,id).get("cost","—"))+" 镑"),-1)
 		u.para("地方不再另开工。居民买卖照常，已签工程继续。",16)
 	else:
 		var local=u.report.enterprises.get(k,{})
