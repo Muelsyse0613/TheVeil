@@ -79,6 +79,7 @@ func _run():
 	var wire=Desk.focus(p,p.detail)
 	expect("outgoing both",["joint","block"],wire.after)
 	await shot("trace")
+	expect("highlight survives the captured frame","clock",Desk.focus(p,p.detail).pin)
 	await key(KEY_RIGHT)
 	expect("change field","block",p.detail)
 	await key(KEY_DOWN)

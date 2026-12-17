@@ -9,15 +9,27 @@ var args=OS.get_cmdline_user_args()
 var out="res://.work/south/shots"
 
 func _initialize():
+	root.title="天幕 · 自动测试 · 独立存档"
 	for arg in args:
 		if arg.begins_with("--shots-dir="):out=arg.trim_prefix("--shots-dir=")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	call_deferred("_run")
 
 func frames(n:=4):
+	var drawn=Engine.get_frames_drawn()
 	for i in n:await process_frame
+	# A covered macOS window may step without drawing. Rebuild the live hit
+	# regions before the next injected click uses those coordinates.
+	if n>0 and drawn==Engine.get_frames_drawn():RenderingServer.force_draw(false)
+
+func isolate_input():
+	# The fixture injects real events at the Viewport. Keep incidental desktop
+	# input out of this test window. The Retina fader test bypasses boot() to
+	# exercise the OS-pixel -> logical-coordinate path via the input server.
+	DisplayServer.window_set_input_event_callback(Callable(),root.get_window_id())
 
 func boot():
+	isolate_input()
 	main=load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await frames(6)

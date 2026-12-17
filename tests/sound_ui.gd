@@ -21,6 +21,7 @@ func set_bar(k,value):
 	expect("no chatter",n,mix.interactions)
 	expect("released","",p.drag_gain)
 func _run():
+	isolate_input()
 	main=load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	mix=main.sound

@@ -102,6 +102,9 @@ func nearby(kind):
 func compare_controller():
 	var g=main.game
 	var h=main.hud
+	var initial_pose=main.camera.transform
+	var initial_span=main.span
+	var month=g.s.month
 	for style in ["cabin","field"]:
 		if errors:return
 		if h.skin!=style:await key(KEY_F3)
@@ -131,11 +134,17 @@ func compare_controller():
 	await b("mode/dusk",true)
 	expect("锁定黄昏","dusk",main.light_mode)
 	var pose=main.camera.transform
+	expect("调速未跳月",month,g.s.month)
+	expect("调速不改变镜头",true,pose.is_equal_approx(initial_pose))
 	await b("cam/right",true)
 	expect("旋转",false,pose.is_equal_approx(main.camera.transform))
 	await b("cam/minus",true)
 	await b("cam/compass",true)
-	expect("镜头复位",true,pose.is_equal_approx(main.camera.transform))
+	expect("镜头复位",true,initial_pose.is_equal_approx(main.camera.transform))
+	expect("视幅复位",initial_span,main.span)
+	if errors:
+		print("View ",main.view," pivot=",main.pivot," angle=",main.angle," from=",initial_pose," after=",main.camera.transform)
+		return
 	await close_page()
 	var start=Vector2(611,384)
 	var span=main.span
