@@ -1,5 +1,5 @@
 Tianmu - South Shore 0.2.0
-Runtime revision adccf4d  /  Godot 4.8.stable.official.6b1d9928d  /  Apple M4  /  Metal 4.0
+Runtime revision adccf4d  /  Test scripts 762d337  /  Godot 4.8.stable.official.6b1d9928d  /  Apple M4  /  Metal 4.0
 Original engine output excerpts. See ../QA.md for commands and scope.
 
 [Clean import and regression]
@@ -52,9 +52,9 @@ astrolabe-1440x900
 astrolabe-1280x800
   ASTROLABE inputs=69 checks=9 errors=0
 planner-1440x900
-  PLANNER inputs=69 checks=87 errors=0
+  PLANNER inputs=69 checks=88 errors=0
 planner-1280x800
-  PLANNER inputs=70 checks=87 errors=0
+  PLANNER inputs=70 checks=88 errors=0
 stores-1440x900
   STORES inputs=39 checks=37 errors=0
 stores-1280x800
@@ -68,9 +68,9 @@ handbook-1440x900
 handbook-1280x800
   HANDBOOK inputs=28 checks=53 errors=0
 interaction-1440x900
-  INTERACTION inputs=114 checks=191 errors=0
+  INTERACTION inputs=114 checks=194 errors=0
 interaction-1280x800
-  INTERACTION inputs=114 checks=191 errors=0
+  INTERACTION inputs=114 checks=194 errors=0
 display-1440x900
   DISPLAY checks=113 errors=0
 display-1280x800
@@ -92,6 +92,24 @@ plate-1920x1080
 plate-2560x1600
   PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
 Passed 43/43. Logs in .work/south/validation
+
+[Window input injection experiment / control]
+Before: topic/clock month=1
+After:  control=true
+After: initial month=1 month=2 span=42.0 -> 62.0 pose changed=true control=true
+NOISE inputs=4 checks=4 errors=0
+
+[Window input injection experiment / guarded]
+Before: topic/clock month=1
+After: topic/clock control=false
+After: initial month=1 month=1 span=42.0 -> 42.0 pose changed=false control=false
+NOISE inputs=4 checks=4 errors=0
+
+[Manual redrawing / 1280x800 / planner]
+PLANNER inputs=70 checks=88 errors=0
+
+[Manual redrawing / 1280x800 / interaction]
+INTERACTION inputs=114 checks=194 errors=0
 
 [White Elm winter]
 LIVE white elm bank=F road=false before=16 missing=0 factory=0

@@ -84,19 +84,56 @@ def verify_motion(source, report, frames):
     print(f'Decoded {frames} frame fingerprints, checked {len(expected)} moving shots', flush=True)
 
 
-def compress(source, output, size, frames):
+def chapter_track(shot_log, frames, path):
+    # The engine records cuts in game time. Round back to real frame numbers
+    # so the accelerated rehearsal and the final recording share one index.
+    cuts = {name: round(30*float(t)) for t, name in re.findall(r'^REEL (\S+) (.+?) month=', shot_log, re.M)}
+    if 'inland sea' in cuts:
+        title = '五冬试玩'
+        parts = [('title', '大陆与南岸'), ('dependencies', '南岸研究院'),
+                 ('research order', '安排研究次序'), ('arrival at Central', '灯港夜车与山谷'),
+                 ('survey', '西岸勘测'), ('astrolabe', '尘带星历'),
+                 ('bridge decision', '断桥与应急调度'), ('packet', '白榆湾建城'),
+                 ('restored crossing', '长桥坪与镜山口'), ('forecast', '六个月预报与运路'),
+                 ('yearbook', '五冬复盘'), ('fifth anniversary', '灯港之夜')]
+    else:
+        title = '南岸研究院'
+        parts = [('title', '联测的两项前置'), ('research order', '安排研究次序'), ('astrolabe', '主研进度')]
+    entries = [(cuts[cue], name) for cue, name in parts]
+    if entries[0][0] != 0 or not all(a[0] < b[0] for a, b in zip(entries, entries[1:]+[(frames, '')])):
+        raise ValueError('Missing or out-of-order chapter marks')
+    sheet = [';FFMETADATA1', 'title=天幕 · 南岸复兴 — '+title]
+    for index, (start, label) in enumerate(entries):
+        end = entries[index+1][0] if index+1 < len(entries) else frames
+        sheet.extend(['[CHAPTER]', 'TIMEBASE=1/30', f'START={start}', f'END={end}', 'title='+label])
+    path.write_text('\n'.join(sheet)+'\n', encoding='utf-8')
+    return entries
+
+
+def check_chapters(output, expected):
+    result = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_chapters', '-of', 'json', output]))
+    actual = [(round(30*float(c['start_time'])), c['tags']['title']) for c in result['chapters']]
+    if actual != expected:
+        raise ValueError(f'Incorrect chapter times or titles for {output}')
+
+
+def compress(source, output, size, frames, report):
     check(source, size, frames)
+    track = output.with_suffix('.ffmeta')
+    marks = chapter_track(report, frames, track)
     level, peak = loudness(source, source.with_suffix('.levels'))
     # One fixed gain for the whole take, leaving the spatial mix intact.
     db = min(-18.-level, -2.1-peak)
     print(f'Input {level} LUFS, true peak {peak} dB. Gain {db:+.1f} dB', flush=True)
     launch(['ffmpeg', '-v', 'error', '-xerror', '-nostdin', '-n', '-i', source,
+            '-f', 'ffmetadata', '-i', track, '-map', '0:v', '-map', '0:a', '-map_metadata', '1', '-map_chapters', '1',
             '-vf', 'scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p',
             '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-threads', '5',
             '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
             '-af', f'volume={db:.2f}dB', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', output],
            output.with_suffix('.encode'))
     check(output, size, frames, True)
+    check_chapters(output, marks)
     launch(['ffmpeg', '-v', 'error', '-xerror', '-i', output, '-f', 'null', '-'], output.with_suffix('.verify'))
     level, peak = loudness(output, output.with_suffix('.levels'))
     print(f'{output}   {frames} frames   {level} LUFS   {peak} dBTP', flush=True)
@@ -139,7 +176,7 @@ def main():
                 raise RuntimeError(f'Incomplete recording in {dst}')
             print(result[0], flush=True)
             verify_motion(source, data, int(result.group(1)))
-            compress(source, dst/(mode+'.mp4'), size, int(result.group(1)))
+            compress(source, dst/(mode+'.mp4'), size, int(result.group(1)), data)
 
 
 if __name__ == '__main__':
