@@ -5,12 +5,16 @@ uniform float autumn=0.;
 uniform float leaf=0.53;
 uniform float snow=0.;
 uniform float phase=0.;
+uniform vec3 fill_sky=vec3(0.);
+uniform vec3 fill_ground=vec3(0.);
 varying vec3 pos;
 varying float seed;
+varying vec3 up_normal;
 varying flat int kind;
 
 void vertex(){
 	pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	up_normal=normalize(MODEL_NORMAL_MATRIX*NORMAL);
 	kind=int(round(UV2.y*32.));
 	seed=fract(sin(dot(MODEL_MATRIX[3].xz,vec2(.21,.178)))*312.44);
 	if(kind==14){
@@ -49,4 +53,5 @@ void fragment(){
 		ALPHA_SCISSOR_THRESHOLD=.38;
 	}
 	ALBEDO=c;
+	EMISSION=c*mix(fill_ground,fill_sky,smoothstep(-.55,.85,up_normal.y));
 }

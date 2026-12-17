@@ -148,7 +148,49 @@ class Mesh:
             else:self.face(side,tint(c,.64),PLAIN,(s,0,0))
         self.box(x,y+h,z,w-hip*2+.13,.09,.1,tint(c,1.23),METAL)
 
+## Auto-smooth. Faces stay unwelded in the buffers, but coincident corners of one
+## paint code share an averaged normal when their faces meet below the crease
+## angle. Ground also blends its per-face colour jitter into soft gradients.
+## Box corners (90 degrees) and roof pitches keep hard edges. Round lathes and
+## cylinders of twelve or more sides read as curved surfaces.
+CREASE={GRASS:58,FIELD:58,SOIL:58,ROCK:46,STONE:24,BARK:50}
+# Foliage cards carry hand-set canopy normals from botany.py.
+KEEP={LEAF,PINE}
+CREASE_DEFAULT=31
+SOFT_COLOUR={GRASS,FIELD,SOIL,ROCK}
+
+def smooth(m):
+    count=len(m.p)//3
+    if count==0 or getattr(m,'flat',False):return
+    p,n,c,mat=m.p,m.n,m.c,m.mat
+    groups={}
+    for i in range(count):
+        k=int(round(mat[2*i+1]*32))
+        key=(round(p[3*i]*2000),round(p[3*i+1]*2000),round(p[3*i+2]*2000),k)
+        groups.setdefault(key,[]).append(i)
+    out=array.array('f',n)
+    for key,members in groups.items():
+        if len(members)<2 or key[3] in KEEP:continue
+        limit=cos(math.radians(CREASE.get(key[3],CREASE_DEFAULT)))
+        normals=[(n[3*i],n[3*i+1],n[3*i+2]) for i in members]
+        for a,i in enumerate(members):
+            na=normals[a]
+            sx=sy=sz=0.
+            for nb in normals:
+                if na[0]*nb[0]+na[1]*nb[1]+na[2]*nb[2]>=limit:
+                    sx+=nb[0];sy+=nb[1];sz+=nb[2]
+            length=sqrt(sx*sx+sy*sy+sz*sz)
+            if length>1e-6:out[3*i:3*i+3]=array.array('f',(sx/length,sy/length,sz/length))
+        if key[3] in SOFT_COLOUR:
+            for ch in range(3):
+                mean=round(sum(c[4*i+ch] for i in members)/len(members))
+                for i in members:c[4*i+ch]=mean
+    m.n=out
+
 def glb(path,meshes):
+    # The national chart is an engraved relief with its own shading rules.
+    if path!='region_W':
+        for m in meshes:smooth(m)
     data=bytearray()
     g={'asset':{'version':'2.0','generator':'Tianmu / Forge'},'scene':0,'scenes':[{'nodes':[]}],
        'nodes':[],'meshes':[],'accessors':[],'bufferViews':[],'buffers':[]}

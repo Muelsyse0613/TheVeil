@@ -10,6 +10,8 @@ uniform float autumn : hint_range(0.,1.)=0.;
 uniform float wilt : hint_range(0.,1.)=0.;
 uniform float wet : hint_range(0.,1.)=.24;
 uniform bool chart=false;
+uniform vec3 fill_sky=vec3(0.);
+uniform vec3 fill_ground=vec3(0.);
 #include "res://art/shaders/rolling.gdshaderinc"
 varying vec3 pos;
 varying vec3 norm;
@@ -179,6 +181,11 @@ void fragment(){
 		NORMAL_MAP_DEPTH=depth;
 	}
 	ALBEDO=clamp(c,vec3(.004),vec3(1.));
+	if(!chart){
+		// Hemispheric fill. Sky on roofs, ground bounce under eaves.
+		vec3 hemi=mix(fill_ground,fill_sky,smoothstep(-.55,.85,norm.y));
+		EMISSION+=ALBEDO*hemi*occ*(1.-metalness*.7);
+	}
 	ROUGHNESS=rough;
 	METALLIC=metalness;
 	AO=occ;

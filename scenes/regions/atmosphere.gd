@@ -28,6 +28,7 @@ var sky_value=0.
 var active_groups:=[]
 var base_lamps=[]
 var cold_mist=Color("a4b8c2")
+var dome_key:=Vector4(-1,-1,-1,-1)
 
 func _billboards(parent: Node3D, group: Array, mat: ShaderMaterial, count: int) -> MultiMeshInstance3D:
 	if not group:return null
@@ -185,15 +186,19 @@ func animate(delta: float, month: int, fraction: float, grade: int, mode: String
 	var sun_color=Color("afceff").lerp(Color("ffca90").lerp(Color("fff4dc"),noon),day)
 	sun.light_color=sun_color.lerp(Color("e6e6d9"),sky_value*.62*day)
 	sun.light_energy=lerpf(.22,1.92+.63*noon,day)*(1.-sky_value*.69)
-	sun.light_angular_distance=1.08+2.2*sky_value
+	# A crisp key in clear weather. The veil still diffuses it.
+	sun.light_angular_distance=.55+2.7*sky_value
 	sun.shadow_opacity=1.-sky_value*.38
 	env.ambient_light_color=Color("698bb3").lerp(Color("849db9").lerp(Color("a4b5bf"),noon),day).lerp(Color("b2bbbe"),sky_value*day*.44)
-	env.ambient_light_energy=.28+.39*day+sky_value*day*.055
+	# Part of the fill moves to the hemispheric term of the paint shader.
+	env.ambient_light_energy=(.28+.39*day+sky_value*day*.055)*.8
+	_dome(day,twilight,snow,sky_value)
 	env.tonemap_exposure=.99+.055*night+.05*gold
 	env.glow_intensity=.13+night*.39+twilight*.13
-	env.fog_depth_begin=73.-13.*sky_value
-	env.fog_depth_end=133.-14.*sky_value
-	env.fog_density=.63+.25*sky_value
+	# Clear days keep the play field legible. Haze closes in only under the veil.
+	env.fog_depth_begin=lerpf(73.,86.,day*(1.-sky_value))-13.*sky_value
+	env.fog_depth_end=lerpf(133.,148.,day*(1.-sky_value))-14.*sky_value
+	env.fog_density=lerpf(.63,.5,day*(1.-sky_value))+.25*sky_value
 	env.fog_depth_curve=2.2-.22*sky_value
 	var tint=Color("294361").lerp(cold_mist.lerp(Color("dbdad2"),sky_value),day)
 	tint=tint.lerp(Color("d99e7d"),twilight*.18)
@@ -233,3 +238,20 @@ func animate(delta: float, month: int, fraction: float, grade: int, mode: String
 	mist.set_shader_parameter("seconds",tick)
 	mist.set_shader_parameter("density",.024+twilight*.052+sky_value*.104)
 	mist.set_shader_parameter("tint",tint)
+
+## Hemispheric fill for paint and foliage. Roofs take the sky, walls the
+## horizon, eaves and arcades warm ground bounce. Updated in coarse steps.
+func _dome(day: float,twilight: float,cover: float,haze: float) -> void:
+	var key=Vector4(roundf(day*24.),roundf(twilight*12.),roundf(cover*12.),roundf(haze*8.))
+	if key==dome_key:return
+	dome_key=key
+	var top=Color("1b2a44").lerp(Color("6f97c8"),day).lerp(Color("a7b2ba"),haze*day*.6)
+	top=top.lerp(Color("e2b190"),twilight*.25)
+	# Ground bounce. Warm earth in the open season, bright and cool over snow.
+	var earth=Color("2c241d").lerp(Color("7a6a52"),day).lerp(Color("c3ccd3"),cover*(.35+.65*day))
+	var strength=lerpf(.09,.24,day)
+	var sky_fill=Vector3(top.r,top.g,top.b)*strength
+	var ground_fill=Vector3(earth.r,earth.g,earth.b)*strength*.75
+	for m in [zone.paint,zone.vegetation]:
+		m.set_shader_parameter("fill_sky",sky_fill)
+		m.set_shader_parameter("fill_ground",ground_fill)

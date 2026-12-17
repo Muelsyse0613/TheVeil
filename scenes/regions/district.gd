@@ -167,6 +167,8 @@ func setup(id: String) -> void:
 	add_child(world)
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("38636e")
+	# A flat ambient colour. The paint and foliage shaders add a hemispheric
+	# fill on top (atmosphere.gd), which costs far less than sampling a sky.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("829eb8")
 	env.ambient_light_energy = .61
