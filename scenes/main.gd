@@ -370,7 +370,9 @@ func make_order(code: String,confirm: bool):
 	order.merge({"prev":current_page,"detail":hud.panel.detail,"scroll":hud.panel.scroll})
 	if confirm:
 		draft=order
-		hud.show_page("confirm")
+		if order.prev=="research" and order.op in ["program","append"]:
+			hud.show_page("warrant",order.id)
+		else:hud.show_page("confirm")
 	else:issue(order)
 
 func review_draft():
@@ -440,7 +442,7 @@ func dispatch(action: String):
 			if Archive.TEXT[int(arg)]!=hud.text_scale:sound.action("notch")
 	match id:
 		"close":
-			if current_page=="confirm":back_order()
+			if current_page in ["confirm","warrant"]:back_order()
 			elif current_page=="syllabus":hud.show_page("research",hud.panel.detail)
 			else:hud.show_page("")
 		"save":
@@ -554,6 +556,10 @@ func dispatch(action: String):
 			hud.panel.hover=""
 			hud.panel.queue_redraw()
 			sound.action("paper")
+		"field":
+			var branch=game.c.academy.branches[int(arg)]
+			var key=branch.second if branch.first in s.learned or hud.panel.detail==branch.first else branch.first
+			dispatch("topic/"+key)
 		"topic":
 			hud.panel.detail=arg
 			hud.panel.queue_redraw()

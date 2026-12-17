@@ -29,7 +29,9 @@ static var apparatus={}
 const IVORY_KEY=preload("res://art/fittings/action.png")
 const STEEL_KEY=preload("res://art/fittings/secondary.png")
 const MAT=preload("res://art/shaders/office.gdshader")
-const ACADEMIC=["research","forecast","syllabus"]
+const LIGHT_BOX=preload("res://art/shaders/meridian.gdshader")
+const IMAGE=preload("res://art/survey/observatory.png")
+const ACADEMIC=["warrant","research","forecast","syllabus"]
 const OFFICES=["ledger","events","agenda","build","network","stock","policy","brief"]
 const TITLES={"syllabus":"研究次序","research":"南岸研究院","forecast":"天幕观测","ledger":"国家账簿","agenda":"待决事项","events":"署中纪事",
 	"ending":"南岸复盘","build":"营建与城务","network":"南岸运路","stock":"物资调度","policy":"国家调度","help":"调度员手册","teams":"队伍调度"}
@@ -53,10 +55,20 @@ static func resize(u):
 	bg.visible=u.wide and u.page!="brief"
 	if not bg.visible:return
 	bg.size=u.size
-	bg.texture=OBS if u.page in ACADEMIC else PORT
+	var chart=u.page in ["research","syllabus","warrant"]
+	var image=IMAGE if chart else OBS if u.page in ACADEMIC else PORT
+	var paper=LIGHT_BOX if chart else MAT
+	if bg.material.shader!=paper:bg.material.shader=paper
+	bg.texture=image
 	bg.material.set_shader_parameter("aspect",u.size.aspect())
-	bg.material.set_shader_parameter("academy",u.page in ACADEMIC)
+	if chart:
+		bg.material.set_shader_parameter("margin",folio_width(u)/u.size.x)
+		bg.material.set_shader_parameter("detailed",u.page!="syllabus")
+	else:bg.material.set_shader_parameter("academy",u.page in ACADEMIC)
 	bg.material.set_shader_parameter("still",u.hud.controller.qa_mode)
+
+static func folio_width(u):
+	return clampf(roundf(u.size.x*.287),414.+(u.text_scale-1.)*84.,510.)
 
 static func centre(u,pos,width,height,words,pt,col,font,scale=true):
 	u.sunk(Rect2(pos-Vector2(width,height)*.5,Vector2(width,height)),words,pt,col,font,1,scale)

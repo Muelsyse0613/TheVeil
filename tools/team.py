@@ -23,6 +23,10 @@ SCOPES = {
     'cabinet': ['tools/cabinet/*', 'art/cabinet/*', 'docs/02/CABINET.md'],
     'letterpress': ['tools/letterpress.py','art/fonts/NorthLine.ttf','docs/02/TYPE.md'],
     'fittings': ['tools/fittings/*','art/fittings/*','docs/02/FITTINGS.md'],
+    'chamber': ['tools/chamber/*','art/chamber/*','docs/02/CHAMBER.md'],
+    'academy': ['tools/orrery.py','art/meridian/*','art/shaders/meridian.gdshader*','ui/academy.gd*','tests/planner.gd*','docs/02/ACADEMY.md'],
+    'archiver': ['sim/archive.gd*','tests/archives.gd*'],
+    'winters': ['tests/winters.gd*','tests/winter_routes.json','docs/02/ROUTES.md'],
     'integration': []
 }
 

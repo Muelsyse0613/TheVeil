@@ -43,7 +43,7 @@ static func paint(u):
 			u.row("度过的供暖季","%d 季"%s.winters)
 			u.btn("forecast","天幕观测",true)
 		"forecast":Academy.sky(u)
-		"research":Academy.research(u)
+		"research","warrant":Academy.research(u)
 		"syllabus":Academy.syllabus(u)
 
 static func segment(u,id):

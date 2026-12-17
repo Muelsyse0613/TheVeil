@@ -64,7 +64,7 @@ var packet_speed:=0.
 
 func office(page:String):
 	# A side sheet retains the district air. Only a full page enters the hall.
-	interior="research" if page=="syllabus" else page if page in DESKS or page in ["research","forecast"] else ""
+	interior="research" if page in ["syllabus","warrant"] else page if page in DESKS or page in ["research","forecast"] else ""
 
 func setup(silent):
 	demo_silent=silent or DisplayServer.get_name()=="headless"

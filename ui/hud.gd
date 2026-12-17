@@ -27,7 +27,7 @@ var guide=true
 var skipped=false
 var mail_stowed=false
 var hidden_map=false
-const MODALS=["confirm","restart","restore","overwrite","quit"]
+const MODALS=["warrant","confirm","restart","restore","overwrite","quit"]
 var heading_warn=""
 var next_guide=""
 var next_label=""
@@ -174,7 +174,7 @@ func tell(msg: String):
 
 var signal_phase=0.
 func _process(delta: float):
-	if visible and panel.page=="research" and not controller.qa_mode:
+	if visible and panel.page in ["research","warrant"] and not controller.qa_mode:
 		signal_phase+=delta
 		if signal_phase>=.041:
 			signal_phase=0.
