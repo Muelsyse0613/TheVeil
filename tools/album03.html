@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<title>天幕 · 白榆湾营建档案</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Plate;src:url("实机对照/排印/NorthDial.ttf")}
+@font-face{font-family:Post;src:url("实机对照/排印/NorthPost.ttf")}
+:root{color-scheme:dark;--paper:#ecdebf;--gold:#dbb679;--thin:#a68d604f;--mid:#b8b6a8;--teal:#9abdb3;--black:#0c1517}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);min-height:100vh;background:radial-gradient(ellipse at 30% 30%,#1b2b2e,#0e191c 69%,#0a1216),#0e191c;font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}
+main{margin:0 auto;max-width:1960px;padding:0 clamp(19px,3.25vw,68px) 22px}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{background:none;padding:0;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff3b2;outline-offset:4px}
+button:hover,a:hover{color:#ffdc9f}
+small,.latin{font:13px/1.5 Plate,Georgia,serif;letter-spacing:.125em;color:var(--gold)}
+header,nav,.identity,.links,.buttons,.label,.frame,.foot,.beforeafter{display:flex;align-items:center}
+header,.foot,.label,.buttons{justify-content:space-between}
+header{min-height:86px;border-bottom:1px solid var(--thin);gap:20px}
+header strong{font:normal 30px/1.2 Post,serif;letter-spacing:.14em;color:#f8e5c2}
+header small{display:block;font-size:11px;letter-spacing:.19em;margin-top:1px}
+#compass{width:53px;height:63px;color:var(--gold);margin-right:16px}
+nav{align-self:stretch;gap:clamp(15px,2.1vw,45px);white-space:nowrap}
+nav button{position:relative;letter-spacing:.09em;color:var(--mid);display:block;align-self:stretch}
+nav button[aria-pressed=true]{color:#f6cd8a}
+nav button[aria-pressed=true]::after{content:'';height:2px;width:100%;position:absolute;bottom:-1px;left:0;background:#ddbc7e;box-shadow:0 -3px 12px #f9d99546}
+nav button:last-child{color:#e4c592}
+.links{gap:12px;justify-content:flex-end;font-size:14px}
+.workspace{margin:clamp(18px,3.2vh,37px) auto 0;display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,21.5vw,346px);gap:clamp(25px,3.2vw,62px);align-items:center;max-width:calc(117vh + clamp(250px,21.5vw,346px) + 3.2vw)}
+.label{margin:0 0 9px;color:#a7bbb3;font:14px/1.4 Post,serif;letter-spacing:.06em}
+.label a{font:13px/1.5 "PingFang SC",sans-serif;color:var(--gold)}
+.plate{position:relative;border:1px solid #c7a364;outline:1px solid #ad8f5366;outline-offset:4px;margin:4px;box-shadow:0 13px 35px #02060885}
+.plate::before,.plate::after{content:'';pointer-events:none;position:absolute;width:16px;height:16px;border:2px solid #f9d9a5;z-index:2}
+.plate::before{top:-5px;left:-5px;border-width:2px 0 0 2px}
+.plate::after{bottom:-5px;right:-5px;border-width:0 2px 2px 0}
+.frame{position:relative;aspect-ratio:1.6;width:100%;overflow:hidden;background:var(--black);--split:50%}
+.frame img,.frame video{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0}
+#first{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#compare{position:absolute;inset:0;isolation:isolate;touch-action:none}
+#compare input{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:.001;margin:0;z-index:3}
+#compare .needle{position:absolute;top:0;height:100%;left:var(--split);margin-left:-1px;width:2px;background:#f4dda9;box-shadow:0 0 9px #2b180b}
+#compare .needle b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 7px;background:#102124ed;border:1px solid #e9c386;border-radius:100%;width:36px;height:36px;line-height:32px;font:23px/32px Georgia;color:#f0cd89;text-align:center}
+#compare:has(:focus-visible) .needle b{outline:2px solid #fff8d3;outline-offset:4px}
+.badge{position:absolute;bottom:14px;background:#0a1315d9;font:14px/1.65 Post,serif;padding:3px 12px;border-top:1px solid var(--gold);pointer-events:none}
+#left{left:16px}#right{right:16px}
+video{z-index:4}
+[hidden],.frame [hidden]{display:none!important}
+aside{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:13px;padding-top:12px}
+.ornament{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--teal);letter-spacing:.14em}
+.ornament:after{content:'';height:1px;flex:1;background:linear-gradient(to right,#94b4aa69,transparent)}
+h1,h2,p{margin:0}h1{font:normal clamp(34px,3.22vw,54px)/1.25 Post,serif;letter-spacing:.08em;color:#ffebc6;text-shadow:0 2px 3px #080b0c}
+#tally{font:19px/1.6 Post,serif;color:var(--gold);letter-spacing:.018em}
+#desc{font-size:clamp(15px,1.15vw,19px);line-height:1.93;color:#cccdc2;min-height:7.75em}
+#toggle{border:1px solid #a28b5b7d;color:#e5c891;display:flex;gap:14px;justify-content:center;align-items:center;min-height:44px;letter-spacing:.1em;background:#1c2728}
+#toggle[aria-pressed=true]{background:#403529;border-color:#cda766;color:#ffe6bc}
+.buttons{padding-top:12px;border-top:1px solid var(--thin)}
+.buttons button{width:41%;padding:8px 0;letter-spacing:.08em}
+#prev{text-align:left}#next{text-align:right}
+#list{margin:24px auto 0;display:flex;gap:10px;overflow-x:auto;padding:7px 4px 12px;width:100%;max-width:calc(117vh + clamp(250px,21.5vw,346px) + 3.2vw);scrollbar-color:#82724f42 transparent}
+#list button{flex:1;min-width:85px;position:relative;isolation:isolate;overflow:hidden;height:clamp(73px,10vh,108px);border:1px solid var(--thin);text-align:left;background:#0a1213;}
+#list button[aria-pressed=true]{outline:1px solid #dbb679;outline-offset:3px;border-color:#d6b986}
+#list img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.7}
+#list button::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#031013ed,transparent 80%);z-index:-1}
+#list button[aria-pressed=true] img,#list button:hover img{opacity:1}
+#list span{position:absolute;left:11px;bottom:6px;line-height:1.25;font-family:Post,serif;font-size:17px;letter-spacing:.06em}
+#list small{position:absolute;left:11px;top:3px;color:#ffe4ad;text-shadow:0 2px 3px #030606;font-size:12px}
+#list .cue{background:linear-gradient(#25383b,#182626);min-width:116px}
+#list .cue span{font-size:15px;letter-spacing:0;right:6px}
+#list button:focus-visible{outline:2px solid #fff5cb}
+.foot{border-top:1px solid var(--thin);padding:12px 0;margin-top:6px;font-size:13px;color:#a9aea4;gap:14px;flex-wrap:wrap}
+.foot em{font:14px Post,serif;color:#c2b594}
+#scene:fullscreen{background:#081316;display:grid;place-items:center}
+#scene:fullscreen .frame{width:min(100vw,160vh);height:auto}
+#scene.expanded{position:fixed;inset:0;z-index:99;background:#081316;display:grid;place-items:center}
+#scene.expanded .frame{width:min(100vw,160vh);height:auto}
+#shrink{position:absolute;right:12px;top:12px;z-index:5;background:#112121db;padding:6px 12px;color:var(--gold)}
+@media(min-width:1001px) and (max-height:990px){
+ main{padding-bottom:0}
+ header{min-height:clamp(58px,9.1vh,83px)}
+ header strong{font-size:clamp(24px,3.25vh,30px)}
+ #compass{height:clamp(46px,6.7vh,60px)}
+ .workspace,#list{max-width:calc(122vh - 114px + clamp(250px,21.5vw,346px) + 3.2vw)}
+ .workspace{margin-top:2vh}
+ .label{margin-bottom:7px}
+ #list{margin-top:1.7vh;padding-bottom:7px}
+ #list button{height:clamp(65px,9.2vh,90px)}
+ .foot{margin:0;padding:5px 0}
+}
+@media(min-width:1001px) and (max-height:725px){
+ .workspace,#list{max-width:calc(max(640px,122vh - 68px) + clamp(255px,23vw,360px) + 3.2vw)}
+ .workspace{grid-template-columns:minmax(0,1fr) clamp(255px,23vw,360px)}
+ .foot{display:none}
+ aside{gap:9px}#desc{min-height:5.75em}h1{font-size:34px}
+}
+@media(max-width:1000px){
+ header{align-items:flex-start;flex-direction:column;gap:10px;padding-top:12px}
+ header strong{font-size:25px}#compass{width:41px;height:52px}
+ nav{overflow:auto;min-height:45px}
+ .workspace{display:block;max-width:790px}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:8px 25px;margin-top:12px}
+ h1{font-size:32px}.ornament,#desc{grid-column:1/-1;min-height:auto}
+ #tally{align-self:center;text-align:right}
+ .buttons{padding:2px 0;border:none}
+ #list{margin-top:13px}
+}
+@media(max-width:560px){
+ main{padding:0 14px}nav{font-size:14px;gap:16px;flex-wrap:wrap;justify-content:flex-start;padding:8px 0;row-gap:9px}
+ nav button[aria-pressed=true]::after{bottom:-4px}aside{display:flex;gap:9px}#tally{align-self:flex-start}
+ #list button{min-width:97px}.badge{bottom:7px;padding:1px 7px;font-size:12px}
+ .label{font-size:13px}.links{gap:8px}.foot{font-size:12px}
+}
+</style>
+<main>
+<header>
+<div class="identity">
+<svg id="compass" viewBox="0 0 64 80" fill="none" stroke="currentColor" aria-hidden="true">
+<path d="M26 11a6 6 0 1 1 12 0M29 13h6l1 7h-8zM4 48H0m64 0h-4M32 74v6"/>
+<circle cx="32" cy="47" r="27"/><circle cx="32" cy="47" r="23"/><circle cx="32" cy="47" r="20.5" stroke-width="2.5" stroke-dasharray="1 3.025"/>
+<path d="M12 47l17-3 3-17 3 17 17 3-17 3-3 17-3-17zM21 36l22 22m0-22L21 58"/>
+<path d="M32 27l3 17-3 3zM12 47l17-3 3 3zM32 67l-3-17 3-3zM52 47l-17 3-3-3z" fill="currentColor"/>
+<circle cx="32" cy="47" r="3.6" fill="#263d3d"/></svg>
+<div><strong>白榆湾营建档案</strong><small>The Veil　·　White Elm Bend</small></div>
+</div>
+<nav aria-label="选卷">
+<button data-id="story">西台新居</button><button data-id="hands">工地近察</button><button data-id="matters">营建与民生</button><button data-id="changes">精修对照</button><button data-id="film">▶  实机录像</button>
+</nav></header>
+<section class="workspace">
+<div>
+<div class="label"><span id="record"></span><div class="links"><a id="raw" target="_blank" rel="noopener">原图 ↗</a><button id="full">全屏 ⛶</button></div></div>
+<div class="plate" id="scene">
+<button id="shrink" hidden>退出全屏</button>
+<div class="frame" id="frame">
+<img id="still" alt=""><img id="first" alt="" hidden>
+<div id="compare" hidden>
+<div class="needle"><b>‹›</b></div>
+<span class="badge" id="left"></span><span class="badge" id="right"></span>
+<input type="range" id="split" aria-label="左右拖动对照两张相同机位的实景" min="0" max="100" value="50">
+</div>
+<video id="video" controls preload="metadata" playsinline hidden aria-label="天幕 0.3.0 白榆湾营建实录"></video>
+</div>
+</div>
+</div>
+<aside aria-live="polite">
+<div class="ornament" id="period"></div><h1 id="title"></h1><div id="tally"></div><p id="desc"></p>
+<button id="toggle" aria-pressed="false">对照四月林地</button>
+<div class="buttons"><button id="prev">←　上一幅</button><small id="index"></small><button id="next">下一幅　→</button></div>
+</aside>
+</section>
+<div id="list" role="group" aria-label="当前卷图目"></div>
+<footer class="foot"><em>《天幕》　南岸复兴　·　0.3.0</em><span>方向键翻页　·　C 对照　·　F 全屏　·　按 1 至 9 选图</span></footer>
+</main>
+<script>
+'use strict';
+const deck=/*FOLIO*/;
+const by=id=>document.getElementById(id);
+const nav=[...document.querySelectorAll('nav [data-id]')];
+const list=by("list"), movie=by("video"), scene=by("scene"), range=by("split");
+const numeral=['I','II','III','IV','V','VI','VII','VIII','IX'];
+const subtitles={
+  story:'复兴历十八年　·　西台 I、II',
+  hands:'营建局　·　现场工序',
+  matters:'调度台　·　营建与民生',
+  changes:'南岸　·　同机位对照',
+  film:'白榆湾　·　实机录像'
+};
+const captions=[
+  '从营建练习开始。十二月，山路边还有一层雪，白榆湾有 300 位常住居民。',
+  '切到接管，等到四月，去河边看看。老街后面的西台有两块相连的林地。',
+  '在西台边画边看报价。两处相邻的住宅可以共用支路，合计 14 镑。',
+  '投资签发，清理地面，夯实土方。从这一刻起，两块空地成了工地。',
+  '进入五月，外墙逐渐砌到窗台。木工接手后，坡屋顶的轮廓就能看清了。',
+  '六月，新住户从灯港迁来。两座临河街屋一共能住 480 人。',
+  '在国家账簿里翻到「希望」，这次迁居也记在了上面。',
+  '切到独立的越冬观测，回看供暖和河冰。离锅炉越远，就越要留意沿途的散热。',
+  '夜里回到河边。灯透过卷帘和窗棂，映在门前的石板上。'
+];
+const minute=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+const set=(id,text)=>by(id).textContent=text;
+const press=(el,value)=>el.setAttribute('aria-pressed',String(value));
+let section='story', number=8, showing=true;
+const rows=()=>section==='film'?deck.chapters:deck[section];
+const contrast=()=>section==='changes'||(section==='story'&&number>0);
+movie.poster=deck.changes[1][1];
+movie.src=deck.film;
+movie.addEventListener('error',()=>{
+  if(section==='film')set('desc','无法在当前窗口播放。请在解压后的图册目录中直接打开「'+deck.film+'」。');
+});
+function divide(){
+  by('frame').style.setProperty('--split',range.value+'%');
+  by('left').hidden=range.valueAsNumber<18;
+  by('right').hidden=range.valueAsNumber>82;
+  range.setAttribute('aria-valuetext','左侧 '+range.value+'%，右侧 '+(100-range.valueAsNumber)+'%');
+}
+function compare(){
+  const enabled=contrast()&&showing;
+  const row=rows()[number];
+  by('toggle').hidden=!contrast();
+  press(by('toggle'),enabled);
+  set('toggle',enabled?'收起对照':section==='changes'?'对照调整前':'对照四月林地');
+  by('first').hidden=by('compare').hidden=!enabled;
+  if(!enabled)return;
+  const tags=row[6]||['四月 · 林地',row[2]+' · '+row[0]];
+  set('left',tags[0]); set('right',tags[1]);
+  by('first').src=row[5]||deck.story[0][1];
+  by('first').alt=tags[0];
+  divide();
+}
+function mark(){
+  set('index',numeral[number]+' / '+numeral[rows().length-1]);
+  const button=list.children[number];
+  for(const item of list.children)press(item,item===button);
+  const bounds=list.getBoundingClientRect(), current=button.getBoundingClientRect();
+  if(current.left<bounds.left+4) list.scrollLeft+=current.left-bounds.left-4;
+  else if(current.right>bounds.right-4) list.scrollLeft+=current.right-bounds.right+4;
+}
+function page(){
+  const row=rows()[number], film=section==='film';
+  movie.hidden=!film;
+  by('still').hidden=film;
+  set('record',subtitles[section]);
+  if(film){
+    set('period','第 '+numeral[number]+' 章');
+    set('title',row[1]);
+    set('tally',minute(row[0])+'　·　白榆湾营建');
+    set('desc',captions[number]);
+  }else{
+    set('period',row[2]); set('title',row[0]); set('tally',row[3]); set('desc',row[4]);
+    by('still').src=row[1];
+    by('still').alt=row[0]+'，'+row[3];
+  }
+  set('raw',film?'影片 ↗':'原图 ↗');
+  by('raw').href=film?deck.film:row[1];
+  set('prev',film?'←　上一章':'←　上一幅');
+  set('next',film?'下一章　→':'下一幅　→');
+  compare(); mark();
+}
+function visit(i,opening=false){
+  const n=rows().length;
+  number=(i+n)%n;
+  if(section==='story'&&!opening)showing=false;
+  page();
+  if(section==='film'){
+    movie.currentTime=deck.chapters[number][0];
+    movie.play().catch(()=>{/* Native controls stay available when autoplay is disabled. */});
+  }
+}
+function openSection(name){
+  movie.pause();
+  section=name;
+  for(const button of nav)press(button,button.dataset.id===section);
+  showing=section==='changes'||section==='story';
+  range.value=50;
+  list.replaceChildren();
+  rows().forEach((row,i)=>{
+    const button=document.createElement('button');
+    const small=document.createElement('small'), title=document.createElement('span');
+    if(section==='film'){
+      button.className='cue';
+      small.textContent=minute(row[0]);
+      title.textContent=row[1];
+    }else{
+      const img=document.createElement('img');
+      img.src=row[1]; img.alt='';
+      button.append(img);
+      small.textContent=numeral[i];
+      title.textContent=row[0];
+    }
+    button.append(small,title);
+    button.onclick=()=>visit(i);
+    list.append(button);
+  });
+  visit(section==='story'?8:0,true);
+}
+movie.addEventListener('timeupdate',()=>{
+  if(section!=='film')return;
+  let i=0;
+  while(i+1<deck.chapters.length&&deck.chapters[i+1][0]<=movie.currentTime+.001)i++;
+  if(number!==i){number=i;page()}
+});
+function fullState(){
+  const active=document.fullscreenElement===scene||scene.classList.contains('expanded');
+  by('shrink').hidden=!active;
+  set('full',active?'退出全屏':'全屏 ⛶');
+}
+async function full(){
+  if(document.fullscreenElement){await document.exitFullscreen();return}
+  if(scene.classList.contains('expanded'))scene.classList.remove('expanded');
+  else {
+    try{await scene.requestFullscreen()}
+    catch{scene.classList.add('expanded')}
+  }
+  fullState();
+}
+function toggle(){
+  if(!contrast())return;
+  showing=!showing; compare();
+}
+by('full').onclick=by('shrink').onclick=full;
+document.addEventListener('fullscreenchange',fullState);
+range.addEventListener('input',divide);
+by('toggle').onclick=toggle;
+by('prev').onclick=()=>visit(number-1);
+by('next').onclick=()=>visit(number+1);
+for(const button of nav)button.onclick=()=>openSection(button.dataset.id);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return;
+  if(e.key==='Escape'&&scene.classList.contains('expanded')){full();return}
+  if(e.target===movie)return;
+  if(e.target===range&&e.key.startsWith('Arrow'))return;
+  if(e.key==='ArrowLeft')visit(number-1);
+  else if(e.key==='ArrowRight')visit(number+1);
+  else if(e.key.toLowerCase()==='c')toggle();
+  else if(e.key.toLowerCase()==='f')full();
+  else if(/^[1-9]$/.test(e.key)&&Number(e.key)<=rows().length)visit(Number(e.key)-1);
+  else return;
+  e.preventDefault();
+});
+openSection('story');
+</script>
+</html>

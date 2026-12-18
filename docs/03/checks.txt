@@ -1,0 +1,322 @@
+《天幕》0.3.0 · 6ed8755 · Godot 4.8.0 · Apple M4
+目录名已简化。每节为程序输出、检测标记或按采样数据排列的统计。
+
+—— 扩展回归 ——
+import
+  Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+quarter_crew
+  QUARTER_CREW checks=3471 failures=0
+verges
+  VERGES checks=6161 failures=0
+steam03
+  STEAM03 checks=15 failures=0
+winter_lab
+  WINTER_LAB months=100 checks=25486 errors=0
+parcels
+  PARCELS months=14 checks=2975 errors=0
+people
+  PEOPLE months=66 checks=11135 errors=0
+balance
+  BALANCE months=563 checks=95780 errors=0
+quarters
+  QUARTERS checks=2708 failures=0
+land03
+  LAND checks=8900 failures=0
+expedition
+  EXPEDITION checks=37 errors=0
+market
+  MARKET months=92 checks=16470 errors=0
+winters
+  WINTERS months=3627 checks=886274 errors=0
+archives
+  ARCHIVES months=144 checks=1819 errors=0
+cities
+  CITIES months=71 checks=13570 errors=0
+research
+  RESEARCH months=81 checks=13275 errors=0
+relief
+  RELIEF months=1939 checks=362704 errors=0
+elm
+  ELM district checks=2939 errors=0
+acoustics
+  ACOUSTICS mix checks=383 errors=0
+frontier
+  FRONTIER districts=7 checks=4372 errors=0
+annex
+  ANNEX sites=16 leases=580 picks=782 checks=10967 errors=0
+plate
+  PLATE regions=12 edges=28 frames=0 checks=862 errors=0
+plate-1440x900
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+archive_folio-1440x900
+  ARCHIVE_FOLIO inputs=7 checks=37 errors=0
+archive_folio-1280x800
+  ARCHIVE_FOLIO inputs=8 checks=37 errors=0
+permit_input-1440x900
+  PERMIT_INPUT inputs=89 checks=84 errors=0
+permit_input-1280x800
+  PERMIT_INPUT inputs=90 checks=84 errors=0
+five_towns-1440x900
+  FIVE_TOWNS inputs=131 checks=11464 errors=0
+five_towns-1280x800
+  FIVE_TOWNS inputs=132 checks=11464 errors=0
+weather_desk-1440x900
+  WEATHER_DESK inputs=34 checks=38 errors=0
+weather_desk-1280x800
+  WEATHER_DESK inputs=35 checks=38 errors=0
+letters-1440x900
+  LETTERS inputs=18 checks=29 errors=0
+letters-1280x800
+  LETTERS inputs=19 checks=29 errors=0
+survey-1440x900
+  SURVEY inputs=111 checks=95 errors=0
+survey-1280x800
+  SURVEY inputs=112 checks=95 errors=0
+fieldwork-1440x900
+  FIELDWORK inputs=29 checks=39 errors=0
+fieldwork-1280x800
+  FIELDWORK inputs=30 checks=39 errors=0
+ferries-1440x900
+  FERRIES inputs=52 checks=18 errors=0
+ferries-1280x800
+  FERRIES inputs=54 checks=18 errors=0
+docket-1440x900
+  DOCKET inputs=33 checks=22 errors=0
+docket-1280x800
+  DOCKET inputs=34 checks=22 errors=0
+charter-1440x900
+  CHARTER inputs=77 checks=24 errors=0
+charter-1280x800
+  CHARTER inputs=79 checks=24 errors=0
+astrolabe-1440x900
+  ASTROLABE inputs=68 checks=9 errors=0
+astrolabe-1280x800
+  ASTROLABE inputs=69 checks=9 errors=0
+planner-1440x900
+  PLANNER inputs=69 checks=88 errors=0
+planner-1280x800
+  PLANNER inputs=70 checks=88 errors=0
+stores-1440x900
+  STORES inputs=39 checks=47 errors=0
+stores-1280x800
+  STORES inputs=43 checks=47 errors=0
+fullplay-1440x900
+  FULLPLAY inputs=142 checks=277 errors=0
+fullplay-1280x800
+  FULLPLAY inputs=146 checks=277 errors=0
+handbook-1440x900
+  HANDBOOK inputs=27 checks=53 errors=0
+handbook-1280x800
+  HANDBOOK inputs=28 checks=53 errors=0
+interaction-1440x900
+  INTERACTION inputs=114 checks=194 errors=0
+interaction-1280x800
+  INTERACTION inputs=114 checks=194 errors=0
+display-1440x900
+  DISPLAY checks=113 errors=0
+display-1280x800
+  DISPLAY checks=114 errors=0
+lenses-1440x900
+  LENSES poses=4608 names=744 charts=120 checks=68068 errors=0
+lenses-1280x800
+  LENSES poses=4608 names=745 charts=120 checks=68108 errors=0
+sound_ui-1440x900
+  SOUND_UI inputs=64 checks=63 errors=0
+sound_ui-1280x800
+  SOUND_UI inputs=64 checks=63 errors=0
+faders-2560x1600
+  FADERS inputs=20 checks=72 errors=0
+plate-1280x800
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+plate-1920x1080
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+plate-2560x1600
+  PLATE regions=12 edges=28 frames=20 checks=1807 errors=0
+Passed 64/64. Logs in .work/south/validation
+
+—— 48 局深测 ——
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WINTERS £60→120 or M! collapse, seeds=[41, 44, 48, 1729]
+north  909→2289  910→2290  1009→2509  1007→2507
+west  895→2559  823→2363  897→2530  970→2627
+continent  685→2245  675→2235  690→2250  688→2248
+repair  1438→2818  1443→2823  1519→3019  1541→3041
+pontoon  1422→2802  1425→2805  1495→2995  1529→3029
+passive  M21!  M21!  M20!  M21!
+first_only  M47!  M47!  M47!  M47!
+late  1330→2710  1326→2706  1396→2896  1418→2918
+last_chance  1337→2717  1333→2713  M20!  1425→2925
+ration  M24!  M24!  M24!  M24!
+fifth  M60!  M60!  M60!  M60!
+continued  1438→2687  1443→2692  1519→2888  1541→2916
+WINTERS deep=true elapsed_ms=40717
+WINTERS months=4347 checks=1053814 errors=0
+
+—— 存档深测 ——
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ARCHIVE malformed cases=69
+ARCHIVE seed=41 months=144 save_us median=6873 p95=9988 metadata_us median=232 final_cold_read_us=435454
+ARCHIVE seed=44 months=144 save_us median=6943 p95=9443 metadata_us median=231 final_cold_read_us=354971
+ARCHIVE seed=48 months=144 save_us median=6570 p95=9886 metadata_us median=221 final_cold_read_us=423794
+ARCHIVE seed=1729 months=144 save_us median=6856 p95=10003 metadata_us median=236 final_cold_read_us=412221
+ARCHIVES months=576 checks=4729 errors=0
+
+—— 五城地形重建 ——
+region_F 109 meshes 351907 triangles 36112 KiB
+F 45 parcels, 20 accessible, 2125 removable instances
+region_A 8 meshes 92956 triangles 11331 KiB
+A 53 parcels, 22 accessible, 2379 removable instances
+region_B 2 meshes 151942 triangles 18826 KiB
+B 46 parcels, 18 accessible, 1874 removable instances
+region_C 5 meshes 138195 triangles 16837 KiB
+C 46 parcels, 20 accessible, 2089 removable instances
+region_K 29 meshes 199914 triangles 18658 KiB
+K 48 parcels, 18 accessible, 1926 removable instances
+Land, vegetation and parcel data agree with source.
+
+—— 建筑与接坡重建 ——
+F 25 frontages measured
+A 23 frontages measured
+B 25 frontages measured
+C 21 frontages measured
+K 22 frontages measured
+[test]/.work/quarters/tmpaqt_0qu5/quarters 38 meshes 160317 triangles 15170 KiB
+Model library, fixtures and approach profiles match.
+
+—— 建筑实拍 ——
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+
+QUARTERS stills=14 failures=0
+
+—— 施工实拍 ——
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+
+QUARTER_CREW checks=3487 failures=0
+
+—— 录像检测 ——
+[test]/.work/south/film/play-5ry0geic
+Recording parcels
+FILM frames=2254 orders=37 checks=42 errors=0
+Decoded 2254 frame fingerprints, checked 8 moving shots
+Input -42.4 LUFS, true peak -16.1 dB. Gain +14.0 dB
+[test]/.work/south/film/play-5ry0geic/parcels/parcels.mp4   2254 frames   -28.5 LUFS   -2.0 dBTP
+
+—— 只读磁盘映像 ——
+Disk check [test]/.work/south/delivery/disc03-s05zftoe
+extract
+image
+image-check
+attach
+signature
+universal
+executable
+  Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+1-deployment
+  DEPLOYMENT orders=56 frames=37 checks=503 errors=0
+2-acoustics
+  ACOUSTICS mix checks=383 errors=0
+white-elm
+  Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+  entered WhiteElm
+elm-winter
+  Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+  entered WinterLab48
+detach
+PASS [test]/.work/macos-verified/天幕-南岸复兴-macOS.dmg
+GUIDE [test]/.work/macos-verified/从白榆湾开始.html
+
+—— 最终映像三次直接启动 ——
+LOGS [test]/.work/native03-aqgp3ijz
+mount
+verify
+white-elm
+  Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+  entered WhiteElm PASS
+elm-fair
+  Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+  entered WinterLab44 PASS
+elm-winter
+  Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+  entered WinterLab48 PASS
+NATIVE launches 3 / 3
+detach
+
+—— Mac ZIP ——
+Logs and images in [project]/.work/south/delivery/mac-qdaly7gj
+extract
+signature
+universal
+executable
+  Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+1-deployment
+  DEPLOYMENT orders=56 frames=37 checks=503 errors=0
+2-acoustics
+  ACOUSTICS mix checks=383 errors=0
+3-deployment
+  DEPLOYMENT orders=56 frames=37 checks=503 errors=0
+4-deployment
+  DEPLOYMENT orders=56 frames=37 checks=503 errors=0
+PASS 7 files. [project]/builds/0.3/天幕-南岸复兴-macOS.zip
+
+—— 实录分镜 ——
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+
+Movie Maker mode enabled, recording movie in 1920×1200 @ 30 FPS...
+REEL 0.0 title month=1 scene=W page=
+REEL 1.3 white elm month=9 scene=F page=
+REEL 6.13 bank month=13 scene=F page=
+REEL 10.87 trial month=13 scene=F page=
+REEL 18.97 foundation month=13 scene=F page=
+REEL 27.37 raising month=14 scene=F page=
+REEL 39.9 delivery month=15 scene=F page=
+REEL 42.3 roofline month=15 scene=F page=
+REEL 48.63 wet stone month=17 scene=F page=
+REEL 52.8 hope month=17 scene=F page=ledger
+REEL 56.47 pilot month=9 scene=F page=
+REEL 63.3 waterworks month=11 scene=F page=
+REEL 67.97 lanterns month=11 scene=F page=
+REEL 72.37 end month=11 scene=F page=
+FILM frames=2254 orders=37 checks=42 errors=0
+--------------------------------------------------------------------------------
+Done recording movie at path: [test]/.work/south/film/play-5ry0geic/parcels/timeline.avi
+2254 frames at 30 FPS (movie length: 00:01:15:04), recorded in 00:01:17 (97% of real-time speed).
+CPU render time: 0.50 seconds (average: 0.22 ms/frame)
+GPU render time: 30.32 seconds (average: 13.45 ms/frame)
+Encoding time: 24.58 seconds (average: 10.90 ms/frame)
+--------------------------------------------------------------------------------
+
+—— 首次试装的音频异常 · 此轮未发布 ——
+sandbox_extension_issue_file_to_process failed for [temporary]/mounted/天幕.app: 1 (Operation not permitted)
+ERROR: AudioOutputUnitStart failed, code: 1852797029
+   at: start (drivers/coreaudio/audio_driver_coreaudio.mm:331)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
+
+—— 1440x900 Metal · VSync 1 · 240 rendered frames per row ——
+old1 bank   fps 60.004 ms p50 16.667 p95 16.821 peak 24.051 calls 283 prim 577942
+old1 ice    fps 59.749 ms p50 16.689 p95 17.853 peak 24.575 calls 461 prim 666112
+old1 lamps  fps 60.004 ms p50 16.702 p95 17.753 peak 24.937 calls 244 prim 383832
+new1 bank   fps 59.982 ms p50 16.684 p95 17.760 peak 19.445 calls 238 prim 598718
+new1 built  fps 60.009 ms p50 16.664 p95 18.038 peak 20.217 calls 348 prim 715777
+new1 ice    fps 60.016 ms p50 16.727 p95 18.060 peak 18.503 calls 334 prim 645087
+new1 lamps  fps 59.985 ms p50 16.697 p95 18.058 peak 23.407 calls 192 prim 518025
+new1 works  fps 60.004 ms p50 16.730 p95 18.033 peak 19.546 calls 327 prim 1200084
+new2 bank   fps 60.016 ms p50 16.677 p95 17.525 peak 19.523 calls 238 prim 598718
+new2 built  fps 59.994 ms p50 16.679 p95 17.879 peak 19.391 calls 348 prim 715777
+new2 ice    fps 59.998 ms p50 16.711 p95 17.939 peak 18.596 calls 335 prim 647485
+new2 lamps  fps 59.981 ms p50 16.656 p95 18.143 peak 22.459 calls 192 prim 518025
+new2 works  fps 59.986 ms p50 16.692 p95 17.992 peak 19.761 calls 327 prim 1200084
+old2 bank   fps 60.004 ms p50 16.661 p95 17.710 peak 18.580 calls 283 prim 577942
+old2 ice    fps 60.005 ms p50 16.691 p95 18.206 peak 18.745 calls 461 prim 666112
+old2 lamps  fps 59.998 ms p50 16.662 p95 17.861 peak 20.450 calls 244 prim 383832
+
+—— 本地离线图册 · 状态、检查数、有效视口、文档高度 ——
+final-test-1280-800 PASS-120-1280x657-657
+final-test-1440-900 PASS-120-1440x757-757
+final-test-1920-1080 PASS-120-1920x937-937
+final-test-500-900 PASS-120-500x757-964

@@ -36,7 +36,7 @@
 
 0.3 使用存档格式 3。正常局在 `~/Library/Application Support/Tianmu/Parcels/`。营建练习用子目录 `WhiteElm`，常冬和迟春观测分用 `WinterLab44`、`WinterLab48`。三者都有独立的自动和手动进度。读档暂停，只有已签署的命令才进入重放。0.2 的 `SouthShore` 与 0.1 的 `NorthLine` 仍由旧版读取。
 
-发行包中双击 `天幕.app`。源码工程在 Godot 4.8 标准版导入后，可用这些命令直达不同的练习。
+打开 `天幕-南岸复兴-macOS.dmg`，将「天幕」拖入「应用程序」后双击。映像中有离线图解「从白榆湾开始」。也可将 ZIP 解压至本机非同步目录。源码工程在 Godot 4.8 标准版导入后，可用这些命令直达不同的练习。
 
 ```sh
 godot --path . -- --white-elm
