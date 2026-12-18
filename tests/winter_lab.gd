@@ -6,6 +6,8 @@ const Primer=preload("res://sim/primer.gd")
 const Net=preload("res://sim/network.gd")
 const Archive=preload("res://sim/archive.gd")
 const Props=preload("res://tests/parcels.gd")
+const Advice=preload("res://sim/counsel.gd")
+const Budget=preload("res://sim/ledger.gd")
 const NEAR=["W07","W08"]
 const FAR=["W01","W02"]
 var vault
@@ -33,10 +35,15 @@ func defend(g):
 		check(forecast.size()==[1,3,6][i],"research range "+str(i))
 		for j in forecast.size():
 			var band=forecast[j]
+			var quote=Advice.winter(sample,g.c,"F",j+1)
+			check(quote.visible and quote.possible==band.possible,"agenda matches published ice risk")
 			if i==2:
 				actual.month+=1
 				actual.sky=Elm.Clock.next(actual.sky,actual.month,g.c)
 				Elm.advance(actual,g.c)
+				var rates=Budget.rates(actual,g.c,"F",0,Elm.Clock.date(actual.month,g.c))
+				var gross=rates.coal+rates.industry
+				check(quote.low<=gross and quote.high>=gross,"published temperature brackets gross fuel")
 			for metric in ["sun","air","soil","water"]:
 				var a=band.low[metric]
 				var b=band.high[metric]

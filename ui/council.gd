@@ -43,7 +43,7 @@ static func paint(u):
 		"ending":Almanac.paint(u)
 		"calendar":
 			u.para("复兴历 %s  %02d 日"%[g.date().short,s.day],22,u.BURNT,u.SERIF)
-			u.body("每月 30 天，月末结算生产、转运和消费。11 月到来年 3 月供暖，12 月到次年 2 月河面封冻。")
+			u.body("每月 30 天，月末结算生产、转运和消费。"+("白榆湾河道随水温封冻或复航，开春后仍可能需要供暖。" if s.get("elm",{}) else "11 月到来年 3 月供暖，12 月到次年 2 月河面封冻。"))
 			u.row("度过的供暖季","%d 季"%s.winters)
 			u.btn("ending","年度编年与复盘")
 			u.btn("forecast","天幕观测",true)

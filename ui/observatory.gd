@@ -1,6 +1,9 @@
 extends RefCounted
 ## A field instrument for the optional river experiment. Model, not paint,
 ## decides ice, pressure limits, costs and all forecast intervals.
+const Cabinet=preload("res://ui/cabin.gd")
+const Rack=preload("res://art/instruments/thermograph.png")
+const Hall=preload("res://ui/hall.gd")
 const Elm=preload("res://sim/elm_weather.gd")
 const BONE=Color("fff1d0")
 const LIGHT=Color("eac386")
@@ -18,10 +21,7 @@ static func span(a:int,b:int)->String:
 	return deg(a) if a==b else "%s ～ %s"%[deg(a),deg(b)]
 
 static func place(u,rect,id,word,lit:=false):
-	var hot=u.hit(rect,id)
-	u.plate(rect,Color("2f4743") if hot else Color("142729"),LIGHT if hot or lit else AGED,5.)
-	u.draw_rect(rect.grow(-4),Color("bba9783b"),false,.8)
-	u.sunk(rect.grow_individual(-8,-1,-8,-1),word,17,LIGHT if hot or lit else BONE,u.SERIF)
+	Hall.button(u,rect,id,word,lit,16)
 
 static func strip(u):
 	var state=u.g.s.elm
@@ -39,20 +39,19 @@ static func glass(u,p,t,word,fluid):
 	u.sunk(Rect2(p.x-50,p.y-32,100,28),word,16,BONE,u.SERIF)
 	var b=p+Vector2(0,132)
 	var h=clampf(64.+.18*t,6.,124.)
-	u.plate(Rect2(p.x-42,p.y,84,151),Color("0b1a19d9"),Color("b2966476"),6.)
-	for j in range(13):
-		var y=p.y+14+j*9.
-		var major=(j%3)==0
-		u.line(Vector2(p.x-18 if major else p.x-12,y),Vector2(p.x-7,y),AGED if major else HAIR,.9)
-		u.line(Vector2(p.x+7,y),Vector2(p.x+18 if major else p.x+12,y),AGED if major else HAIR,.9)
-		if major:u.sunk(Rect2(p.x-39,y-8,20,15),str(30-j*5),10,PALE,u.DIAL)
-	u.line(p+Vector2(0,10),b,Color("938569"),9.)
-	u.line(p+Vector2(0,10),b,NIGHT,6.6)
+	for j in 5:
+		var y=p.y+14+j*27.
+		u.sunk(Rect2(p.x-40,y-7,20,14),str(30-j*15),10,PALE,u.DIAL,1,false)
+	u.line(p+Vector2(0,10),b,NIGHT,5.9)
+	u.line(b-Vector2(0,h),b,fluid.darkened(.33),6.05)
 	u.line(b-Vector2(0,h),b,fluid,4.6)
-	u.disk(b,9.,LIGHT)
-	u.disk(b,7.,fluid)
-	u.line(p+Vector2(-2,12),b-Vector2(2,7),Color("f2efce88"),1.)
-	u.disk(b-Vector2(2,2),2,Color("fff9e9ba"))
+	u.line(b-Vector2(0,h-.65),b-Vector2(0,h-.65)+Vector2(.1,.1),BONE,3.1)
+	u.disk(b,8.9,fluid.darkened(.26))
+	u.disk(b,7.67,fluid)
+	u.disk(b+Vector2(1.5,1.9),5.25,fluid.darkened(.13))
+	u.line(p+Vector2(-2,10),b-Vector2(2,8),Color("f2efce87"),1.)
+	u.disk(b-Vector2(2.63,3.),2.24,Color("fff9e9b4"))
+	u.disk(b-Vector2(-1.67,4.9),.83,Color("fff9e978"))
 	u.sunk(Rect2(p.x-52,p.y+155,104,29),deg(t),20,fluid,u.DIAL)
 
 static func draw(u):
@@ -88,8 +87,7 @@ static func draw(u):
 	place(u,Rect2(x+768,y+29,122,39),"next","结算本月")
 	place(u,Rect2(x+903,y+29,144,39),"weather","返回营建    H")
 	u.divider(x+32,y+82,1020,AGED)
-	var instruments=Rect2(x+34,y+103,340,273)
-	u.plate(instruments,Color("0d1c1dcb"),HAIR,10.)
+	Cabinet.part(u,Rack,x+26,y+99)
 	for i in 3:glass(u,Vector2(x+94+i*110,y+146),[state.air,state.soil,state.water][i],["气温","地温","河冰" if state.ice else "河水"][i],[LIGHT,Color("f3ac89"),OXIDE][i])
 	u.sunk(Rect2(x+50,y+336,308,31),"摄氏    ·    可见日照  %d%%"%state.sun,15,PALE,u.SERIF)
 	var crop={"wait":"待播","lost":"错过播种，夏秋绝收","sown":"已播种"}[state.crop]
@@ -116,11 +114,16 @@ static func draw(u):
 	var plant="已改造" if "heating" in u.r.built else "原有锅炉"
 	u.sunk(Rect2(x+531,y+400,510,36),plant+"    ·    "+("工业停汽" if heat.curtail else "工业蒸汽正常" if not heat.stopped else "工厂停工"),18,RUST if heat.stopped else LIGHT,u.SERIF,2)
 	u.sunk(Rect2(tx,y+442,995,33),"供暖煤 %d / %d 批      失暖 %d 人    ·    支管压降 %d    锅炉不足 %d    煤量不足 %d"%[heat.available,heat.requested,heat.miss,heat.pipe,heat.boiler,heat.fuel],16,PALE,u.SANS,0)
-	var back=Elm.Clock.date(met.restored,c).short+"恢复" if met.restored else "尚未恢复" if met.first else "供热无中断"
+	var back="供热无中断"
+	if met.first:
+		var first=Elm.Clock.date(met.first,c)
+		var last=Elm.Clock.date(met.restored,c) if met.restored else {}
+		back="%d 年 %d 月首度失暖"%[first.year,first.month]
+		back+="，%d 年 %d 月恢复"%[last.year,last.month] if last else "，尚未恢复"
 	u.sunk(Rect2(tx,y+478,995,32),"已结算    ·    失暖 %d 人月    ·    停工 %d 个月    ·    %s    ·    改造支出 %d 镑"%[met.missing,met.stopped,back,met.spent],16,LIGHT,u.SANS,0)
 	u.line(Vector2(tx,y+518),Vector2(x+1041,y+518),HAIR)
-	u.sunk(Rect2(tx,y+531,478,33),"比较西台两处相邻住宅的供热。",16,BONE,u.SERIF,0)
-	u.sunk(Rect2(tx,y+564,478,32),"首月加派车队。煤炭再多，也补不了管线压降。",15,PALE,u.SANS,0)
+	u.sunk(Rect2(tx,y+531,478,33),"选择西台片区，对比近郊与远郊的供热。",16,BONE,u.SERIF,0)
+	u.sunk(Rect2(tx,y+564,478,32),"已雇用临时车队。多储煤仍无法补偿管线压降。" if "fb" in u.g.s.hires else "煤储充足时，锅炉出力和管线仍会限制供暖。",15,PALE,u.SANS,0)
 	place(u,Rect2(x+535,y+545,130,47),"pipes/near","近郊")
 	place(u,Rect2(x+676,y+545,130,47),"pipes/far","远郊")
 	var q=u.g.quote("build","F","heating")

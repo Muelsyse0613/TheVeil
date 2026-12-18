@@ -69,7 +69,11 @@ def verify_motion(source, report, frames):
               'old river crossing', 'packet', 'charter', 'building', 'town', 'restored crossing',
               'mirror pass', 'forecast', 'fifth anniversary'}
     cuts = re.findall(r'^REEL (\S+) (.+?) month=', report, re.M)
-    expected = moving if 'inland sea' in dict(cuts).values() else {'dependencies', 'research order', 'astrolabe'}
+    if "white elm" in dict(cuts).values():
+        moving = {"white elm", "bank", "roofline", "wet stone", "waterworks", "lanterns"}
+        expected = moving | {"trial", "foundation", "raising", "delivery", "hope", "pilot"}
+    else:
+        expected = moving if 'inland sea' in dict(cuts).values() else {'dependencies', 'research order', 'astrolabe'}
     if not cuts or cuts[-1][1] != 'end' or expected.difference(name for _, name in cuts):
         raise ValueError('Missing shot cues')
     for (start, name), (end, _) in zip(cuts, cuts[1:]):
@@ -81,14 +85,19 @@ def verify_motion(source, report, frames):
         longest = max(sum(1 for _ in entries) for _, entries in groupby(sequence))
         if longest > 4:
             raise ValueError(f'Frozen camera in {name} for {longest} frames')
-    print(f'Decoded {frames} frame fingerprints, checked {len(expected)} moving shots', flush=True)
+    print(f'Decoded {frames} frame fingerprints, checked {len(expected & moving)} moving shots', flush=True)
 
 
 def chapter_track(shot_log, frames, path):
     # The engine records cuts in game time. Round back to real frame numbers
     # so the accelerated rehearsal and the final recording share one index.
     cuts = {name: round(30*float(t)) for t, name in re.findall(r'^REEL (\S+) (.+?) month=', shot_log, re.M)}
-    if 'inland sea' in cuts:
+    if 'white elm' in cuts:
+        title = '白榆湾营建'
+        parts = [('title', '白榆湾之冬'), ('bank', '西台林地'), ('trial', '试排与估价'),
+                 ('foundation', '投资开工'), ('raising', '砌筑与封顶'), ('delivery', '住宅交付'),
+                 ('hope', '希望与迁居'), ('pilot', '河务局与集中供热'), ('lanterns', '入夜')]
+    elif 'inland sea' in cuts:
         title = '五冬试玩'
         parts = [('title', '大陆与南岸'), ('dependencies', '南岸研究院'),
                  ('research order', '安排研究次序'), ('arrival at Central', '灯港夜车与山谷'),
@@ -143,7 +152,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('editor', nargs='?', default=os.getenv('GODOT', 'godot'))
     cli.add_argument('--test', action='store_true', help='accelerated rehearsal')
-    cli.add_argument('--only', choices=['academy', 'tour'])
+    cli.add_argument('--only', choices=['academy', 'tour', 'parcels'])
     opts = cli.parse_args()
     binary = shutil.which(opts.editor)
     if not binary or not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
@@ -162,17 +171,20 @@ def main():
             project = re.sub(f'window_{dim}_override=[0-9]+', f'window_{dim}_override={amount}', project)
         (folder/'project.godot').write_text(project + '\n[editor]\nmovie_writer/mjpeg_quality=0.945\n', encoding='utf-8')
         launch([editor, '--headless', '--import', '--log-file', root/'import.engine'], root/'import.log', folder)
-        for mode in ([opts.only] if opts.only else ['academy', 'tour']):
+        for mode in ([opts.only] if opts.only else ['academy', 'tour', 'parcels']):
             dst = root/mode
             dst.mkdir()
             print('Recording', mode, flush=True)
             source = dst/'timeline.avi'
+            script = 'parcel_film' if mode == 'parcels' else 'film'
             data = launch([editor, '--write-movie', source, '--fixed-fps', '30', '--log-file', dst/'film.log',
-                           '--script', 'res://tests/film.gd', '--quit-after', '5500', '--',
-                           '--live-art', '--listen', f'--qa-dir={dst}/saves', mode, *(['short'] if opts.test else [])],
+                           '--script', f'res://tests/{script}.gd', '--quit-after', '5500', '--',
+                           '--live-art', '--listen', f'--qa-dir={dst}/saves', mode,
+                           *([f'--stills={dst}/stills'] if mode == 'parcels' else []), *(['short'] if opts.test else [])],
                           dst/'run.log', folder)
             result = re.search(r'^FILM frames=(\d+) orders=(\d+) checks=(\d+) errors=0$', data, re.M)
-            if not result or (mode == 'tour' and int(result.group(2)) != 57):
+            expected_orders = {'tour': 56, 'parcels': 37}
+            if not result or (mode in expected_orders and int(result.group(2)) != expected_orders[mode]):
                 raise RuntimeError(f'Incomplete recording in {dst}')
             print(result[0], flush=True)
             verify_motion(source, data, int(result.group(1)))

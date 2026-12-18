@@ -1,6 +1,7 @@
 extends RefCounted
 ## Brass index marks stay at the edges of the view. All working lines are
 ## projected each time the camera moves; there are no labels above roofs.
+const Plates=preload("res://ui/survey_plates.gd")
 const Weather=preload("res://ui/observatory.gd")
 const H=preload("res://ui/hall.gd")
 const Parcels=preload("res://sim/parcels.gd")
@@ -45,12 +46,12 @@ static func key(u,r,id,word,primary:=false,off:=false):
 	var down=u.pressed==id
 	if down:r.position.y+=1.
 	var tint=Color(1.07,1.08,1.08) if hot else Color.WHITE
-	if primary and not off:
-		u.cut(r,u.RAG,tint,down)
-		u.draw_rect(r.grow(-4),Color("745534ac"),false,1.)
-		for corner in [Vector2(r.position.x+11,r.get_center().y),Vector2(r.end.x-11,r.get_center().y)]:
-			u.diamond(corner,2.15,u.BURNT)
-		u.label(r.grow_individual(-13,0,-13,0),word,19,u.RUBY if hot else u.SEPIA,u.SERIF,1)
+	if not off and (primary or u.m.hud.skin=="cabin"):
+		if hot:u.fade(r.grow(2),AIR,Color("ebc47e2a"))
+		H.fitted(u,H.IVORY_KEY if primary else H.STEEL_KEY,r,26.,26.,tint)
+		var text=r.grow_individual(-19,0,-19,-2)
+		if primary:u.sunk_paper(text,word,19,u.RUBY if hot else u.SEPIA,u.SERIF,1)
+		else:u.sunk(text,word,17,LIGHT if hot else IVORY,u.SERIF)
 	else:
 		u.plate(r,Color("102329da") if not hot else Color("254043"),RULE if off else COPPER,5)
 		u.draw_rect(r.grow(-4.4),Color("dac09532"),false,.76)
@@ -62,18 +63,8 @@ static func top(u):
 	var c=u.g.c
 	var r=u.r
 	var brass=u.m.hud.skin=="cabin"
-	u.fade(Rect2(0,0,w,154),Color("08131df7"),AIR)
-	u.draw_rect(Rect2(0,0,w,64),Color("0b151deb") if not brass else Color("201b16eb"))
-	u.tile(u.IRON,Rect2(0,0,w,64),Color(1.,.91,.72,.175 if brass else .1))
+	Plates.upper(u,brass,x)
 	u.hit(Rect2(0,0,w,66),"bar")
-	for side in [-1,1]:
-		var a=Vector2(x+side*200,64)
-		var b=Vector2(x+side*x,64)
-		u.line(a,b,Color("1b120dc1"),2.65)
-		u.line(a,b,COPPER,.88)
-		var band=[a,a+Vector2(-side*17,7),a+Vector2(-side*30,7),a+Vector2(-side*43,13),a+Vector2(-side*58,13)]
-		u.path(band,COPPER,1.)
-		for pt in [a,band[2]]:u.diamond(pt,2.6,LIGHT)
 	# Esc wing and two purses.
 	var back=Rect2(11,7,124,46)
 	var hot=u.hit(back,"close")
@@ -81,23 +72,17 @@ static func top(u):
 	u.path([tip+Vector2(8,-7),tip,tip+Vector2(8,7)],LIGHT if hot else PAPER,1.8)
 	u.sunk(Rect2(42,4,88,31),"大陆图" if u.return_map else "回到城中",17,LIGHT if hot else IVORY,u.SERIF)
 	u.sunk(Rect2(41,33,88,21),"Esc",13,ASH,u.DIAL)
-	seam(u,147,14,37)
+	if not brass:seam(u,147,14,37)
 	for i in 2:
 		var purse=Rect2(154+i*145,5,138,54)
 		u.sunk(Rect2(purse.position.x,5,138,20),["国库","地方营建金"][i],14,COPPER,u.SANS)
 		u.sunk(Rect2(purse.position.x,23,138,35),"%d 镑"%[u.g.s.treasury,r.civic.purse][i],21,IVORY,u.SERIF)
-		if not i:seam(u,295,14,36)
+		if not brass and not i:seam(u,295,14,36)
 	# Central hanging index plate.
 	var offset=Rect2(x-202,0,404,80)
-	u.hit(offset,"bar")
-	u.poly([Vector2(x-203,55),Vector2(x+203,55),Vector2(x+180,76),Vector2(x+146,80),
-		Vector2(x+135,87),Vector2(x-135,87),Vector2(x-146,80),Vector2(x-180,76)],Color("09171dec"))
+	u.hit(offset.grow_individual(14.,0,14.,11.),"bar")
 	var title=u.g.region_name(u.k)+"   ·   营建"
 	u.sunk(Rect2(x-169,3,338,42),title,25,IVORY,u.HEADING)
-	for side in [-1,1]:
-		var p=Vector2(x+side*126,25)
-		u.diamond(p,3.5,COPPER)
-		u.line(p+Vector2(side*9,0),p+Vector2(side*65,0),RULE)
 	for i in 3:
 		var region=u.AREAS[i]
 		var title_area=WARDS[i]
@@ -106,32 +91,26 @@ static func top(u):
 				title_area=p.ward
 				break
 		link(u,Rect2(x-145+98*i,44,94,35),"ward/"+region,title_area,u.over in u.plots and u.plots[u.over].zone==region,16,PAPER)
-	u.line(Vector2(x-135,87),Vector2(x+135,87),COPPER,.9)
-	u.diamond(Vector2(x,87),3.,LIGHT)
 	var date=u.g.date()
 	u.sunk(Rect2(w-428,3,184,30),date.short+"  %02d 日"%u.g.s.day,17,IVORY,u.SERIF)
 	u.sunk(Rect2(w-426,31,180,24),("练习    ·    " if u.m.practice else "")+("已暂停" if u.g.paused else "运行中"),14,GREEN if not u.g.paused else ASH,u.SANS)
-	seam(u,w-239,13,38)
+	if not brass:seam(u,w-239,13,38)
 	var a=Vector2(w-197,32)
 	var hover=u.hit(Rect2(w-229,0,65,64),"pause")
-	u.disk(a,22.,INK)
-	u.ring(a,21.,LIGHT if hover else COPPER,1.18)
-	u.ring(a,18.5,RULE,.95)
+	Plates.month(u,a,hover,brass)
 	if u.g.paused:u.poly([a+Vector2(-4,-8),a+Vector2(-4,8),a+Vector2(8,0)],IVORY)
 	else:
 		for i in [-1,1]:u.draw_rect(Rect2(a+Vector2(i*4-1.5,-7),Vector2(3,14)),IVORY)
 	key(u,Rect2(w-151,12,134,40),"next","结算本月")
 	# A short left rail keeps authorization visible without opening a panel.
 	var mode=Rect2(8,76,293,40)
-	u.fade(mode,Color("07151cf2"),Color("07151cd3"),true)
-	u.hit(mode,"bar")
+	u.hit(mode.grow_individual(8,10,6,5),"bar")
 	for i in 3:
 		var code=["auto","guide","take"][i]
 		link(u,Rect2(11+i*72,78,71,35),"govern/"+code,c.towns.modes[code],r.civic.mode==code)
 	link(u,Rect2(228,78,70,35),"schedule","城务",u.shelf,15,COPPER)
 	var tools=Rect2(w-239,76,231,40)
-	u.fade(tools,Color("07151cd3"),Color("07151cf2"),true)
-	u.hit(tools,"bar")
+	u.hit(tools.grow_individual(6,10,8,5),"bar")
 	link(u,Rect2(w-238,77,115,36),"borders","隐藏地界" if u.borders else "显示地界",false,15)
 	link(u,Rect2(w-123,77,113,36),"works","公共工程",false,15)
 
@@ -143,45 +122,33 @@ static func desk(u):
 	var width=w-left*2.
 	var y=h-136.
 	var brass=u.m.hud.skin=="cabin"
-	u.fade(Rect2(0,h-211,w,211),AIR,Color("050d11fc"))
-	u.fade(Rect2(0,y-48,w,110),AIR,Color("071318d9"))
-	u.draw_rect(Rect2(0,y,w,137),Color("0b171ed4") if not brass else Color("221c16d6"))
-	u.tile(u.IRON,Rect2(0,y,w,137),Color(.9,.86,.78,.13 if brass else .076))
-	u.line(Vector2(0,y),Vector2(w,y),Color("151412fa"),3.)
-	u.line(Vector2(0,y),Vector2(w,y),Color("b7976095"),1.)
+	Plates.sill(u,brass,left,y,width)
 	u.hit(Rect2(0,y,w,h-y),"bar")
 	# Cast the four seals from the same models as the streets.
-	var pitch=clampf(width*.071,90.,106.)
+	var pitch=102.
 	for i in 4:
 		var kind=u.TOOLS[i]
 		var at=Vector2(left+pitch*(i+.5)+16,y+51)
 		var r=Rect2(at-Vector2(pitch*.48,48),Vector2(pitch*.96,123))
 		var hot=u.hit(r,"tool/"+kind)
 		var selected=kind==u.pen and not u.check_id
-		if selected or hot:
+		if not brass and (selected or hot):
 			u.fade(r,AIR,Color("d39e461d"))
 			u.line(Vector2(at.x-34,y+.2),Vector2(at.x+34,y+.2),LIGHT,1.4)
 			u.diamond(Vector2(at.x,y),4.1,PAPER)
-		var radius=38. if hot or selected else 35.
+		var radius=37. if brass else 38. if hot or selected else 35.
 		var p=at+Vector2(0,1 if u.pressed=="tool/"+kind else -1 if selected else 0)
-		u.disk(p+Vector2(0,3),radius+2,Color("02070bcc"))
-		u.disk(p,radius,Color("183739") if selected else Color("0a1419"))
-		u.ring(p,radius,COPPER if selected else Color("998567"),1.25)
-		u.ring(p,radius-3.,Color("c79957ac") if selected else Color("bfac7f55"),.83)
-		u.ring(p,radius,LIGHT if selected else Color("dfca9fbc"),1.1,PI*.98,PI*1.56)
-		if selected:
-			u.ring(p,radius+3.4,Color("e7c583bc"),.91)
-			u.ring(p,radius+2.,Color("c6843bb0"),1.52,PI*.89,PI*1.64)
+		Plates.socket(u,brass,at if brass else p,selected,hot)
 		u.emblem(PENS[i],p,radius*1.62,0.,Color(1.38,1.33,1.2) if selected or hot else Color(1.13,1.11,1.05))
 		var bead=at+Vector2(-29.,27.)
-		u.disk(bead,10.,INK)
-		u.ring(bead,9.6,COPPER,.9)
+		u.disk(bead,9.8,INK)
+		if not brass:u.ring(bead,9.6,COPPER,.9)
 		u.sunk(Rect2(bead-Vector2(10,11),Vector2(20,22)),str(i+1),13,PAPER,u.DIAL,1,false)
-		u.sunk(Rect2(at.x-pitch*.5,y+92,pitch,34),u.NAMES[kind],17,LIGHT if selected or hot else IVORY,u.SERIF)
+		u.sunk(Rect2(at.x-36.,y+92,72.,34),u.NAMES[kind],17,LIGHT if selected or hot else IVORY,u.SERIF)
 	var a=left+pitch*4.+42.
 	var b=left+width-401.
-	seam(u,a-8,y+17,101)
-	seam(u,b-12,y+17,101)
+	if not brass:seam(u,a-8,y+17,101)
+	if not brass:seam(u,b-12,y+17,101)
 	describe(u,Rect2(a+15,y+10,b-a-49,117))
 	actions(u,Rect2(b+4,y+9,379,118))
 	if u.message and not u.detail:
@@ -282,7 +249,7 @@ static func describe(u,box):
 			tone=RUST if loss else GREEN
 		elif u.pen=="house" and Parcels.status(u.r,id)=="free" and Parcels.connected(u.plots[id],u.r):
 			note="距锅炉 %d 米，气温低于 %s 时住宅有失暖风险。"%[dist,limit]
-	u.sunk(Rect2(x,y+1,w-119,39),title,23,IVORY,u.HEADING,0)
+	u.sunk(Rect2(x,y+2,w-119,39),title,23,IVORY,u.HEADING,0)
 	u.sunk(Rect2(x+w-123,y+2,123,38),top,18,COPPER,u.SERIF,2)
 	u.line(Vector2(x,y+43),Vector2(x+w,y+43),RULE,.8)
 	u.sunk(Rect2(x,y+47,w,34),text,17,PAPER,u.SANS,0)

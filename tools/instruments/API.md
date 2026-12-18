@@ -25,3 +25,13 @@ In the project root, use Blender 5.2.1 with Cycles. The command below writes the
 ```
 
 Use a single part name and append `--draft` for a 2× test render in `.work/<part>/proof.png`. Moving hands, signal lamps, Chinese labels and interactions are drawn in Godot.
+
+## Land office
+
+Use the same studio settings for the census register, month drum, ward index, plan stamp holder, tender console and river thermometers. The script exports six independent modules. Text, thermometer readings, the clock, the four stamp faces and changing action keys are drawn in Godot.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --disable-autoexec --threads 4 --python-exit-code 2 --python tools/instruments/survey.py -- all
+```
+
+Use `plat_esc`, `plat_date`, `plat_index`, `plat_tray`, `plat_clerk` or `thermograph` instead of `all` to remake a single component. Append `--draft` to leave the shipped plate untouched.

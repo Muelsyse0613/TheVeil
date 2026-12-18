@@ -48,13 +48,13 @@ func contents():
 	eq("source tree absent",false,FileAccess.file_exists("res://project.godot"))
 	eq("version","0.3.0",ProjectSettings.get_setting("application/config/version"))
 	eq("storage","Tianmu/Parcels",ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	for file in ["art/SOURCES.md","data/south.json","data/markets.json","data/people.json","data/parcels.json","art/models/quarters.json","data/works.json","data/towns.json","data/academy.json","data/Tianmu_Atlas_02.json"]:
+	for file in ["art/SOURCES.md","data/south.json","data/markets.json","data/people.json","data/parcels.json","data/elm_weather.json","art/models/steam03.json","art/models/quarters.json","data/works.json","data/towns.json","data/academy.json","data/Tianmu_Atlas_02.json"]:
 		eq("packaged "+file,true,FileAccess.file_exists("res://"+file))
 	for file in ["data/north_line.json","art/models/region_E.json","art/models/region_W.json","tests/winter_routes.json","docs/02/Tianmu_0.2.md","docs/03/reference/Tianmu_Parcels.html","tools/check.py"]:
 		eq("omitted "+file,false,FileAccess.file_exists("res://"+file))
 	for file in ["art/models/region_E.glb","art/models/region_W.glb","art/drafting/orbit.svg","art/surfaces/terrain_field.png","audio/reconnected.wav"]:
 		eq("omitted "+file,false,ResourceLoader.exists("res://"+file))
-	for name in ["deployment","planner","lenses","fullplay","interaction","display","film","acoustics","handbook","archives","relief"]:
+	for name in ["deployment","parcel_film","steam03","survey","planner","lenses","fullplay","interaction","display","film","acoustics","handbook","archives","relief"]:
 		eq("excluded "+name,false,ResourceLoader.exists("res://tests/"+name+".gd"))
 	for licence in ["Godot-LICENSE","Godot-COPYRIGHT","NotoSerifSC-OFL","NotoSansSC-OFL","Zhuque-LICENSE","Cinzel-OFL","CC0-1.0","FieldRecordings"]:
 		eq("licence "+licence,true,FileAccess.file_exists("res://art/licenses/"+licence+".txt"))
@@ -193,6 +193,9 @@ func verify():
 		eq("regrowth "+city,true,FileAccess.file_exists("res://art/models/land03_"+city+".json"))
 	for kind in ["house","market","store","workshop"]:
 		eq("die "+kind,true,ResourceLoader.exists("res://art/dies/parcel_"+kind+".png"))
+	for plate in ["tray","index","date","esc","clerk"]:
+		eq("console "+plate,true,ResourceLoader.exists("res://art/instruments/plat_"+plate+".png"))
+	eq("no pump in campaign",null,main.district.steam)
 	await shot("survey")
 	for id in ["W01","W02"]:
 		var point=main.camera.unproject_position(main.district.plot_point(id))
@@ -211,5 +214,32 @@ func verify():
 	await shot("quarter")
 	main.exercise(true)
 	eq("exit exercise",old,g.s)
-	eq("all renders",32,renders)
+	main.exercise(false,48)
+	await frames()
+	eq("late spring",48,g.s.seed)
+	eq("sealed pilot",true,s.active and s.weather and g.s.has("elm"))
+	eq("thermometer rack",true,ResourceLoader.exists("res://art/instruments/thermograph.png"))
+	eq("steam works",true,ResourceLoader.exists("res://art/models/steam03.glb"))
+	eq("frozen river",true,main.district.ferry.frozen)
+	await shot("river_office")
+	var budget=g.s.treasury
+	s.act("heating")
+	eq("confirm works","confirm",main.current_page)
+	main.dispatch("send")
+	await frames()
+	eq("upgrade paid",budget-24,g.s.treasury)
+	eq("scaffolds",true,main.district.steam.gantry.visible)
+	for i in 2:g.skip_month()
+	await frames()
+	eq("second pump",true,main.district.steam.extension.visible)
+	eq("hoist gone",false,main.district.steam.gantry.visible)
+	await shot("pump")
+	main.dispatch("ledger")
+	main.dispatch("chapter/hope")
+	eq("hope","hope",p.detail)
+	await shot("hope")
+	main.dispatch("close")
+	main.exercise(true)
+	eq("leave river office",old,g.s)
+	eq("all renders",35,renders)
 	await end_test()

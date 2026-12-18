@@ -28,7 +28,7 @@ static func summary_of(u,d):
 		"heating":
 			return "支线压降使 %d 人失暖，另有 %d 人受到锅炉出力限制。远郊住宅更易受寒，补煤无法弥补管线压降。"%[d.heat.pipe,d.heat.boiler]
 		"ice":
-			var onset="河面有封冻风险。" if u.s.get("elm",{}) else "12 月封河。"
+			var onset="河道已封冻。" if d.due==u.s.month else "河面有封冻风险。" if d.needs.get("possible",false) else "河道即将封冻。"
 			return onset+"%s每月预计用煤 %d 至 %d 批，陆路可运 %d 批。当地煤库还存有 %d 批。"%[loc,d.needs.low,d.needs.high,r.net[d.road].cap,u.s.regions[d.at].reserve.coal]
 		"petition":
 			return "矿井下的谷地已有 %d 人常住。居民联名呈请设镇，若暂缓审批，矿场照常出煤。"%(u.s.regions[d.at].pop)

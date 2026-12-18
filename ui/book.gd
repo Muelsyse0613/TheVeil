@@ -330,7 +330,7 @@ static func chronicle(u,leaves,r):
 		if entry.fled:notes.append("外迁 %d 人"%entry.fled)
 		if entry.relief:notes.append("救济 %d 批"%entry.relief)
 		if entry.jobs:notes.append("缺工 %d 人"%entry.jobs)
-		if not notes:notes.append("空房可住 %d 人"%entry.empty)
+		if not notes:notes.append("空房可住 %d 人"%entry.empty if entry.empty else "住房已满")
 		var block=Rect2(x,y,w,h)
 		var hot=u.hit(block,"region/"+k)
 		if hot:u.draw_rect(block,Color("57342112"))

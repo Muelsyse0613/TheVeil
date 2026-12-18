@@ -597,7 +597,7 @@ static func sky(u):
 	Hall.centre(u,center-Vector2(0,68),150,42,"当前尘值",17,Hall.GILT,u.SERIF)
 	Hall.centre(u,center-Vector2(0,3),178,92,"%02d"%g.reading(),69,Hall.WHITE,u.DIAL,false)
 	Hall.centre(u,center+Vector2(0,63),134,40,v.grade[now],23,Hall.LEMON,u.SERIF)
-	Hall.centre(u,center+Vector2(0,r+63.),430,47,"穗谷减产 %d   ·   各城增耗煤 %d"%[v.loss[now],v.heat[now]],17,Hall.WHITE,u.SERIF)
+	Hall.centre(u,center+Vector2(0,r+63.),430,47,"穗谷减产 %d   ·   白榆湾按气温供暖"%v.loss[now] if s.get("elm",{}) else "穗谷减产 %d   ·   各城增耗煤 %d"%[v.loss[now],v.heat[now]],17,Hall.WHITE,u.SERIF)
 	var x=split+39.
 	var space=w-x-left
 	var top=mid-220.
@@ -616,12 +616,14 @@ static func sky(u):
 		u.line(Vector2(x+41,y0a),Vector2(x+space,y0a),Color(Hall.HAIR,.38),.85)
 	var step=(space-46.)/6.
 	var closed=false
+	var ice=g.Elm.outlook(s,g.c)
 	for j in 6:
 		var col=x+46.+step*(j+.5)
 		var date=g.date(s.month+j+1)
 		Hall.centre(u,Vector2(col,y0+35.),step-.5,36,"%02d 月"%date.month,17,Hall.WHITE if j<horizon.size() else Hall.DIM,u.SERIF)
-		if date.ice:
-			Hall.centre(u,Vector2(col,y0+62.),step-.5,25,"封河",14,Hall.COOL,u.SANS)
+		if date.ice and (not ice or j<ice.size()):
+			var caption="可能封河" if ice and ice[j].possible else "封河"
+			Hall.centre(u,Vector2(col,y0+62.),step-.5,25,caption,14,Hall.COOL,u.SANS)
 			closed=true
 		if j>=horizon.size():
 			Hall.centre(u,Vector2(col,y0-height*.5),step,50,"—",21,Hall.DIM,u.SANS)

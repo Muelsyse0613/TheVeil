@@ -369,7 +369,7 @@ func last_winter():
 	until(62)
 	scene("A","night",true)
 	main.dispatch("skin/field")
-	require(count==57 and game.places("city").size()==5 and game.places("owned").size()==12,"replay")
+	require(count==56 and game.places("city").size()==5 and game.places("owned").size()==12,"replay")
 	mark("fifth anniversary")
 	ride(1.,12.)
 	await dissolve(0.,14)

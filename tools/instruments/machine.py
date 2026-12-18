@@ -234,13 +234,13 @@ def scene_for(w,h,factor,samples,sink):
     softbox((0,31,327),(917,134),162000,(1.,.918,.821),'Ceiling bounce')
     softbox((-307,-56,57),(111,273),117000,(.967,.708,.411),'Rim')
 
-def draw(name,draft,quality,scale=None):
-    w,h=DIMS[name]
+def draw(name,draft,quality,scale=None,*,build=None,dimensions=None):
+    w,h=dimensions or DIMS[name]
     sink=ROOT/'.work'/name/'proof.png' if draft else ROOT/'art'/'instruments'/(name+'.png')
     sink.parent.mkdir(parents=True,exist_ok=True)
     scene_for(w,h,scale or (2 if draft else 3),6 if draft else quality,sink)
     tool=Machinist()
-    importlib.import_module(name).build(tool)
+    (build or importlib.import_module(name).build)(tool)
     tool.mount(style(),not draft)
     bpy.ops.render.render(write_still=True)
     print("MODEL",name,sink)

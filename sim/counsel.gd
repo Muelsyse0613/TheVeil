@@ -41,9 +41,22 @@ static func winter(s,c,k,n):
 		land.city=true
 		land.civic.kind=r.job.extra.kind
 		land.pop+=r.job.extra.n
-	var a=Ledger.rates(sample,c,k,low,climate)
-	var b=Ledger.rates(sample,c,k,high,climate)
-	return {"low":a.coal+a.industry,"high":b.coal+b.industry,"visible":certain}
+	# Gross demand before rationing. In White Elm the warmer edge gives the
+	# lower bound. A December reading is not an estimate of March heating.
+	var warm=sample
+	var cold=sample
+	var possible=false
+	if n>0 and certain and s.get("elm",{}):
+		var band=Net.Elm.outlook(s,c)[n-1]
+		possible=band.possible
+		if k=="F":
+			warm=sample.duplicate()
+			cold=sample.duplicate()
+			warm.elm=band.high
+			cold.elm=band.low
+	var a=Ledger.rates(warm,c,k,low,climate)
+	var b=Ledger.rates(cold,c,k,high,climate)
+	return {"low":a.coal+a.industry,"high":b.coal+b.industry,"visible":certain,"possible":possible}
 
 # A single actionable notice for the town, even if several plots are
 # waiting. Respect the public reservation for the separate riverside depot.
@@ -125,6 +138,7 @@ static func collect(s,c,r):
 		var local=r.regions[k].goods.coal
 		if not urgent and (not needs.high or (r.net[primary].cap>=needs.high+1 and not local.stopped) or local.reserve>=needs.high*3):continue
 		var why="封冻中    ·    仍缺 %d 批"%[local.missing+local.stopped] if n==0 else "%d 个月后封河    ·    煤储 %d 批"%[n,land.reserve.coal]
+		if needs.possible:why="%d 个月后可能封河    ·    煤储 %d 批"%[n,land.reserve.coal]
 		add(list,"ice-"+k,k,94 if urgent else 71,s.month+n,c.regions[k].name+("封冻" if n==0 else "越冬"),why,
 			{"areas":[k],"route":ice,"road":primary,"good":"coal","needs":needs})
 		if urgent and local.missing+local.stopped:linked.append(k)
