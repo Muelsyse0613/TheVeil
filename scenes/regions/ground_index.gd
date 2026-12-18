@@ -23,6 +23,7 @@ func sample(zone,p:Vector2,camera:Camera3D)->String:
 	var ray=camera.project_ray_normal(p)
 	var depth=INF
 	var mat=-1
+	var rut=false
 	var slope=0.
 	var height=-INF
 	var deck=false
@@ -34,13 +35,15 @@ func sample(zone,p:Vector2,camera:Camera3D)->String:
 		if dist>=depth:continue
 		depth=dist
 		var vertex=layer.faces[3*contact.face_index]
-		mat=roundi(layer.paint[vertex].y*32)
+		var uv:Vector2=layer.paint[vertex]
+		mat=roundi(uv.y*32)
+		rut=mat in [GRAVEL,27] and uv.x>.035 and uv.x<.93
 		slope=absf(contact.normal.y)
 		height=contact.position.y
 		deck=not layer.group.is_empty()
 	if mat==-1:return "outside"
 	if height<zone.layout.water:return "water"
-	if mat==TARMAC or (deck and mat in [STONE,GRAVEL]):return "road"
+	if rut or mat==TARMAC or (deck and mat in [STONE,GRAVEL]):return "road"
 	if mat==FIELD and zone.region=="B":return "field"
 	if slope<.81 or mat==ROCK:return "slope"
 	if height<zone.layout.water+.80:return "shore"

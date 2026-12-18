@@ -23,15 +23,33 @@ static func status(r,id)->String:
 	if id in r.plan:return "plan"
 	return "free"
 
-static func view(r)->Dictionary:
+# Between settlements the visual construction changes each day. No execution
+# progress, population or revenue is booked before the monthly delivery.
+static func scene(g,id,blocked:=false)->Dictionary:
+	var s=g.s
+	var r=s.regions[id]
+	var signed=1
+	if ids(r.job) and r.job.left==r.job.span:
+		for i in range(g.decisions.size()-1,-1,-1):
+			var order=g.decisions[i]
+			if order.month!=s.month:break
+			if order.id==id and order.op in ["street","wing"]:
+				signed=order.day
+				break
+	return view(r,1 if blocked else s.day,g.c.calendar.days,signed)
+
+static func view(r,day:=1,days:=30,signed:=1)->Dictionary:
 	var out={}
 	for id in r.plan:out[id]={"state":"plan","kind":r.plan[id],"ratio":0.}
 	for id in r.held:out[id]={"state":"reserved","kind":"","ratio":0.}
 	for id in r.lots:out[id]={"state":"built","kind":r.lots[id],"ratio":1.}
 	for job in [r.job,r.private_job]:
+		if not ids(job):continue
+		var start=1 if job.private else signed
+		var progress=0. if job.stall else maxf(day-start,0.)/maxf(1.,days-start+1.)
 		for id in ids(job):
 			out[id]={"state":"stalled" if job.stall else "work","kind":job.id,
-				"ratio":clampf(1.0-float(job.left)/job.span,0.,1.)}
+				"ratio":clampf(1.0-(job.left-progress)/job.span,0.,1.)}
 	return out
 
 static func connected(plot,r)->bool:

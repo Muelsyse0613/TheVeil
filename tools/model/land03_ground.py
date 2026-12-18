@@ -316,7 +316,7 @@ def trails(p,plan,land):
                 for l,col in enumerate(('736944','8a7956','624c36','907956','634f39','8c7959','776a48')):
                     mat=forge.GRAVEL if l in (1,3,5) else forge.SOIL
                     tint=forge.tint(col,rng.uniform(.914,1.066))
-                    m.face([prev[l],prev[l+1],row[l+1],row[l]],tint,mat,forge.Y)
+                    m.cart_strip([prev[l],prev[l+1],row[l+1],row[l]],tint,mat,l)
             prev=row
 
 

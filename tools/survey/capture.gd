@@ -28,6 +28,10 @@ const SHOTS := {
 
 # District portraits are records of the first survey. Only the six narrative
 # frames below may show later investments. Never open a player's save file.
+const STREETS = {
+	"petition":{"W01":"house","W03":"house","E01":"market","E03":"store","W05":"house","E05":"house"},
+	"market":{"W01":"market","W02":"store","W09":"house","W10":"house","R01":"market","R02":"house"},
+}
 const INITIAL := {
 	"A": {"town": true},
 	"B": {"town": true},
@@ -37,13 +41,9 @@ const BUILT := {
 	"ice": {"camp": true, "ferry": true, "town": true},
 	"petition": {
 		"camp": true, "town": true, "mine": true, "mill": true, "depot": true,
-		"block0": "house", "block1": "house", "block2": "market",
-		"block3": "store", "block4": "house", "block5": "house",
 	},
 	"market": {
 		"farm": true, "depot": true, "granary": true,
-		"block0": "market", "block1": "market", "block2": "house",
-		"block3": "store", "block4": "house", "block5": "house",
 	},
 	"journey": {"camp": true, "station": true},
 	"observatory": {"camp": true, "observatory": true},
@@ -118,8 +118,14 @@ func _photograph(key: String, file: String) -> Error:
 	finished.merge(BUILT.get(key, {}))
 	if "depot" in finished:
 		finished.hub = true
+	var lots={}
+	for lot in STREETS.get(key,{}):
+		if lot not in zone.plots or not zone.plots[lot].road:
+			push_error("Bad frontage %s %s"%[key,lot])
+			return ERR_INVALID_DATA
+		lots[lot]={"kind":STREETS[key][lot],"state":"built","ratio":1.}
 	zone.refresh({
-		"jobs": [], "finished": finished, "frozen": shot[MONTH] in [12, 1, 2],
+		"lots":lots,"jobs": [], "finished": finished, "frozen": shot[MONTH] in [12, 1, 2],
 		"planned": id in ["A", "B", "C"], "idle": false,
 	})
 	for sign in zone.find_children("*", "Label3D", true, false):

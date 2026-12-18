@@ -349,6 +349,31 @@ def forest(p,plan,old,land):
                 sc=rng.uniform(.64,1.24)*(.78+.42*shade)
             plant(key,(u,land(u,v)-depth,v,rng.uniform(-pi,pi),sc))
 
+    # Dwarf bent in the undisturbed verge between stone flags and grassland.
+    # Reuse the meadow batch and clearance masks. Leave the old cart-way
+    # entrance bare wherever a stone street will be superimposed at charter.
+    fringe=Random(236198+ord(p.id))
+    for a,b,inner in p.m.cart_edges:
+        x,z=a[0],a[2]
+        if p.id=='F' and not (x<-18.33 and -13.9<z<-11.25):continue
+        patch=.5+.24*sin(x*1.45+z*2.1)+.18*cos(x*4.2-z*.64)
+        if fringe.random()>patch*.82:continue
+        u,v=x-inner[0],z-inner[2]
+        length=max(.0001,hypot(u,v))
+        if length<.038:continue
+        for i in range(fringe.randint(2,5)):
+            scale=fringe.uniform(.20,.50)
+            t=fringe.uniform(-.18,1.11)
+            d=fringe.uniform(.002,.083)+(scale-.2)*.13
+            px=x+(b[0]-x)*t+d*u/length
+            pz=z+(b[2]-z)*t+d*v/length
+            y=land(px,pz)
+            if y<p.water+.22 or abs(y-a[1])>.21:continue
+            # The cart's tyre runs at .55 of the half-width. The outermost
+            # blade must stay beyond .65 on the narrowest frontage.
+            scale=min(scale,(d+.105)/reach["bush_bent"])
+            plant("bush_bent",(px,y-.037*scale,pz,fringe.uniform(-pi,pi),scale))
+
     result={}
     pruning=pollard(data,cells,points,reach)
     if pruning:result['@pruning']=pruning

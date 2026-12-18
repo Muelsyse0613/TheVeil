@@ -66,7 +66,7 @@ void vertex(){
 	else if (k==17||k==15){layer=5;repeat_size=1.48;mean=.408;bump=1.21;}
 	else if(k==3 || k==12){layer=6;repeat_size=9.5;mean=.37;amount=.92;bump=1.07;}
 	else if(k==20){layer=7; repeat_size=4.1;mean=.431;bump=1.29;}
-	else if(k==19){layer=8; repeat_size=1.8;mean=.52;bump=.98;amount=1.;}
+	else if(k==19 || (k==27 && UV2.x>.035 && UV2.x<.93)){layer=8; repeat_size=1.8;mean=.52;bump=.98;amount=1.;}
 	else if(k==9||k==6||k==23||k==29||k==24){
 		layer=10;repeat_size=2.26;mean=.27;metal=(k==6?.72:.48);
 		amount=(k==6 || k==23?.14:(k==29?.59:.34));bump=amount;
@@ -114,7 +114,7 @@ void fragment(){
 		relief=vec3(detail.xy,1.);
 		// Only the gravel source has biased tangent channels. Recenter at
 		// its measured mean before wet lighting magnifies the road normal.
-		if (k==19) relief.xy=vec2(.5)+clamp((detail.xy-vec2(.7212,.7189))*1.4,vec2(-.25),vec2(.25));
+		if (layer==8) relief.xy=vec2(.5)+clamp((detail.xy-vec2(.7212,.7189))*1.4,vec2(-.25),vec2(.25));
 		depth=bump;
 		if (k==8||k==17||k==19||k==15){
 			float damp=wet*smoothstep(.23,.67,grain(pos.xz*.56));
@@ -154,6 +154,36 @@ void fragment(){
 			vec3 grit=mix(verge_tint*1.12,vec3(.19,.18,.165),.5)*(.66+.62*grain(pos.xz*9.3));
 			c=mix(c,grit,rubble*.62);
 			rough=mix(rough,.88,rubble);
+		}
+		if(layer==8 && UV2.x>.035 && UV2.x<.93){
+			// Ruts follow surveyed curves. Dust pockets bury sections of the
+			// grooves, groundcover reaches into the shoulders and the centre.
+			float lane=(UV2.x-.48)/.41;
+			float low=grain(pos.xz*1.63);
+			float grit=grain(pos.xz*7.9);
+			float chip=grain(pos.xz*21.8);
+			float wobble=(low-.5)*.17+(grit-.5)*.088+(chip-.5)*.053;
+			float s=abs(lane+wobble);
+			float pressure=.12+.88*smoothstep(.18,.76,grain(pos.xz*.88+4.7)+wobble*2.);
+			float rut=(1.-smoothstep(.036,.149,abs(s-.55)))*pressure;
+			float verge=smoothstep(.56,.92,s+wobble*1.76+(chip-.5)*.38);
+			float crown=(1.-smoothstep(.04,.43,s))*smoothstep(.26,.76,low+(grit-.5)*.89+(chip-.5)*.74);
+			float sprouts=clamp(verge+.75*crown,0.,1.);
+			vec3 base=verge_tint*vec3(.615,.574,.412);
+			vec3 mud=base*(.29+.38*low+.69*grit+.59*chip)*(.71+.54*grey/.52);
+			vec3 stalks=texture(material_color,vec3(pos.xz/9.5,6.)).rgb;
+			vec3 grass=mix(vec3(.034,.031,.016),vec3(.109,.109,.044),grit)*(.46+.88*chip)*mix(.39,1.63,stalks.g/.73);
+			grass*=mix(vec3(1.),vec3(1.35,.77,.51),autumn);
+			grass=mix(grass,base,.57*wilt);
+			c=mix(mud,c,.147);
+			c=mix(c,grass,sprouts*.91);
+			// Return to the colour of the baked earth at the feather edge.
+			float trim=smoothstep(.735,1.018,abs(lane)+(grit-.5)*.23);
+			vec3 skirt=base*vec3(.94,1.037,.92)*(.56+.86*grit+.32*chip);
+			c=mix(c,skirt,trim*.87);
+			c*=1.-rut*(.483+wet*.213);
+			rough=mix(rough,.73-.39*wet,rut);
+			trod=max(trod,clamp(.2+.81*rut-.31*sprouts,0.,1.));
 		}
 		if(k==20){
 			// Strata on steep faces, soil and moss settling on ledges.
@@ -289,21 +319,42 @@ void fragment(){
 			float near=.5+.8/(1.+dot(hit-vec2(.5,.45),hit-vec2(.5,.45))*1.4);
 			glow=lamp*(room/max(exp(-t*.28),.2)*2.4+.42)*near;
 			// Curtains, drawn to a different width in each window.
-			float width=mix(.05,.4,fract(r*7.3));
-			float drape=smoothstep(width+.015,width-.015,q.x)+smoothstep(1.-width-.015,1.-width+.015,q.x);
+			// Drawn fabric sits just inside the wall. The tied middle bows
+			// away from the opening. Keep its apparent position when orbiting.
+			vec2 rail=q+d.xy*(.093/d.z);
+			float width=mix(.077,.39,fract(r*7.3))*(.66+1.26*abs(rail.y-.65));
+			float drape=1.-smoothstep(width-.025,width+.025,min(rail.x,1.-rail.x));
 			vec3 cloth=fract(r*17.)<.25?vec3(.26,.045,.035):(fract(r*17.)<.5?vec3(.05,.11,.065):(fract(r*17.)<.75?vec3(.42,.34,.22):vec3(.06,.075,.14)));
-			cloth*=.78+.22*sin(q.x*61.+r*20.);
+			cloth*=.77+.23*cos(rail.x*61.+r*20.+rail.y*1.2);
 			float sheer=step(.82,fract(r*13.1))*.55;
 			room=mix(room,cloth,max(clamp(drape,0.,1.),sheer));
 			// Drawn curtains glow with the lamp behind them.
-			glow=mix(glow,lamp*(.5+cloth*2.6),max(clamp(drape,0.,1.),sheer));
+			glow=mix(glow,lamp*(.27+cloth*1.97),max(clamp(drape,0.,1.),sheer));
+			// Calico roller blinds and turned wooden hems sit behind the
+			// mullions. Their heights and oil lamps belong to a single room.
+			float rolled=fract(r*19.61);
+			float bottom=.046+smoothstep(.38,1.,rolled)*.63;
+			float blind=1.-smoothstep(bottom-.014,bottom+.013,rail.y);
+			float hem=1.-smoothstep(.012,.031,abs(rail.y-bottom));
+			vec3 linen=mix(vec3(.235,.167,.109),vec3(.36,.348,.294),fract(r*4.41));
+			linen*=.84+.23*rail.y+.16*grain(rail*9.);
+			room=mix(room,linen,blind);
+			glow=mix(glow,lamp*(linen+.25),blind);
+			float transom=1.-.63*hem-.23*(1.-smoothstep(0.,.13,edge));
+			vec2 lamp_pos=vec2(.23+.52*fract(r*13.4),.19+fract(r*5.2)*.58);
+			vec2 delta=rail-lamp_pos;
+			float oil=(1.-max(drape,blind))/(1.+dot(delta,delta)*35.);
+			room*=transom;
+			glow=glow*(.66+.56*oil)*transom+lamp*oil*.27;
 			room=mix(room,paper_far*.45,pane_far);
 			glow=mix(glow,lamp_far*(paper_far*2.+.42)*.9,pane_far);
 		}
 		// Sky in the glass. Brighter towards the top of each pane.
 		vec3 sky=mix(fill_ground*.9+vec3(.015),fill_sky*1.6+vec3(.02,.03,.035),smoothstep(.95,.05,q.y));
-		float fres=roof?.55:.38;
-		c=mix(room*.42,sky,fres);
+		vec3 facing=(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz;
+		float glancing=pow(1.-clamp(abs(dot(facing,norm)),0.,1.),3.);
+		float fres=roof?.55:mix(.213+.29*glancing,.38,pane_far);
+		c=mix(room*(.505-.085*pane_far),sky,fres);
 		// A lit room also warms the glass itself, so half-lit rooms at dusk
 		// still read as lit from a distance.
 		c=mix(c,min(glow*.5,vec3(1.)),light*.85);
@@ -352,7 +403,7 @@ void fragment(){
 	if(!chart){
 		// Hemispheric fill. Sky on roofs, ground bounce under eaves.
 		vec3 hemi=mix(fill_ground,fill_sky,smoothstep(-.55,.85,norm.y));
-		EMISSION+=ALBEDO*hemi*occ*(1.-metalness*.7);
+		extra+=ALBEDO*hemi*occ*(1.-metalness*.7)*.44;
 	}
 	ROUGHNESS=rough;
 	METALLIC=metalness;

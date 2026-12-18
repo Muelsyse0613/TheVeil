@@ -101,6 +101,35 @@ func autonomy():
 	issue(g,"withdraw","F","",{"lots":["E01"]})
 	check(f.sequence==["W04"] and f.plan.W04=="workshop","explicit editing")
 
+func raising():
+	var g=elm()
+	for i in 22:g.advance_day()
+	var f=g.s.regions.F
+	issue(g,"street","F","house",{"lots":["W01","W02"]})
+	check(Parcels.scene(g,"F").W01.ratio==0.,"a permit on day 23 still starts with digging")
+	var paid=g.s.treasury
+	for i in 7:g.advance_day()
+	var frame=Parcels.scene(g,"F")
+	check(is_equal_approx(frame.W01.ratio,.4375) and frame.W02==frame.W01,"remaining days of the signing month")
+	check(g.s.treasury==paid and f.job.left==2 and not f.lots,"the daily view is not billed")
+	var restored=archive_copy(g,"month_end")
+	check(Parcels.scene(restored,"F")==frame,"restore partial masonry")
+	step(g)
+	check(Parcels.scene(g,"F").W01.ratio==.5 and f.job.left==1,"a calendar month")
+	for i in 9:g.advance_day()
+	var roof=Parcels.scene(g,"F")
+	check(is_equal_approx(roof.W01.ratio,.65),"roofing exactly on day 10")
+	check(not f.lots and f.pop==300,"no early deed or tenants")
+	restored=archive_copy(g,"rafters")
+	check(Parcels.scene(restored,"F")==roof,"restore trusses")
+	step(g)
+	step(restored)
+	check(g.s==restored.s and f.pop==400 and f.lots.size()==2,"one delivery after reload")
+	var last=elm()
+	for i in 29:last.advance_day()
+	issue(last,"street","F","house",{"lots":["W01"]})
+	check(Parcels.scene(last,"F").W01.ratio==0.,"last day is not a complete shell")
+
 func wing():
 	var g=elm()
 	var f=g.s.regions.F
@@ -121,7 +150,11 @@ func wing():
 	issue(g,"halt","fbr")
 	step(g)
 	check(f.job and f.job.stall and f.job.left==1 and f.private_job.stall,"parallel stoppage")
+	var still=Parcels.scene(g,"F")
+	for i in 23:g.advance_day()
+	check(still==Parcels.scene(g,"F"),"no framing during a supply interruption")
 	var second=archive_copy(g,"blocked")
+	check(still==Parcels.scene(second,"F"),"restored stalled sites")
 	for w in [g,second]:
 		issue(w,"halt","fb")
 		step(w)
@@ -136,5 +169,6 @@ func _initialize():
 	store=Archive.new("res://.work/south/tests/parcels-"+str(Time.get_ticks_usec()))
 	quote_test()
 	autonomy()
+	raising()
 	wing()
 	finish("PARCELS")

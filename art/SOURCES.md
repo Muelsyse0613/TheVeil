@@ -8,8 +8,11 @@
 | --- | --- |
 | `art/models/works.glb`、`region_A` 至 `region_D` 及扩建图层 | 用 `tools/model/forge.py` 的网格工具和 `tools/model/build.py` 构造原来的四处地区。`annex` 系列脚本提供扩建材质、建筑、施工态与位点 |
 | `art/models/region_F` 至 `region_M` | 白榆湾沿河街道、塔楼、轮船与渡口见 `tools/model/elm*.py`。长桥坪等七处地区和新设施见 `tools/model/frontier*.py`，各有独立网格和实例布置 |
+| `art/models/region_[ABCFK].glb`、`land03_*.json` | 在既有模型上用 `tools/model/land03*.py` 重建台地、土路、植被与接入点。`tools/wear.gd` 烘焙路肩、旧建筑与岩石接触阴影 |
+| `art/models/quarters.*`、`quarter_crew.*`、`steam03.*` | `tools/model/quarter*.py` 制作砖石立面、屋架、施工、人物、工具、动作和地形接坡。`tools/model/steam03*.py` 制作供暖改造的脚手架与泵组 |
+| `art/instruments/plat_*`、`thermograph.png`、`art/dies/parcel_*` | 用 `tools/instruments/survey.py` 在 Blender 建模并渲染营建台组件与河务局仪表。`tools/parish_icons.gd` 从交付模型渲染四枚用途浮雕 |
 | `art/atlas02/` | 按提供的 `data/Tianmu_Atlas_02.json` 固定大陆坐标绘制。地形、海岸、植被与等深线来自 `tools/cartography/`。勘明与国界由 `scenes/world/plate.gd` 分开着色，图注由 `ui/chart.gd` 排印 |
-| `art/survey/` | 从本项目 12 个地区场景拍摄的初勘档案、六幅专题照片，构图与渲染工具在 `tools/survey/` |
+| `art/survey/` | 从本项目 12 个地区场景拍摄的初勘档案、六幅专题照片，0.3 按现行地籍、窗景和光照重新摄影，构图与渲染工具在 `tools/survey/` |
 | `art/chamber/room.png` | `tools/chamber/` 用 Blender 原创圆顶建筑、工作台、城市天际线和大型赤道仪，Cycles 本地摄影。没有外部模型、贴图或生图模型成图 |
 | `art/dies/`、`art/cabinet/`、`art/fittings/` | 黄铜仪器、八枚勋章、调度台九件器物及按键。Blender 建模与渲染见 `tools/` 内同名目录 |
 | `art/meridian/` | `tools/orrery.py` 以曲线路径绘制十种图记、铭牌、镜片与刻度。研究线由程序根据前置实时排布 |

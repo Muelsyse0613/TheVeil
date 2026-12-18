@@ -41,7 +41,9 @@ def trail(m,path,width,seed=30,cobbled=False):
         if last:
             for j,((a,b),(q,t)) in enumerate(zip(last,row)):
                 c,k=colors[j]
-                m.face([a,b,t,q],tint(c,rng.uniform(.91,1.09)),k,Y)
+                shading=tint(c,rng.uniform(.91,1.09))
+                if cobbled:m.face([a,b,t,q],shading,k,Y)
+                else:m.cart_strip([a,b,t,q],shading,k,j)
             if not cobbled and i%2:
                 q=point(rng.choice((-1,1))*rng.uniform(.64,1.16))
                 s=rng.uniform(.027,.073)

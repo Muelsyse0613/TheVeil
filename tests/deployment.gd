@@ -48,7 +48,7 @@ func contents():
 	eq("source tree absent",false,FileAccess.file_exists("res://project.godot"))
 	eq("version","0.3.0",ProjectSettings.get_setting("application/config/version"))
 	eq("storage","Tianmu/Parcels",ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	for file in ["art/SOURCES.md","data/south.json","data/markets.json","data/people.json","data/parcels.json","data/elm_weather.json","art/models/steam03.json","art/models/quarters.json","data/works.json","data/towns.json","data/academy.json","data/Tianmu_Atlas_02.json"]:
+	for file in ["art/SOURCES.md","data/south.json","data/markets.json","data/people.json","data/parcels.json","data/elm_weather.json","art/models/steam03.json","art/models/quarters.json","art/models/quarter_crew.json","data/works.json","data/towns.json","data/academy.json","data/Tianmu_Atlas_02.json"]:
 		eq("packaged "+file,true,FileAccess.file_exists("res://"+file))
 	for file in ["data/north_line.json","art/models/region_E.json","art/models/region_W.json","tests/winter_routes.json","docs/02/Tianmu_0.2.md","docs/03/reference/Tianmu_Parcels.html","tools/check.py"]:
 		eq("omitted "+file,false,FileAccess.file_exists("res://"+file))
@@ -197,6 +197,11 @@ func verify():
 		eq("console "+plate,true,ResourceLoader.exists("res://art/instruments/plat_"+plate+".png"))
 	eq("no pump in campaign",null,main.district.steam)
 	await shot("survey")
+	eq("worker tool rig",true,ResourceLoader.exists("res://art/models/quarter_crew.glb"))
+	s.toggle_guide()
+	eq("open field manual",true,s.guide and g.paused)
+	await shot("manual")
+	s.toggle_guide()
 	for id in ["W01","W02"]:
 		var point=main.camera.unproject_position(main.district.plot_point(id))
 		eq("terrain hit "+id,id,main.district.parcel_at(point,main.camera))
@@ -208,7 +213,13 @@ func verify():
 	s.submit("street")
 	eq("two sites",["W01","W02"],s.r.job.extra.lots)
 	await shot("excavation")
-	for i in 2:g.skip_month()
+	var crew="TownQuarters/ConstructionTeam"
+	eq("rigged earthworks",true,main.district.has_node(crew))
+	g.skip_month()
+	eq("rigged brickwork",true,main.district.has_node(crew))
+	await shot("brickwork")
+	g.skip_month()
+	eq("crew dismissed",false,main.district.has_node(crew))
 	eq("delivered",2,s.r.lots.size())
 	eq("residents",400,s.r.pop)
 	await shot("quarter")
@@ -241,5 +252,5 @@ func verify():
 	main.dispatch("close")
 	main.exercise(true)
 	eq("leave river office",old,g.s)
-	eq("all renders",35,renders)
+	eq("all renders",37,renders)
 	await end_test()

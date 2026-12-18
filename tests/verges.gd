@@ -68,11 +68,41 @@ func match_road(mesh: Mesh, cells: Dictionary, hits: Dictionary) -> void:
 							hits[p] = true
 
 
+func country_lane(zone,city: String) -> void:
+	var g=zone.survey_ground()
+	var view=Camera3D.new()
+	root.add_child(view)
+	view.projection=Camera3D.PROJECTION_ORTHOGONAL
+	view.size=120.
+	view.transform=Transform3D(Basis(Vector3.RIGHT,-PI*.5),Vector3(0.,90.,0.))
+	var marks={}
+	var sections=0
+	var sampled=0
+	# Use the imported triangles. Imported UV2 keeps the road profile apart
+	# from the train motion codes and the gravel at the bottom of the river.
+	var arrays=zone.meshes.site.surface_get_arrays(0)
+	var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV2]
+	var pos:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var faces:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+	for i in range(0,faces.size(),3):
+		var tag=uv[faces[i]]
+		if not roundi(tag.y*32.) in [GRAVEL,DIRT] or tag.x<.035 or tag.x>.93:continue
+		sections+=1
+		for j in 3:marks[roundi(uv[faces[i+j]].x*100.)]=true
+		if i%7 or sampled>=32:continue
+		var centre=(pos[faces[i]]+pos[faces[i+1]]+pos[faces[i+2]])/3.
+		if g.sample(zone,view.unproject_position(centre),view)=="road":sampled+=1
+	expect(sections>200,city+" dirt-road surface")
+	expect(marks.size()==8,city+" edges, ruts and crown")
+	expect(sampled==32,city+" carts above the natural ground")
+	view.free()
+
 func check_city(city: String, lots: Dictionary) -> void:
 	var zone = District.new()
 	root.add_child(zone)
 	zone.setup(city, lots)
 	zone.prepare_air()
+	country_lane(zone,city)
 	var routes: Dictionary = zone.quarters._approaches
 	expect(routes.size() == APPROACHES[city], city + " measured approaches")
 	var cells := {}

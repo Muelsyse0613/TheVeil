@@ -89,6 +89,7 @@ func _ready() -> void:
 	if not qa_mode:apply_options(archive.preferences())
 	game.changed.connect(refresh)
 	game.new_day.connect(hud.queue_redraw)
+	game.new_day.connect(work_day)
 	game.settled.connect(on_month)
 	switch_scene("W",false)
 	get_viewport().size_changed.connect(update_camera)
@@ -261,10 +262,19 @@ func refresh():
 	if view=="D" and not (built.has("ad") and built.has("de")):planned=false
 	var status=hud.report.regions.get(view,{})
 	var idle=status.get("stopped",0)>0 or status.get("heating",{}).get("curtail",false)
-	district.refresh({"lots":Parcels.view(info),"staff_lots":hud.report.regions.get(view,{}).get("staff",{}).get("lots",{}),
+	district.refresh({"lots":Parcels.scene(game,view,view in hud.report.stalled),"staff_lots":hud.report.regions.get(view,{}).get("staff",{}).get("lots",{}),
 		"heating":status.get("heating",{}),"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice,"people":info.pop,"freight":freight})
 	if survey.active:survey.changed()
 	if district.traffic:district.traffic.animate(0.,(game.s.day-1.+game.s.part)/game.c.calendar.days,game.speed)
+
+func work_day():
+	if not district or view=="W" or game.s.day==1 or not district.quarters:return
+	var info=game.s.regions[view]
+	if not Parcels.ids(info.job) and not Parcels.ids(info.private_job):return
+	# Only re-batch the visible sites when they cross a framing threshold.
+	district.lots=Parcels.scene(game,view,view in hud.report.stalled)
+	district.quarters.refresh(district.lots,district.preview)
+	if survey.active:survey.queue_redraw()
 
 func on_month(report):
 	if survey.active:
@@ -819,7 +829,7 @@ func zoom(factor: float,about:=Vector2(-1,-1)):
 			pivot+=Vector3(shift.x,0.,shift.y)
 	else:
 		var old=span
-		span=clampf(span*factor,9.,62.)
+		span=clampf(span*factor,6.,62.)
 		if about.x>=0.:
 			var offset=(about-hud.size*.5)*(old-span)/hud.size.y
 			pivot+=camera.basis.x*offset.x+camera.basis.z.slide(Vector3.UP).normalized()*offset.y/absf(camera.basis.z.y)

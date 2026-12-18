@@ -124,6 +124,9 @@ func _choose_model(id: String, kind: String) -> String:
 	return "qm_%s_%d"%[kind,styles[i]]
 
 
+static func phase(ratio:float)->int:
+	return 0 if ratio<.3 else (1 if ratio<.65 else 2)
+
 func refresh(lots: Dictionary, preview: Dictionary={}) -> void:
 	if plots.is_empty():return
 	var solid := {}
@@ -137,7 +140,7 @@ func refresh(lots: Dictionary, preview: Dictionary={}) -> void:
 			solid[id] = [_model(id,kind),"",true]
 		elif state in ["work","stalled"]:
 			var ratio: float = lot.get("ratio",0.)
-			var stage := 0 if ratio<.3 else (1 if ratio<.65 else 2)
+			var stage := phase(ratio)
 			var opposite := (int(id.substr(1))%2)==1
 			var gate := "qm_stalled" if state=="stalled" else "qm_active"
 			solid[id] = ["qm_site_%d"%stage+("b" if opposite else ""),gate+("_b" if opposite else ""),false]

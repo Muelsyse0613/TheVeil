@@ -42,6 +42,7 @@ class Mesh:
         self.uv=array.array('f'); self.mat=array.array('f'); self.idx=array.array('I')
         self.o=(0,0,0); self.a=1; self.b=0; self.sz=1; self.motion_tag=0.0
         self.panes=[]
+        self.cart_edges=[]
     def vec(self,p):
         x,y,z=p
         return self.a*x+self.b*z,y,-self.b*x+self.a*z
@@ -94,6 +95,21 @@ class Mesh:
         for j in range(2,len(v)):
             if flip:self.idx.extend((base,base+j,base+j-1))
             else:self.idx.extend((base,base+j-1,base+j))
+    def cart_strip(self,v,col,k,segment):
+        """One of seven strips on the existing cart roadway. Store distance
+        across the road in UV2.x, clear of train movements (.98 and up).
+        Geometric grade, material IDs and all surface pick tests are unchanged.
+        """
+        lines=(-1.,-.78,-.652,-.452,.452,.652,.78,1.)
+        base=len(self.mat)
+        self.face(v,col,k,Y)
+        if base==len(self.mat):return
+        if segment==0:self.cart_edges.append((v[0],v[3],v[1]))
+        if segment==6:self.cart_edges.append((v[1],v[2],v[0]))
+        a,b=lines[segment],lines[segment+1]
+        for i,x in enumerate((a,b,b,a)):
+            self.mat[base+2*i]=.48+.41*x
+
     def box(self,x,y,z,w,h,d,c,k=0,ao=0.91,bottom=True):
         self.prism((x,y,z),(w*.5,0,0),(0,h*.5,0),(0,0,d*.5),c,k,ao,bottom)
     def prism(self,o,x,y,z,c,k=0,ao=.88,bottom=True):

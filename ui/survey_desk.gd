@@ -199,7 +199,8 @@ static func describe(u,box):
 		title=u.label_of(id)
 		if shares:
 			title+="    "+u.NAMES[shares.id]
-			top="停工" if shares.stall else "施工中"
+			var phase=u.m.district.quarters.phase(u.m.district.lots[id].ratio)
+			top="停工" if shares.stall else ["开槽","砌筑","上梁"][phase]
 			text="%s已付 %d 镑    ·    余 %d 个月"%["地方" if shares.private else "国库",shares.paid,shares.left]
 			note=shares.stall if shares.stall else "本批共 %d 块，竣工后统一交付。"%shares.extra.lots.size()
 			tone=RUST if shares.stall else ASH

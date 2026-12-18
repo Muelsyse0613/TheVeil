@@ -70,7 +70,7 @@ def verify_motion(source, report, frames):
               'mirror pass', 'forecast', 'fifth anniversary'}
     cuts = re.findall(r'^REEL (\S+) (.+?) month=', report, re.M)
     if "white elm" in dict(cuts).values():
-        moving = {"white elm", "bank", "roofline", "wet stone", "waterworks", "lanterns"}
+        moving = {"white elm", "bank", "roofline", "wet stone", "waterworks", "lanterns", "foundation", "raising"}
         expected = moving | {"trial", "foundation", "raising", "delivery", "hope", "pilot"}
     else:
         expected = moving if 'inland sea' in dict(cuts).values() else {'dependencies', 'research order', 'astrolabe'}

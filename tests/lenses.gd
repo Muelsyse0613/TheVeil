@@ -61,7 +61,7 @@ func run():
 		for mark in 24:
 			main.angle=TAU*mark/24.
 			for pos in [Vector2(1,1),Vector2(-1,-1),Vector2(-1,1),Vector2(1,-1)]:
-				for span in [12.,42.,62.]:
+				for span in [6.,12.,42.,62.]:
 					main.pivot.x=pos.x*95.
 					main.pivot.z=pos.y*95.
 					main.span=span
@@ -97,6 +97,6 @@ func run():
 	check("still paused",g.s==state)
 	check("chart frames",chart_views==120)
 	check("visible names",visible_names>=250)
-	check("orbit sweep",orientations==3456)
+	check("orbit sweep",orientations==12*24*4*4)
 	print("LENSES poses=",orientations," names=",visible_names," charts=",chart_views," checks=",checks," errors=",errors)
 	quit(1 if errors else 0)

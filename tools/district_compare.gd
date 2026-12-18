@@ -25,6 +25,14 @@ func run():
 	var set_up=ProjectSettings.get_setting("application/config/version")
 	print("COMPARISON ",set_up," ",root.get_texture().get_size()," ",RenderingServer.get_video_adapter_name()," vsync=",DisplayServer.window_get_vsync_mode())
 	m.game.paused=true
+	if "--detail" in OS.get_cmdline_user_args():
+		await shot(["F","trail",6,"day",Vector3(-26.1,1.23,-12.45),7.,.41])
+		await shot(["F","homes",6,"day",Vector3(-26.51,2.03,-5.21),10.,.265],true)
+		await shot(["F","dusk",10,"dusk",Vector3(-26.43,2.22,-5.36),9.,-.34],true)
+		await shot(["F","summer",7,"day",Vector3(-20.5,1.6,-5.2),21.,.29])
+		print("DONE detail errors=",failures)
+		quit(int(failures>0))
+		return
 	for spec in [
 		["A","lamps",7,"day",Vector3(0.,1.5,-3.),33.,.36],
 		["F","bank",7,"day",Vector3(-20.5,1.6,-5.2),21.,.29],
@@ -32,6 +40,7 @@ func run():
 		await shot(spec)
 	if revised and "--busy" in OS.get_cmdline_user_args():
 		await shot(["F","built",7,"day",Vector3(-20.5,1.6,-5.2),21.,.29],true)
+		await shot(["F","works",7,"day",Vector3(-20.5,1.6,-5.2),21.,.29],true)
 	print("DONE comparison errors=",failures)
 	quit(int(failures>0))
 
@@ -51,13 +60,19 @@ func shot(spec,busy:=false):
 	var progress={"town":true,"camp":true,"ferry":true,"bunker":true} if k=="F" else {"town":true}
 	var blocks={}
 	if busy:
-		for p in m.district.plots:blocks[p]={"state":"built","kind":["house","market","store","workshop"][blocks.size()%4],"ratio":1.}
+		for p in m.district.plots:
+			var n=blocks.size()
+			if id=="works":blocks[p]={"state":"work","kind":"house","ratio":float(n%3)*.37}
+			elif id in ["homes","dusk"]:
+				if p in ["W01","W02"]:blocks[p]={"state":"built","kind":"house","ratio":1.}
+			else:blocks[p]={"state":"built","kind":["house","market","store","workshop"][n%4],"ratio":1.}
 	# Same crowd level: old population was in hundreds before 20x expansion.
 	var units=3 if k=="F" else 10
 	m.district.refresh({"idle":false,"lots":blocks,"jobs":[],"finished":progress,
 		"people":units*(2000 if revised else 1),"freight":14,"planned":false,"frozen":spec[2]==12})
 	m.update_camera()
 	m.air(0.,true)
+	if busy and id=="works" and not m.district.has_node("TownQuarters/ConstructionTeam"):failures+=1
 	await frames(45)
 	var picture=root.get_texture().get_image()
 	if picture.save_png(out.path_join(id+".png"))!=OK:failures+=1
