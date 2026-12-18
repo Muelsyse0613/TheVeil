@@ -26,6 +26,7 @@ var sparks: Node3D
 var clear_ice: Node3D
 var sky_value=0.
 var active_groups:=[]
+var spill_groups:=[]
 var base_lamps=[]
 var cold_mist=Color("a4b8c2")
 var dome_key:=Vector4(-1,-1,-1,-1)
@@ -58,21 +59,37 @@ func _billboards(parent: Node3D, group: Array, mat: ShaderMaterial, count: int) 
 	parent.add_child(batch)
 	return batch
 
+## Window light falling on the pavement in front of each standing terrace.
+## Weaker and wider than a street lamp. Only houses whose group is visible.
+func _window_spill()->Array:
+	var spill=[]
+	for tag in zone.layout.instances:
+		if tag!="" and not (zone.groups.has(tag) and zone.groups[tag].visible):continue
+		for key in zone.layout.instances[tag]:
+			if not (key.begins_with("row") and key.length()==5 and key.substr(3).is_valid_int()):continue
+			var front: float=zone.meshes[key].get_aabb().end.z
+			for a in zone.layout.instances[tag][key]:
+				var p=Vector3(a[0],a[1],a[2])+Basis(Vector3.UP,a[3])*Vector3(0,0,(front+.75)*a[4])
+				spill.append([p.x,p.y,p.z,2.2*a[4],.5])
+	return spill
+
+func _pool(tex: Image,pt: Array,radius: float,weight: float):
+	var pos=Vector2(pt[0],pt[2])*6.4+Vector2(256,256)
+	for i in range(-int(radius),int(radius)+1):
+		for j in range(-int(radius),int(radius)+1):
+			var px=Vector2i(int(pos.x)+i,int(pos.y)+j)
+			if px.x<0 or px.x>=512 or px.y<0 or px.y>=512:continue
+			var q=pos.distance_to(Vector2(px))/radius
+			if q>1:continue
+			var amount=pow(1.-q*q,3.)*.85*weight
+			tex.set_pixelv(px,Color(minf(1.,amount+tex.get_pixelv(px).r),0,0))
+
 func _lighting_map(locations: Array):
 	# Baked in scene coordinates. Roads receive one smooth pool per actual
 	# street lamp without scheduling a separate shadow pass for every light.
 	var tex=Image.create(512,512,false,Image.FORMAT_R8)
-	for pt in locations:
-		var pos=Vector2(pt[0],pt[2])*6.4+Vector2(256,256)
-		var radius=17. if pt.size()<4 else pt[3]*6.4
-		for i in range(-int(radius),int(radius)+1):
-			for j in range(-int(radius),int(radius)+1):
-				var px=Vector2i(int(pos.x)+i,int(pos.y)+j)
-				if px.x<0 or px.x>=512 or px.y<0 or px.y>=512:continue
-				var q=pos.distance_to(Vector2(px))/radius
-				if q>1:continue
-				var amount=pow(1.-q*q,3.)*.85
-				tex.set_pixelv(px,Color(minf(1.,amount+tex.get_pixelv(px).r),0,0))
+	for pt in locations:_pool(tex,pt,17. if pt.size()<4 else pt[3]*6.4,1.)
+	for pt in _window_spill():_pool(tex,pt,pt[3]*6.4,pt[4])
 	tex.generate_mipmaps()
 	var pools=ImageTexture.create_from_image(tex)
 	zone.paint.set_shader_parameter("lamplight",pools)
@@ -88,8 +105,13 @@ func update_lights():
 	var grouped=zone.layout.props.get("group_lights",{})
 	for id in grouped:
 		if zone.groups.has(id) and zone.groups[id].visible:ids.append(id)
-	if ids==active_groups:return
+	# Terraces that just went up change the window spill even without lamps.
+	var terraces=[]
+	for tag in zone.layout.instances:
+		if tag.begins_with("done_") and zone.groups.has(tag) and zone.groups[tag].visible:terraces.append(tag)
+	if ids==active_groups and terraces==spill_groups:return
 	active_groups=ids
+	spill_groups=terraces
 	var lights=base_lamps.duplicate()
 	for id in ids:lights.append_array(grouped[id])
 	_lighting_map(lights)

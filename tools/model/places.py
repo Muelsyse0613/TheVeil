@@ -56,6 +56,10 @@ class Place:
             self.put('pine%d'%self.rng.randrange(4),x,y-.22,z,self.rng.random()*pi,self.rng.uniform(.47,1.33)*density)
     def road(self,x,z,w,d,y=.03):
         self.m.box(x,y-.06,z,w,.12,d,'8c8475',TARMAC,bottom=False)
+        # Centre line for carts (scenes/regions/traffic.gd), along the long side.
+        a,b=((x-w*.5,z),(x+w*.5,z)) if w>d else ((x,z-d*.5),(x,z+d*.5))
+        self.props.setdefault('roads',{}).setdefault('',[]).append(
+            [round(min(w,d),3),1,round(a[0],3),round(y,3),round(a[1],3),round(b[0],3),round(y,3),round(b[1],3)])
         for s in (-1,1):
             if w>d:self.m.box(x,y,z+s*d*.5,w,.12,.18,'b3a389',MORTAR)
             else:self.m.box(x+s*w*.5,y,z,.18,.12,d,'b3a389',MORTAR)

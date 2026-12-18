@@ -134,7 +134,7 @@ void fragment(){
 			// One sample, grass and soil only (crops are tended to the edge).
 			// Dirt verges beside roads, a darker lot skirt around standing
 			// buildings and dulled grass where people walk.
-			vec3 w=texture(wear,(pos.xz-wear_rect.xy)/wear_rect.zw).rgb;
+			vec4 w=texture(wear,(pos.xz-wear_rect.xy)/wear_rect.zw);
 			float nz=grain(pos.xz*1.9)*.62+grain(pos.xz*6.1)*.38;
 			float verge=smoothstep(.22,.74,w.r*1.2+(nz-.5)*.5);
 			float skirt=smoothstep(.08,.7,w.g*1.2+(nz-.5)*.45);
@@ -146,6 +146,11 @@ void fragment(){
 			c=mix(c,c*vec3(.93,.89,.83),worn*.5);
 			rough=mix(rough,.9,verge);
 			trod=max(verge,skirt*.6);
+			// Scree. Spalls and grit gather round the foot of boulders.
+			float rubble=smoothstep(.1,.5,w.a+(nz-.5)*.42);
+			vec3 grit=mix(verge_tint*1.12,vec3(.19,.18,.165),.5)*(.66+.62*grain(pos.xz*9.3));
+			c=mix(c,grit,rubble*.62);
+			rough=mix(rough,.88,rubble);
 		}
 		if(k==20){
 			// Strata on steep faces, soil and moss settling on ledges.
@@ -161,6 +166,49 @@ void fragment(){
 			float patina=grain(pos.xz*vec2(.96,.74)+pos.y*.21);
 			c*=mix(vec3(.74,.80,.84),vec3(1.22,1.18,1.07),house)*(.77+.39*patina);
 			rough=clamp(rough*.81+.12*patina,.38,.85);
+		}
+		if((k==18||k==28) && up>.2){
+			// Slate and shingle courses from the roof's own metre coordinates
+			// (u along the ridge, v down the slope). Staggered units, a shadow
+			// line under each course, per-unit tone. Fades before it can shimmer.
+			float course=k==18?.19:.145;
+			float unit_w=k==18?.27:.17;
+			vec2 ru=UV/repeat_size*repeat_size;
+			float row=floor(ru.y/course);
+			float fy=fract(ru.y/course);
+			float fx=fract(ru.x/unit_w+.5*mod(row,2.));
+			float id=hash(vec2(row,floor(ru.x/unit_w+.5*mod(row,2.)))+house*17.3);
+			float fade=1.-smoothstep(.22,.55,fwidth(ru.y/course));
+			float lap=smoothstep(.7,1.,fy);
+			float joint=smoothstep(.88,1.,abs(fx*2.-1.));
+			float tone=.84+.3*id;
+			c*=mix(1.,tone*(1.-lap*.38)*(1.-joint*.3),fade);
+			rough=mix(rough,rough+.1*(id-.5),fade);
+		}
+		if(k==5 && up>.2){
+			// Standing seams on sheet roofs, highlit on one flank.
+			float s=fract(UV.x/.43);
+			float fade=1.-smoothstep(.25,.6,fwidth(UV.x/.43));
+			float seam=smoothstep(.9,.94,s)-smoothstep(.96,1.,s);
+			float lee=smoothstep(.96,1.,s)*(1.-smoothstep(0.,.05,s));
+			float sheet=.93+.12*hash(vec2(floor(UV.x/.43),floor(UV.y/2.4))+house*5.);
+			c*=mix(1.,sheet*(1.+seam*.32)*(1.-lee*.3),fade);
+		}
+		if((k==18||k==28||k==5) && up>.2){
+			// Runoff streaks down the slope and lichen patches. Darken only.
+			vec3 ridge=normalize(cross(vec3(0.,1.,0.),norm)+vec3(1e-4));
+			float along=dot(pos,ridge);
+			float runoff=grain(vec2(along*5.3,pos.y*.7));
+			float lichen=grain(pos.xz*.8+pos.y)*grain(pos.xz*2.3+7.1);
+			c*=1.-.1*smoothstep(.45,.9,runoff);
+			c=mix(c,c*vec3(.86,.9,.8),smoothstep(.25,.6,lichen)*.32*(1.-snow));
+		}
+		if((k==7||k==22||k==17||k==16) && up<.3){
+			// Rain runs on walls, stretched vertically.
+			vec3 course=normalize(cross(vec3(0.,1.,0.),norm)+vec3(1e-4));
+			float along=dot(pos,course);
+			float run=grain(vec2(along*4.1,pos.y*.45))*grain(vec2(along*9.7,pos.y*.9+3.));
+			c*=1.-.13*smoothstep(.2,.6,run);
 		}
 		if(k==7)c*=mix(vec3(.92,.87,.80),vec3(1.05,1.08,1.13),house);
 		if(k==7||k==17||k==22){
@@ -180,17 +228,78 @@ void fragment(){
 		c*=.94;
 		extra=vec3(.021,.036,.043)*(1.-lamps*.73);
 	}
-	if (k==1 || k==2 || k==10 || k==26){
+	if (k==2 || k==10 || ((k==1 || k==26) && chart)){
+		// Beacons, lamps, and the national chart's miniature glazing as before.
 		float light=k==1?smoothstep(lamp_rand*.61,lamp_rand*.61+.39,lamps):lamps;
 		if(k==2)light=.61+.39*lamps;
 		if(k==10)light=smoothstep(.08,.55,lamps);
 		if(k==26)light=0.;
 		vec3 reflection=mix(vec3(.018,.028,.031),vec3(.10,.162,.175),smoothstep(.09,.85,fract(UV.y*1.24)));
-		vec3 glass=mix(reflection,c*.66+vec3(.10,.04,.02),light);
-		c=glass;
+		c=mix(reflection,c*.66+vec3(.10,.04,.02),light);
 		extra=(k==2?c:vec3(1.,.45,.116))*light*(k==10?3.45:(k==2?.92:1.03));
 		metalness=.22;
 		rough=.22;
+	}
+	if ((k==1 || k==26) && !chart){
+		// Panes. UV is 0-1 across each pane (u right, v down), set by forge.py.
+		vec2 q=UV;
+		float r=lamp_rand;
+		float edge=min(min(q.x,1.-q.x),min(q.y,1.-q.y));
+		float bead=1.-smoothstep(.035,.07,edge);
+		bool roof=abs(norm.y)>.5;
+		// Occupied rooms light up through the evening, some stay dark all night.
+		float light=k==1?smoothstep(r*.61,r*.61+.39,lamps)*step(.1,fract(r*5.71)):0.;
+		vec3 room;
+		vec3 glow;
+		if(!roof){
+			// A small room behind the glass, seen through the pane at this angle.
+			vec3 tn=normalize(cross(vec3(0.,1.,0.),norm)+vec3(1e-4));
+			vec3 dn=cross(tn,norm);
+			vec3 ray=-(INV_VIEW_MATRIX*vec4(VIEW,0.)).xyz;
+			vec3 d=vec3(dot(ray,tn)/.5,dot(ray,dn)/.7,max(.05,-dot(ray,norm))/.5);
+			float deep=2.2;
+			float t_back=deep/d.z;
+			float t_side=d.x>0.?(1.5-q.x)/d.x:(q.x+.5)/max(1e-4,-d.x);
+			float t_low=d.y>0.?(1.15-q.y)/d.y:(q.y+.6)/max(1e-4,-d.y);
+			float t=min(t_back,min(t_side,t_low));
+			vec2 hit=q+d.xy*t;
+			vec3 paper=mix(mix(vec3(.30,.22,.12),vec3(.13,.19,.14),step(.5,fract(r*3.1))),vec3(.32,.28,.22),step(.72,fract(r*7.9)));
+			vec3 boards=vec3(.16,.09,.05)*(.8+.4*grain(hit*vec2(2.,14.)));
+			room=paper*(.82+.18*sin(hit.x*31.+r*9.));
+			if(t==t_side)room=paper*.62;
+			if(t==t_low)room=d.y>0.?boards:paper*1.08;
+			// Furniture against the back wall.
+			if(t==t_back && hit.y>.62 && abs(hit.x-.5+fract(r*2.3)-.5)<.42)room=vec3(.07,.045,.03);
+			room*=exp(-t*.28);
+			// Lamp in the middle of the room.
+			// Lamp of this room: deep oil-lamp orange to paler gas light.
+			vec3 lamp=mix(vec3(1.,.44,.12),vec3(1.,.64,.3),fract(r*3.7))*(.85+.6*fract(r*11.3));
+			float near=.5+.8/(1.+dot(hit-vec2(.5,.45),hit-vec2(.5,.45))*1.4);
+			glow=lamp*(room/max(exp(-t*.28),.2)*2.4+.42)*near;
+			// Curtains, drawn to a different width in each window.
+			float width=mix(.05,.4,fract(r*7.3));
+			float drape=smoothstep(width+.015,width-.015,q.x)+smoothstep(1.-width-.015,1.-width+.015,q.x);
+			vec3 cloth=fract(r*17.)<.25?vec3(.26,.045,.035):(fract(r*17.)<.5?vec3(.05,.11,.065):(fract(r*17.)<.75?vec3(.42,.34,.22):vec3(.06,.075,.14)));
+			cloth*=.78+.22*sin(q.x*61.+r*20.);
+			float sheer=step(.82,fract(r*13.1))*.55;
+			room=mix(room,cloth,max(clamp(drape,0.,1.),sheer));
+			// Drawn curtains glow with the lamp behind them.
+			glow=mix(glow,lamp*(.5+cloth*2.6),max(clamp(drape,0.,1.),sheer));
+		} else {
+			room=vec3(.03,.035,.04);
+			glow=c*.6;
+		}
+		// Sky in the glass. Brighter towards the top of each pane.
+		vec3 sky=mix(fill_ground*.9+vec3(.015),fill_sky*1.6+vec3(.02,.03,.035),smoothstep(.95,.05,q.y));
+		float fres=roof?.55:.38;
+		c=mix(room*.42,sky,fres);
+		// A lit room also warms the glass itself, so half-lit rooms at dusk
+		// still read as lit from a distance.
+		c=mix(c,min(glow*.5,vec3(1.)),light*.85);
+		c=mix(c,vec3(.03,.035,.032),bead);
+		extra=glow*light*(1.-bead)*1.2;
+		metalness=0.;
+		rough=roof?.4:.16;
 	}
 	if(snow>.01 && up>.11 && !chart && k!=10 && k!=2 && k!=1){
 		vec2 su=pos.xz*.37+pos.y*.14;
@@ -207,6 +316,9 @@ void fragment(){
 			c*=1.-clear*snow*.16;
 			rough=mix(rough,.35,clear*snow*.6);
 		}
+		// Drifts lie deeper on lee slopes of roofs and banks.
+		float lee=.5+.5*dot(normalize(norm.xz+vec2(1e-4)),vec2(.6,.8));
+		mask=clamp(mask*mix(.8,1.14,lee),0.,1.);
 		vec3 cover=texture(material_color,vec3(su,9.)).rgb;
 		c=mix(c,vec3(.93,.994,1.04)*cover,mask);
 		rough=mix(rough,.88,mask);
@@ -233,6 +345,9 @@ void fragment(){
 	}
 	ROUGHNESS=rough;
 	METALLIC=metalness;
+	// Panes keep a narrower highlight. Flat sun-facing roof lights no longer
+	// turn into white plates.
+	if((k==1||k==26) && !chart)SPECULAR=abs(norm.y)>.5?.18:.4;
 	AO=occ;
 	EMISSION=extra;
 }

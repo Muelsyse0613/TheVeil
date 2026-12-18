@@ -41,6 +41,7 @@ class Mesh:
         self.p=array.array('f'); self.n=array.array('f'); self.c=array.array('B')
         self.uv=array.array('f'); self.mat=array.array('f'); self.idx=array.array('I')
         self.o=(0,0,0); self.a=1; self.b=0; self.sz=1; self.motion_tag=0.0
+        self.panes=[]
     def vec(self,p):
         x,y,z=p
         return self.a*x+self.b*z,y,-self.b*x+self.a*z
@@ -89,6 +90,7 @@ class Mesh:
             self.c.extend([max(0,min(255,round(t*255*val))) for t in col]+[255])
             self.uv.extend((dot(p,tangent)*self.sz,dot(p,down)*self.sz))
             self.mat.extend((variation,k/32))
+        if k in (WINDOW,DARK_GLASS):self.panes.append((base,len(v)))
         for j in range(2,len(v)):
             if flip:self.idx.extend((base,base+j,base+j-1))
             else:self.idx.extend((base,base+j-1,base+j))
@@ -187,10 +189,27 @@ def smooth(m):
                 for i in members:c[4*i+ch]=mean
     m.n=out
 
+def panes(m):
+    """Panes carry their own 0-1 coordinates (u right, v down) for the interior,
+    curtains and glazing bead drawn by the paint shader. Arch fans and other
+    non-rectangles get one interior point."""
+    for base,n in getattr(m,'panes',[]):
+        us=[m.uv[2*(base+i)] for i in range(n)];vs=[m.uv[2*(base+i)+1] for i in range(n)]
+        if n==4 and max(us)-min(us)>1e-5 and max(vs)-min(vs)>1e-5:
+            lo_u,hi_u,lo_v,hi_v=min(us),max(us),min(vs),max(vs)
+            for i in range(n):
+                m.uv[2*(base+i)]=(us[i]-lo_u)/(hi_u-lo_u)
+                m.uv[2*(base+i)+1]=(vs[i]-lo_v)/(hi_v-lo_v)
+        else:
+            for i in range(n):m.uv[2*(base+i)]=.5;m.uv[2*(base+i)+1]=.35
+    m.panes=[]
+
 def glb(path,meshes):
     # The national chart is an engraved relief with its own shading rules.
     if path!='region_W':
-        for m in meshes:smooth(m)
+        for m in meshes:
+            smooth(m)
+            panes(m)
     data=bytearray()
     g={'asset':{'version':'2.0','generator':'Tianmu / Forge'},'scene':0,'scenes':[{'nodes':[]}],
        'nodes':[],'meshes':[],'accessors':[],'bufferViews':[],'buffers':[]}

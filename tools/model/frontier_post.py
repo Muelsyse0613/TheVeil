@@ -9,10 +9,12 @@ LIVERY='6e2720'
 SILL='bda580'
 SHADE='424746'
 
-def horse(m,seed,c):
+def horse(m,seed,c,gait=False):
     """Resting draught horse. Sections sampled on the spine give a full barrel,
     divided flank, withers and narrower poll/jaw. A standing leg is not the
     same silhouette at hip, hock, fetlock and shoe.
+    With gait, each leg carries its own motion tag (9, 10 fore; 11, 12 hind)
+    for the walking stride in carts.gdshader.
     """
     rng=random.Random(seed)
     def loft(sections,base):
@@ -62,13 +64,15 @@ def horse(m,seed,c):
                      (-.411,.282,.126,.036),(-.399+lean,.124,.139,.024),(-.391+lean,.088,.136,.031),
                      (-.353+lean,.043,.132,.024)]
             skin=coat
-            for j,(a,b) in enumerate(zip(pts,pts[1:])):
-                if j==2:skin=dark
-                if j==4 and (seed+side)%3==0:skin='b69574'
-                m.rod((a[0],a[1],a[2]*side),(b[0],b[1],b[2]*side),a[-1],skin,PLAIN,6,b[-1])
-            x,y,z,r=pts[-1]
-            m.cyl(x+.009,0,side*z,.046,.041,dark,PLAIN,7,.033)
-            m.cyl(x+.009,.0,side*z,.047,.01,'272422',IRONWORK,7)
+            tag=(9 if fore else 11)+(side>0) if gait else 0
+            with m.motion(tag):
+                for j,(a,b) in enumerate(zip(pts,pts[1:])):
+                    if j==2:skin=dark
+                    if j==4 and (seed+side)%3==0:skin='b69574'
+                    m.rod((a[0],a[1],a[2]*side),(b[0],b[1],b[2]*side),a[-1],skin,PLAIN,6,b[-1])
+                x,y,z,r=pts[-1]
+                m.cyl(x+.009,0,side*z,.046,.041,dark,PLAIN,7,.033)
+                m.cyl(x+.009,.0,side*z,.047,.01,'272422',IRONWORK,7)
         # Leather reins, blinkers and the small brass bridle boss.
         m.rod((.427,.991,.039*side),(.415,1.123,.069*side),.033,dark,PLAIN,6,.004)
         m.rod((.482,.958,.067*side),(.482,.958,.094*side),.016,'120f0e',PLAIN,7)
@@ -85,10 +89,11 @@ def horse(m,seed,c):
         t=.139+.273*u
         h=.857+.195*u
         m.rod((t,h,0),(t-.103,h-.091,.101),.038,'362723',PLAIN,6,.009)
+    loops=8 if gait else 14
     for x,ry,rz,h in ((-.194,.18,.172,.608),(.133,.231,.198,.63),(.573,.076,.074,.852)):
-        for j in range(14):
-            t=j*TAU/14
-            b=t+TAU/14
+        for j in range(loops):
+            t=j*TAU/loops
+            b=t+TAU/loops
             def pt(a):
                 return (x+(.037*cos(a) if x>.5 else -.038*cos(a)),h+ry*cos(a),rz*sin(a))
             m.beam(pt(t),pt(b),.017,'362b23',TIMBER,.027)

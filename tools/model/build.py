@@ -19,6 +19,9 @@ def common():
     all_meshes.extend(passland.library())
     all_meshes.extend(north.library())
     all_meshes.extend(exchange.library())
+    import yards, carts
+    all_meshes.extend(yards.library())
+    all_meshes.extend(carts.library())
     (OUT.parent/'shaders'/'rolling.gdshaderinc').write_text(railway.ROLLING_GLSL)
     by_name={m.name:m for m in all_meshes}
     glb('works',list(by_name.values()))

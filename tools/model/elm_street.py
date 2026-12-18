@@ -16,6 +16,7 @@ def trail(m,path,width,seed=30,cobbled=False):
     """Widened dirt and darker wheel beds, following each terrace in profile."""
     rng=random.Random(seed)
     last=None
+    centre=[]
     for i,(x,z) in enumerate(path):
         A=path[max(0,i-1)]
         B=path[min(len(path)-1,i+1)]
@@ -46,6 +47,15 @@ def trail(m,path,width,seed=30,cobbled=False):
                 s=rng.uniform(.027,.073)
                 m.cyl(q[0],q[1]-.022,q[2],s,.021+s*.4,tint('8e806d',rng.uniform(.77,1.2)),STONE,5,s*.69)
         last=row
+        centre.append(point(0.))
+    return centre
+
+def log(p,tag,centre,width,main=0):
+    """Cart route along a trail, for scenes/regions/traffic.gd."""
+    line=[round(width,3),main]
+    for x,y,z in centre[::2]+([centre[-1]] if len(centre)%2==0 else []):
+        line.extend((round(x,3),round(y,3),round(z,3)))
+    p.props.setdefault('roads',{}).setdefault(tag,[]).append(line)
 
 def steps(m,x,y,z,w,rise,depth,count,lower=False):
     # Start at bottom of flight and climb towards -Z.
@@ -68,11 +78,11 @@ def steps(m,x,y,z,w,rise,depth,count,lower=False):
 def streets(p):
     m=p.m
     # A path from the old ferry to the inland road predates the settlement.
-    trail(m,[(i*.36,-.12+.14*sin(i*.21)) for i in range(-57,100)],1.07,17)
-    trail(m,[(-16.83-.14*sin(i*.361),.03-i*.266) for i in range(101)],1.07,21)
+    log(p,'',trail(m,[(i*.36,-.12+.14*sin(i*.21)) for i in range(-57,100)],1.07,17),1.07,1)
+    log(p,'',trail(m,[(-16.83-.14*sin(i*.361),.03-i*.266) for i in range(101)],1.07,21),1.07)
     trail(m,[(-.68-.22*sin(i*.38),5.5-i*.251) for i in range(47)],1.18,19)
-    trail(m,[(i*.389,-12.42+.31*sin(i*.221)) for i in range(-91,3)],.89,25)
-    trail(m,[(16.96+.157*sin(i*.324),.15-i*.289) for i in range(94)],.84,28)
+    log(p,'',trail(m,[(i*.389,-12.42+.31*sin(i*.221)) for i in range(-91,3)],.89,25),.89)
+    log(p,'',trail(m,[(16.96+.157*sin(i*.324),.15-i*.289) for i in range(94)],.84,28),.84)
     for x,z,a,hh in [(-17.52,-1.06,.19,1.3),(-16.25,-11.6,-.17,.76),(-1.69,-2.08,.8,.86),
                      (1.32,.45,.2,1.24),(16.24,-1.13,.91,.74),(26.,-.94,0.,.68),(-10.1,-12.,1.1,1.2)]:
         y=terrain_height(x,z)
@@ -97,14 +107,14 @@ def streets(p):
     g='done_town'
     m=p.frame(g)
     trail(m,[(i*.361,-.132) for i in range(-61,82)],1.26,33,True)
-    trail(m,[(i*.341,-3.281) for i in range(-82,85)],.96,30,True)
+    log(p,g,trail(m,[(i*.341,-3.281) for i in range(-82,85)],.96,30,True),.96)
     for x in [-16.98,-5.93,5.09,16.97]:
         trail(m,[(x,.26-i*.226) for i in range(51)],.84,35,True)
     uphill='bay_upper_lane'
     lane=p.new('bay_hill')
     p.put('bay_hill',0.,0.,0.,0.,1.,uphill)
     trail(lane,[(i*.328,-11.16) for i in range(-85,89)],.91,31,True)
-    trail(lane,[(i*.335,-14.614) for i in range(-83,85)],1.18,38,True)
+    log(p,uphill,trail(lane,[(i*.335,-14.614) for i in range(-83,85)],1.18,38,True),1.18)
     for x in [-16.98,16.97]:
         trail(lane,[(x,.26-i*.226) for i in range(50,69)],.93,35,True)
     for x in [.036,11.984,-10.947]:

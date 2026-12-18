@@ -2,7 +2,8 @@ extends SceneTree
 ## Art review rig. Captures districts without the HUD at fixed light, season
 ## and lens so that model and material passes can be compared frame by frame.
 ## godot --path . --resolution 1440x900 --script res://tools/lookdev.gd -- --out=res://.work/south/lookdev/base A F:12:night C:7:day:16
-## Each shot is REGION[:calendar month[:day|dusk|night|dawn[:span[:angle]]]].
+## Each shot is REGION[:calendar month[:day|dusk|night|dawn[:span[:angle[:x:z]]]]].
+## --busy captures streets at full freight and population.
 var main
 var out="res://.work/south/lookdev/latest"
 
@@ -64,16 +65,29 @@ func run():
 		main.switch_scene(id,false,true)
 		if part.size()>3:main.span=float(part[3])
 		if part.size()>4:main.angle=float(part[4])
+		if part.size()>6:main.pivot=Vector3(float(part[5]),main.pivot.y,float(part[6]))
 		main.hud.visible=false
+		# --busy shows a district at full freight and a large population.
+		if "--busy" in OS.get_cmdline_user_args() and main.district.traffic:
+			main.district.traffic.public.merge({"freight":40,"people":20},true)
 		main.update_camera()
 		main.air(0.,true)
 		await frames(24)
 		main.air(.016,true)
-		RenderingServer.force_draw(false)
-		await frames(2)
-		var image=root.get_texture().get_image()
-		var name=spec.replace(":","_")
-		image.save_png(out.path_join(name+".png"))
-		print("LOOKDEV ",name," draws=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
-			" prims=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		# --time=a,b,... captures the shot again at each street clock second.
+		var clocks=[-1.]
+		for opt in OS.get_cmdline_user_args():
+			if opt.begins_with("--time="):clocks=Array(opt.trim_prefix("--time=").split(",")).map(func(t):return float(t))
+		for clock in clocks:
+			var name=spec.replace(":","_")
+			if clock>=0. and main.district.traffic:
+				main.district.traffic.elapsed=clock
+				main.district.traffic.animate(0.,(main.game.s.day-1.+main.game.s.part)/main.game.c.calendar.days,0.)
+				name+="_t%d"%int(clock)
+			RenderingServer.force_draw(false)
+			await frames(2)
+			var image=root.get_texture().get_image()
+			image.save_png(out.path_join(name+".png"))
+			print("LOOKDEV ",name," draws=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				" prims=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	quit(0)
