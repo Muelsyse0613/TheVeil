@@ -98,6 +98,20 @@ func _annex(id: String):
 				if group in old and old[group] is Array:old[group].append_array(data[group])
 				else:old[group]=data[group]
 
+## Back yards baked by tools/wear.gd. They join the same build group as their
+## house, so a yard appears only when its terrace stands.
+func _yards(id: String):
+	var filename="res://art/models/yards_"+id+".json"
+	if not FileAccess.file_exists(filename):return
+	var yards=JSON.parse_string(FileAccess.get_file_as_string(filename))
+	for tag in yards.instances:
+		var group=layout.instances.get_or_add(tag,{})
+		for key in yards.instances[tag]:
+			if key in meshes:group.get_or_add(key,[]).append_array(yards.instances[tag][key])
+	layout.props["pavements"]=yards.get("walks",{})
+	# Cart roads cleared of buildings and water by the same bake.
+	if yards.has("roads"):layout.props["cart_roads"]=yards.roads
+
 func setup(id: String) -> void:
 	region = id
 	vegetation.shader=preload("res://art/shaders/foliage.gdshader")
@@ -114,6 +128,18 @@ func setup(id: String) -> void:
 	_load_meshes(load("res://art/models/region_%s.glb" % id))
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://art/models/region_%s.json" % id))
 	if id in ["A","B","C","D"]:_annex(id)
+	_yards(id)
+	var wear_map="res://art/surfaces/wear_%s.png"%id
+	if ResourceLoader.exists(wear_map):
+		var box:AABB=meshes["site"].get_aabb()
+		paint.set_shader_parameter("wear",load(wear_map))
+		paint.set_shader_parameter("wear_rect",Vector4(box.position.x,box.position.z,box.size.x,box.size.z))
+		paint.set_shader_parameter("has_wear",true)
+	# Red dust and dry grass on the sandstone of Chiyantai. Elsewhere the
+	# shader defaults give brown earth verges and moss on rock ledges.
+	if id=="K":
+		paint.set_shader_parameter("verge_tint",Vector3(.30,.135,.082))
+		paint.set_shader_parameter("ledge_tint",Vector3(.19,.155,.062))
 	_item("site",self,Vector3.ZERO)
 	for tag in layout.instances:
 		var group := Node3D.new()
@@ -167,6 +193,8 @@ func setup(id: String) -> void:
 	add_child(world)
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("38636e")
+	# A flat ambient colour. The paint and foliage shaders add a hemispheric
+	# fill on top (atmosphere.gd), which costs far less than sampling a sky.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("829eb8")
 	env.ambient_light_energy = .61

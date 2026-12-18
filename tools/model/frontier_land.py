@@ -291,8 +291,13 @@ class Frontier(Place):
                             m.uv.extend(uv)
                             m.mat.extend((.0,mat/32))
                         m.idx.append(lut[key])
+        roads=self.props.setdefault('roads',{}).setdefault('',[])
         for path_id,(pts,width,main,col,mat) in enumerate(self.paths):
-            self.lane(self.m,pts,width,main,col,mat,.029+.006*(path_id%4))
+            level=.029+.006*(path_id%4)
+            self.lane(self.m,pts,width,main,col,mat,level)
+            line=[round(width,3),int(main)]
+            for x,y,z in pts:line.extend((round(x,3),round(self.sample(x,z)+level+.034,3),round(z,3)))
+            roads.append(line)
 
     def sample(self,x,z):
         """Ground triangle ray intersection. The exact baked surface, not a

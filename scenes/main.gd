@@ -243,11 +243,13 @@ func refresh():
 		if "djx" in game.s.links:built.de=true
 	if view=="G" and not built.has("bridge") and game.s.pontoons.get("gd",0)>=game.s.month:built.temp=true
 	var planned=false
+	var freight=0
 	for line in hud.report.net.values():
 		if view in [line.a,line.b] and line.mode=="rail" and line.sent:planned=true
+		if view in [line.a,line.b]:freight+=line.get("sent",0)
 	if view=="D" and not (built.has("ad") and built.has("de")):planned=false
 	var idle=hud.report.regions.has(view) and hud.report.regions[view].stopped>0
-	district.refresh({"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice})
+	district.refresh({"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice,"people":info.pop,"freight":freight})
 	if district.traffic:district.traffic.animate(0.,(game.s.day-1.+game.s.part)/game.c.calendar.days,game.speed)
 
 func on_month(report):

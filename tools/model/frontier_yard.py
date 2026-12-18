@@ -398,7 +398,7 @@ def supply(p,key,x,y,z,rot=0,s=1.,apron=1.8,eaves=None):
 
 def red_crag(i):
     import botany
-    m=botany.crag(i)
+    m=botany.crag(i,True)
     m.name='fr_shale'+str(i)
     for j in range(len(m.c)//4):
         m.c[j*4]=min(255,int(m.c[j*4]*1.33))

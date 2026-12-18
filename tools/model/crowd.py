@@ -1,8 +1,10 @@
 """Travellers, clerks, dock hands. Nonuniform adult proportions for the district scale."""
 from forge import *
 
-def person(i):
-    m=Mesh('folk%d'%i)
+def person(i,m=None,pulling=False):
+    """With a mesh, the figure is added to it (a carter). Pulling keeps the
+    arms still at the shafts instead of swinging them."""
+    m=m or Mesh('folk%d'%i)
     coat=['384b52','64412f','435447','604046','474956','353f45','574939','405765'][i]
     trousers=['242934','453f3a','332b24'][i%3]
     face=['d3a579','a8734f','bd8f6e','dfb08b'][i%4]
@@ -17,7 +19,7 @@ def person(i):
             m.rod((0,.235,z),(0,.055,z),.045,trousers,0,7,.034)
             m.rod((0,.112,z),(0,.037,z),.04,'31281f',0,7,.036)
             m.box(.022,.029,z,.134,.055,.079,'342a20')
-        with m.motion(5 if side<0 else 6):
+        with m.motion(0 if pulling else (5 if side<0 else 6)):
             m.rod((0,.635,z*2.3),(-.015,.484,z*2.42),.048,coat,0,7,.039)
             m.rod((-.015,.493,z*2.42),(.045,.366,z*2.5),.043,coat,0,7,.037)
             m.cyl(.046,.325,z*2.5,.031,.055,face,0,6)

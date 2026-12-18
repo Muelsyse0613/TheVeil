@@ -1,5 +1,6 @@
 """Branch meshes, deciduous crowns, reeds, boulders and forest undergrowth."""
 from forge import *
+from functools import reduce
 
 def card(m,root,tip,side,width,c,tile,bend=.15,shade=.51):
     # A creased leaf spray, with a high centre rib and downward curled outer tips.
@@ -87,23 +88,62 @@ def weeds(i):
              tint(['87915d','ad9358','5a6f42','765637'][i],rng.uniform(.73,1.14)),2 if i<2 else 3,.12)
     return m
 
-def crag(i):
-    m=Mesh('crag'+str(i))
-    rng=random.Random(2090+i)
-    count=9
-    levels=[]
-    for y,r in [(-.33,.92),(.29,1.),(.68,.82),(.93,.53)]:
-        ring=[]
-        for k in range(count):
-            a=TAU*(k+rng.uniform(-.19,.19))/count
-            f=r*rng.uniform(.89,1.19)
-            ring.append((cos(a)*f-y*.15,y+rng.uniform(-.147,.147),.77*f*sin(a)+y*.23))
-        levels.append(ring)
-    for low,high in zip(levels,levels[1:]):
-        for j in range(count):
-            for pts in [(low[j-1],low[j],high[j]),(high[j],high[j-1],low[j-1])]:
-                m.face(pts,tint('88847a',rng.uniform(.58,1.18)),ROCK,(low[j][0],.51,low[j][2]))
-    for j in range(count):m.face([levels[-1][j-1],levels[-1][j],(0,1.07,.1)],'858279',ROCK,Y)
+def _hull(planes):
+    """Corners and faces of the convex block inside the half-spaces n.x <= d."""
+    def solve(a,b,c):
+        (n1,d1),(n2,d2),(n3,d3)=a,b,c
+        det=dot(n1,cross(n2,n3))
+        if abs(det)<1e-7:return None
+        return scale(add(add(scale(cross(n2,n3),d1),scale(cross(n3,n1),d2)),scale(cross(n1,n2),d3)),1/det)
+    corners=[]
+    for i in range(len(planes)):
+        for j in range(i+1,len(planes)):
+            for k in range(j+1,len(planes)):
+                p=solve(planes[i],planes[j],planes[k])
+                if p is None or any(dot(n,p)>d+1e-6 for n,d in planes):continue
+                if all(dot(sub(p,q),sub(p,q))>1e-10 for q in corners):corners.append(p)
+    faces=[]
+    for n,d in planes:
+        on=[p for p in corners if abs(dot(n,p)-d)<1e-5]
+        if len(on)<3:faces.append(None);continue
+        mid=scale(reduce(add,on),1/len(on))
+        u=unit(sub(on[0],mid));w=cross(n,u)
+        faces.append(sorted(on,key=lambda p:atan2(dot(sub(p,mid),w),dot(sub(p,mid),u))))
+    return faces
+
+def crag(i,tabular=False):
+    """A cleaved boulder. Two joint families, chamfer cuts and a weathered top
+    bound one convex block about 2 x 1.4 x 1.4 m. Hard facets read as split
+    stone, under 56 triangles like the earlier rounded block."""
+    m=Mesh(('slab' if tabular else 'crag')+str(i))
+    m.flat=True
+    rng=random.Random(2090+i+(500 if tabular else 0))
+    centre=(0,.37,0)
+    radii=(1.02*rng.uniform(.92,1.12),.7*(.78 if tabular else 1.),.78*rng.uniform(.9,1.12))
+    def support(n,k=1.):
+        h=sqrt(sum((r*c)**2 for r,c in zip(radii,n)))
+        return dot(n,centre)+h*k
+    planes=[((0,-1,0),.33)]
+    top=unit((rng.uniform(-.12,.12),1,rng.uniform(-.12,.12))) if not tabular else Y
+    planes.append((top,support(top,rng.uniform(.82,.93) if not tabular else .86)))
+    for family in range(2):
+        a=rng.uniform(0,pi)+family*rng.uniform(1.1,1.9)
+        tilt=rng.uniform(-.35,.35) if not tabular else rng.uniform(-.08,.08)
+        n=unit((cos(a),tilt,sin(a)))
+        for side in (1,-1):planes.append((scale(n,side),support(scale(n,side),rng.uniform(.8,.97))))
+    for k in range(10 if not tabular else 8):
+        a=rng.uniform(0,TAU)
+        y=rng.uniform(-.25,.8) if not tabular else rng.choice([rng.uniform(-.15,.15),rng.uniform(.55,.8)])
+        n=unit((cos(a),y,sin(a)))
+        planes.append((n,support(n,rng.uniform(.84,.99))))
+    faces=_hull(planes)
+    lean=(-.15,.23)
+    def sheared(p):return (p[0]+lean[0]*p[1],p[1],p[2]+lean[1]*p[1])
+    for (n,d),poly in zip(planes,faces):
+        if poly is None or n[1]<-.9:continue
+        poly=[sheared(p) for p in poly]
+        shade=rng.uniform(.74,1.1)*(.82 if n[1]<-.2 else 1.)
+        m.face(poly,tint('88847a',shade),ROCK,n)
     return m
 
 def forest_library():

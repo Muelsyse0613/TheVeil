@@ -25,18 +25,28 @@ float z(vec2 p){
 	return (1.-textureLod(depth_map,p,0.).r)*far_clip;
 }
 
-float occlusion(vec2 s,vec2 step_uv,float d){
+uniform float ground_shade=.5;
+uniform float edge_light=.5;
+
+vec3 surface_normal(vec2 s,vec2 step_uv,float d,out vec4 taps){
+	taps=vec4(z(s-vec2(step_uv.x,0.)),z(s+vec2(step_uv.x,0.)),z(s-vec2(0.,step_uv.y)),z(s+vec2(0.,step_uv.y)));
 	// View-space normal using the shorter of opposite depth differences.
-	float l=d-z(s-vec2(step_uv.x,0.)),r=z(s+vec2(step_uv.x,0.))-d;
-	float t=d-z(s-vec2(0.,step_uv.y)),b=z(s+vec2(0.,step_uv.y))-d;
+	float l=d-taps.x,r=taps.y-d;
+	float t=d-taps.z,b=taps.w-d;
 	float m=step_uv.y*span;
-	vec3 n=normalize(vec3(abs(l)<abs(r)?l:r,abs(t)<abs(b)?t:b,m));
-	float phi=6.283185*fract(52.982*fract(dot(floor(s/step_uv),vec2(.06711056,.00583715))));
+	return normalize(vec3(abs(l)<abs(r)?l:r,abs(t)<abs(b)?t:b,m));
+}
+
+// Horizon-style obscurance over a world radius. The fine ring finds contact
+// under crates and lamp feet. The broad ring darkens ground and wall bases
+// over a few metres so buildings settle into their lots.
+float obscurance(vec2 s,vec2 step_uv,float d,vec3 n,float rad,int count,float seed){
+	float m=step_uv.y*span;
+	float phi=6.283185*fract(seed+52.982*fract(dot(floor(s/step_uv),vec2(.06711056,.00583715))));
 	vec2 dir=vec2(cos(phi),sin(phi));
 	float ao=0.;
-	float rad=chart>.5?1.83:1.06;
-	for(int i=0;i<18;i++){
-		float f=(float(i)+.8)/18.;
+	for(int i=0;i<count;i++){
+		float f=(float(i)+.8)/float(count);
 		vec2 off=dir*(1.45+f*f*rad/m);
 		vec2 uv=s+round(off)*step_uv;
 		vec3 v=vec3(round(off)*m,d-z(uv));
@@ -45,17 +55,43 @@ float occlusion(vec2 s,vec2 step_uv,float d){
 		ao+=max(0.,(dot(n,v)-.007)/max(len,.001)-.07)*atten;
 		dir=mat2(vec2(-.73737,.67549),vec2(-.67549,-.73737))*dir;
 	}
-	return min(.78,ao*(2.8/18.));
+	return ao*(2.8/float(count));
 }
+
+// Depth curvature over one pixel. Convex arrises (box corners, eaves,
+// copings) catch a little light as a real bevel would, re-entrant corners
+// darken. Shares the four taps already fetched for the surface normal.
+float curvature(float l,float r,float t,float b,float d,float m){
+	float k=(l+r+t+b-4.*d)/m;
+	// True depth breaks (a roof over a street) are silhouettes, not bevels.
+	return k*(1.-smoothstep(.9,2.2,abs(k)));
+}
+
 void fragment(){
 	vec2 uv=SCREEN_UV;
 	vec2 duv=1./VIEWPORT_SIZE;
 	float d=z(uv);
 	vec3 col=textureLod(scene,uv,0.).rgb;
-	float ao=contact>0.?occlusion(uv,duv,d)*contact:0.;
+	float ao=0.;
+	if(contact>0.){
+		vec4 taps;
+		vec3 n=surface_normal(uv,duv,d,taps);
+		// Twelve taps in districts; the chart keeps eighteen for its engraving.
+		float fine=obscurance(uv,duv,d,n,chart>.5?1.83:1.06,chart>.5?18:12,0.);
+		float wide=chart>.5?0.:obscurance(uv,duv,d,n,3.4,5,.37);
+		ao=min(.78,fine+wide*ground_shade)*contact;
+		if(chart<.5){
+			float k=curvature(taps.x,taps.y,taps.z,taps.w,d,duv.y*span*1.6);
+			float lift=clamp(k,-.6,.6)*edge_light*contact;
+			col*=1.+lift*(lift>0.?.55:.8);
+		}
+	}
 	col*=vec3(1.)-ao*vec3(1.,.96,.89);
 	float light=dot(col,vec3(.24,.64,.12));
-	col=mix(vec3(light),col,.79-haze*.13);
+	// The chart keeps its engraved grade. Districts keep a little more colour
+	// and a slight toe and shoulder around mid grey for local separation.
+	col=mix(vec3(light),col,chart>.5?.79-haze*.13:.80-haze*.13);
+	if(chart<.5)col=mix(col,col*col*(3.-2.*clamp(col,0.,1.)),.06*(1.-haze*.6));
 	col*=mix(vec3(.72,.96,1.21),vec3(1.04,1.00,.985),smoothstep(.003,.3,light));
 	vec2 edge_pos=uv-.5;
 	vec3 world=(INV_VIEW_MATRIX*vec4(edge_pos*vec2(VIEWPORT_SIZE.x/VIEWPORT_SIZE.y,-1.)*span,-(d+.05*(1.-d/far_clip)),1.)).xyz;
