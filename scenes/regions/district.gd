@@ -24,6 +24,11 @@ var landmark_groups={}
 var visible_projects={}
 var site_jobs=[]
 var ferry
+var plots={}
+var lots={}
+var preview={}
+var land=preload("res://scenes/regions/land03.gd").new()
+var quarters
 
 func _load_meshes(scene: PackedScene) -> void:
 	var source = scene.instantiate()
@@ -112,7 +117,7 @@ func _yards(id: String):
 	# Cart roads cleared of buildings and water by the same bake.
 	if yards.has("roads"):layout.props["cart_roads"]=yards.roads
 
-func setup(id: String) -> void:
+func setup(id: String,survey: Dictionary={}) -> void:
 	region = id
 	vegetation.shader=preload("res://art/shaders/foliage.gdshader")
 	vegetation.set_shader_parameter("growth",preload("res://art/surfaces/growth.png"))
@@ -129,6 +134,10 @@ func setup(id: String) -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://art/models/region_%s.json" % id))
 	if id in ["A","B","C","D"]:_annex(id)
 	_yards(id)
+	plots=survey
+	if not plots and id in ["A","B","C","F","K"]:
+		plots=JSON.parse_string(FileAccess.get_file_as_string("res://data/parcels.json")).get(id,{})
+	land.setup(self,plots)
 	var wear_map="res://art/surfaces/wear_%s.png"%id
 	if ResourceLoader.exists(wear_map):
 		var box:AABB=meshes["site"].get_aabb()
@@ -227,6 +236,10 @@ func prepare_air() -> void:
 	traffic=preload("res://scenes/regions/traffic.gd").new()
 	add_child(traffic)
 	traffic.setup(self)
+	if plots and ResourceLoader.exists("res://scenes/regions/quarters.gd"):
+		quarters=load("res://scenes/regions/quarters.gd").new()
+		quarters.setup(self,plots)
+		show_lots(preview)
 	if region=="F" and ResourceLoader.exists("res://scenes/regions/elm_river.gd"):
 		ferry=load("res://scenes/regions/elm_river.gd").new()
 		add_child(ferry)
@@ -237,7 +250,7 @@ func allows(key: String) -> bool:
 		return key in visible_projects or key in site_jobs
 	if (region in ["I","L","M"] and key=="station") or (region=="H" and key=="farm") or (region=="K" and key=="mine"):return true
 	if key in ["town","ferry","bridge","observatory","camp"] or layout.props.get("landmarks",{}).has(key):return true
-	if key.begins_with("block"):return key in visible_projects or key in site_jobs
+	if key.begins_with("block"):return false
 	if region in ["A","B","C","D"] and key not in ["bunker","granary"]:return true
 	return not groups.has("done_"+key) or key in visible_projects or key in site_jobs
 
@@ -251,8 +264,6 @@ func refresh(public: Dictionary) -> void:
 		if not stage in ["lot","old","work","done"]:continue
 		var key=tag.get_slice("_",1)
 		var done=public.finished.has(key)
-		if tag.get_slice_count("_")>2 and key.begins_with("block") and stage=="done":
-			done=public.finished.get(key,"")==tag.get_slice("_",2)
 		var working=key in public.jobs
 		match stage:
 			"lot":groups[tag].visible=not working and not done
@@ -260,7 +271,55 @@ func refresh(public: Dictionary) -> void:
 			"work":groups[tag].visible=working
 			"done":groups[tag].visible=done
 	if ferry:ferry.apply_traffic(public.frozen,public.finished.has("ferry"),public.get("idle",false))
+	lots=public.get("lots",{})
+	show_lots(preview)
 	if atmosphere:atmosphere.update_lights()
+
+func show_lots(draft: Dictionary) -> void:
+	preview={}
+	if not plots:return
+	var occupied={}
+	for id in lots:
+		if lots[id].state in ["work","stalled","built"]:occupied[id]=true
+	for id in draft:
+		if id in plots and not occupied.has(id) and lots.get(id,{}).get("state","")!="reserved":
+			preview[id]=draft[id]
+			occupied[id]=true
+	land.refresh(occupied)
+	if quarters:quarters.refresh(lots,preview)
+
+func plot_point(id:String)->Vector3:
+	var p=plots[id]
+	return Vector3(p.x,p.y,p.z)
+
+func outline(id:String,camera:Camera3D)->PackedVector2Array:
+	var p=plots[id]
+	var poly=PackedVector2Array()
+	for i in p.polygon.size():
+		var corner=p.polygon[i]
+		var height=p.heights[i] if p.has("heights") else p.y
+		poly.append(camera.unproject_position(Vector3(corner[0],height+.03,corner[1])))
+	return poly
+
+func parcel_at(screen:Vector2,camera:Camera3D,roofs:=true)->String:
+	if not plots:return ""
+	var winner=""
+	var dist=INF
+	if roofs and quarters:
+		var origin=camera.project_ray_origin(screen)
+		var ray=camera.project_ray_normal(screen)
+		for id in lots:
+			if lots[id].state not in ["work","stalled","built"]:continue
+			var box:AABB=quarters.bounds(id)
+			if not box.has_volume():continue
+			var hit=box.intersects_ray(origin,ray)
+			if hit!=null and origin.distance_to(hit)<dist:
+				dist=origin.distance_to(hit)
+				winner=id
+	if winner:return winner
+	for id in plots:
+		if Geometry2D.is_point_in_polygon(screen,outline(id,camera)):return id
+	return ""
 
 func _sign(text: String, point: Vector3, angle: float, w: float, parent=null):
 	var l=Label3D.new()

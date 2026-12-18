@@ -2,9 +2,9 @@ extends RefCounted
 ## The main file and its previous generation are independent of other scenarios.
 ## Reads never rename anything. Only a verified new save can replace an old one.
 const Game=preload("res://sim/game.gd")
-const FORMAT=2
+const FORMAT=3
 const BAD="存档内容损坏，原文件已保留。"
-const OLD="存档版本与本版不兼容，原文件已保留。"
+const OLD="此存档不属于 0.3 版。请用原版本打开，文件已保留。"
 const EMPTY="暂无存档"
 const BLOCKED="存档室无法访问文件，请检查目录权限和可用空间。"
 const FAILED="写入校验失败，原存档已保留。"
@@ -23,9 +23,9 @@ func _init(path: String="user://"):
 
 func _legacy_dir()->bool:
 	var absolute=ProjectSettings.globalize_path(folder).simplify_path().trim_suffix("/")
-	if "northline" in absolute.to_lower().split("/"):return true
+	if "northline" in absolute.to_lower().split("/") or "southshore" in absolute.to_lower().split("/"):return true
 	var parent=DirAccess.open(absolute.get_base_dir())
-	return parent!=null and parent.is_link(absolute.get_file()) and "northline" in parent.read_link(absolute.get_file()).to_lower().split("/")
+	return parent!=null and parent.is_link(absolute.get_file()) and parent.read_link(absolute.get_file()).trim_suffix("/").get_file().to_lower() in ["northline","southshore"]
 
 func path_of(slot: String) -> String:
 	return folder.path_join(slot+".json")

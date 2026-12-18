@@ -58,7 +58,7 @@ static func active_assets(u):
 		var box=Rect2(x,y,w,step)
 		var hover=u.hit(box,"projects/"+k)
 		if k==current:mark(u,box,H.GILT)
-		var cells=[info.name,str(a.pop*100) if is_owned else "—","%d 镑"%local.tax if is_owned else "—",words,school]
+		var cells=[info.name,str(a.pop) if is_owned else "—","%d 镑"%local.tax if is_owned else "—",words,school]
 		var event_color=H.RUST if status.get("stall","") else H.COOL if status else H.MIST
 		var colors=[accent,H.WHITE,H.WHITE,event_color,H.GILT if a.city else H.MIST]
 		var details=step>=72.
@@ -108,7 +108,7 @@ static func portrait(u,r,k):
 	if a.city:
 		var jobs=Towns.employment(u.c,a)
 		var homes=Towns.room(u.c,a)
-		H.prose(u,Vector2(x,y),w,"可住 %d 人，现有岗位 %d 个。已扩建 %d 处街区。"%[homes*100,jobs*100,a.blocks.size()-a.blocks.count("")],17,H.WHITE)
+		H.prose(u,Vector2(x,y),w,"可住 %d 人，现有岗位 %d 个。已扩建 %d 处街区。"%[homes,jobs,a.lots.size()],17,H.WHITE)
 	else:
 		H.prose(u,Vector2(x,y),w,info.get("note",info.hint),17,H.WHITE,null,3)
 	y=r.end.y-174.
@@ -118,7 +118,7 @@ static func portrait(u,r,k):
 		H.link(u,Rect2(x+w*.5,y+5,w*.5,49),"supply/"+k,"市场与库存")
 	elif a.owned:H.link(u,Rect2(x,y+5,w,49),"supply/"+k,"市场与库存")
 	else:H.link(u,Rect2(x,y+5,w,49),"locate/"+k,"在大陆图上定位")
-	H.button(u,Rect2(x,y+62,w,48),"projects/"+k,"查阅地方工程")
+	H.button(u,Rect2(x,y+62,w,48),"survey/"+k if a.city else "projects/"+k,"营建    ·    前往选地" if a.city else "查阅地方工程")
 	H.link(u,Rect2(x,y+117,w,39),"visit/"+k,"前往"+info.name,false,16)
 
 static func line(u,r,offsets,words,header=false,colors=[]):

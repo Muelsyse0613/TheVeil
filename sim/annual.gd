@@ -26,7 +26,7 @@ static func settlement(s,year):
 		year.owned.append(k)
 		if land.city:year.cities.append(k)
 		year.people[k]=land.pop
-		year.blocks[k]=land.blocks.size()-land.blocks.count("")
+		year.blocks[k]=land.lots.size()
 	year.links=s.links.keys()
 	year.learned=s.learned.keys()
 

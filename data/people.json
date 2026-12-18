@@ -1,0 +1,11 @@
+{
+  "labor_percent":60, "off_sick_percent":5, "deployed":{"science":12,"army":80},
+  "willing":300, "monthly":100, "horizon":6, "customers":10000,
+  "lots":{
+    "house":{"homes":180,"west":{"homes":240}},
+    "market":{"need":70,"tax":2,"east":{"tax":4}},
+    "store":{"need":30,"capacity":3,"river":{"capacity":5}},
+    "workshop":{"need":140,"coal":2,"tax":4,"east":{"tax":6}},
+    "wing":{}
+  }
+}

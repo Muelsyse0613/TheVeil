@@ -206,7 +206,7 @@ func cart_level()->float:
 ## Who is out: more people in a bigger town, few after dark, fewer in winter.
 func crowd_level()->float:
 	var people: float=public.get("people",0)
-	var base=clampf(.32+people/16.,.32,1.) if people>0 else .45
+	var base=clampf(.32+people/32000.,.32,1.) if people>0 else .45
 	var night=zone.atmosphere.night if zone.atmosphere else 0.
 	var cold=zone.atmosphere.snow if zone.atmosphere else 0.
 	return base*(1.-.78*night)*(1.-.3*cold)

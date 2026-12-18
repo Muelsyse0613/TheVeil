@@ -1,12 +1,16 @@
 extends Node
 const ResearchDesk=preload("res://ui/academy.gd")
 const WindowFit=preload("res://scenes/window_fit.gd")
+const Parcels=preload("res://sim/parcels.gd")
+const Primer=preload("res://sim/primer.gd")
 const District = preload("res://scenes/regions/district.gd")
 const Game = preload("res://sim/game.gd")
 const Hud = preload("res://ui/hud.gd")
 const Archive=preload("res://sim/archive.gd")
 const Maps=preload("res://scenes/maps.gd")
 var game=Game.new()
+var practice={}
+var survey=preload("res://ui/survey.gd").new()
 var archive
 var muted=false
 var reflections=true
@@ -77,6 +81,8 @@ func _ready() -> void:
 	curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(hud)
 	hud.init(self)
+	add_child(survey)
+	survey.setup(self)
 	add_child(sound)
 	sound.setup(qa_mode and not "--listen" in OS.get_cmdline_user_args())
 	if not qa_mode:apply_options(archive.preferences())
@@ -85,11 +91,13 @@ func _ready() -> void:
 	game.settled.connect(on_month)
 	switch_scene("W",false)
 	get_viewport().size_changed.connect(update_camera)
+	if "--white-elm" in OS.get_cmdline_user_args():exercise(false)
 
 func save_pose() -> void:
 	if view:poses[view]={"x":pivot.x,"y":pivot.y,"z":pivot.z,"angle":angle,"span":span}
 
 func switch_scene(id: String, transition:=true,rebuild:=false):
+	if survey.active:survey.close(false)
 	if id!="W":
 		if not id in game.s.regions:return
 		if not game.s.regions[id].known:
@@ -114,7 +122,7 @@ func switch_scene(id: String, transition:=true,rebuild:=false):
 		if id!="W":
 			district=District.new()
 			add_child(district)
-			district.setup(id)
+			district.setup(id,game.c.parcels.get(id,{}))
 			district.optics.setup(camera,district,int(reflections))
 			district.prepare_air()
 			air(0.,true)
@@ -217,6 +225,7 @@ func update_camera() -> void:
 	camera.transform=Transform3D(rot,pivot+shift+rot.z*(114.0 if view=="W" else 82.0))
 	camera.size=span
 	district.optics.update()
+	if survey.active:survey.moved()
 	hud.queue_redraw()
 
 func refresh():
@@ -234,8 +243,6 @@ func refresh():
 	if info.city:built.town=true
 	if built.has("depot"):built.hub=true
 	if "depot" in jobs:jobs.append("hub")
-	for j in info.blocks.size():
-		if info.blocks[j]:built["block"+str(j)]=info.blocks[j]
 	if view=="D":
 		if info.known:built.survey=true
 		if game.s.plates or "D" in game.s.teams.science.cargo:built.plate=true
@@ -249,10 +256,15 @@ func refresh():
 		if view in [line.a,line.b]:freight+=line.get("sent",0)
 	if view=="D" and not (built.has("ad") and built.has("de")):planned=false
 	var idle=hud.report.regions.has(view) and hud.report.regions[view].stopped>0
-	district.refresh({"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice,"people":info.pop,"freight":freight})
+	district.refresh({"lots":Parcels.view(info),"staff_lots":hud.report.regions.get(view,{}).get("staff",{}).get("lots",{}),
+		"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice,"people":info.pop,"freight":freight})
+	if survey.active:survey.changed()
 	if district.traffic:district.traffic.animate(0.,(game.s.day-1.+game.s.part)/game.c.calendar.days,game.speed)
 
 func on_month(report):
+	if survey.active:
+		if game.s.result or game.notice:survey.close(false)
+		else:survey.month(report)
 	research_bookmark.clear()
 	selected_ledger=0
 	sound.events(game.s,true)
@@ -346,6 +358,9 @@ func load_here(slot: String):
 	if game.s.result:hud.show_page("ending")
 
 func new_game(seed_value):
+	if practice:
+		archive=practice.archive
+		practice={}
 	if not game.start(seed_value):
 		hud.tell("天幕编号应介于 1 与 2147483646 之间。")
 		return
@@ -477,6 +492,8 @@ func dispatch(action: String):
 		"scale":
 			if Archive.TEXT[int(arg)]!=hud.text_scale:sound.action("notch")
 	match id:
+		"exercise":exercise(arg=="return")
+		"survey":enter_survey(arg.get_slice("/",0),arg.get_slice("/",1))
 		"help":
 			if current_page=="help":
 				dispatch("close")
@@ -778,11 +795,20 @@ func zoom(factor: float,about:=Vector2(-1,-1)):
 		if about.x>=0.:
 			var shift=(about-h*.5+Vector2(0,6))*(before-span)/h.y
 			pivot+=Vector3(shift.x,0.,shift.y)
-	else:span=clampf(span*factor,12,62)
+	else:
+		var old=span
+		span=clampf(span*factor,9.,62.)
+		if about.x>=0.:
+			var offset=(about-hud.size*.5)*(old-span)/hud.size.y
+			pivot+=camera.basis.x*offset.x+camera.basis.z.slide(Vector3.UP).normalized()*offset.y/absf(camera.basis.z.y)
 	update_camera()
 
 func _input(event: InputEvent):
 	if leaving:
+		get_viewport().set_input_as_handled()
+		return
+	if survey.active:
+		survey.handle(event)
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:
@@ -810,6 +836,9 @@ func _input(event: InputEvent):
 					hud.panel.hover=""
 					dispatch(ResearchDesk.move(hud.panel,event.keycode))
 				elif not hud.panel.turn_page(-1 if event.keycode in [KEY_LEFT,KEY_UP] else 1):return
+			KEY_B:
+				if view!="W" and game.s.regions[view].city:enter_survey(view)
+				else:dispatch("build")
 			KEY_SPACE:dispatch("pause")
 			KEY_TAB:dispatch("close" if hud.panel.wide else "map")
 			KEY_ESCAPE:
@@ -859,6 +888,7 @@ func _input(event: InputEvent):
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if survey.active:return
 	if hud.modal or (hud.panel.wide and hud.visible):return
 	if event is InputEventMouseButton:
 		if event.button_index==MOUSE_BUTTON_LEFT:
@@ -867,6 +897,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				click_origin=event.position
 				moved=0.0
 			elif scene_click and moved<5 and event.position.distance_to(click_origin)<5:
+				if hud.visible and district and game.s.regions[view].city and not game.s.result:
+					var id=district.parcel_at(event.position,camera)
+					if id:
+						enter_survey(view,id,false)
+						return
 				var found=(atlas.pick(event.position) if view=="W" else Maps.pick(event.position,district,camera)) if hud.visible else ""
 				if found:pin(found)
 				else:
@@ -891,6 +926,7 @@ func _notification(what):
 		sync_frame_rate()
 		moving=false
 		scene_click=false
+		if survey.active:survey.stop_stroke()
 		hud.drag_gate=false
 		hud.panel.drag_scroll=false
 		hud.panel.finish_gain()
@@ -899,6 +935,7 @@ func _notification(what):
 		hud.panel.pressed=""
 		hud.queue_redraw()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		if survey.active:survey.close(false)
 		if qa_mode:leave()
 		else:
 			game.paused=true
@@ -918,3 +955,77 @@ func leave():
 	while Time.get_ticks_msec()-start<180 or Engine.get_process_frames()-first<3:
 		await get_tree().process_frame
 	get_tree().quit()
+
+func enter_survey(k:String,id:="",centre:=true):
+	if game.s.result or k not in game.s.regions or not game.s.regions[k].city:return
+	if not game.c.parcels.get(k,{}):
+		hud.tell("尚无地方测绘记录。")
+		return
+	var from_map=view=="W"
+	if k!=view:switch_scene(k)
+	if view!=k:return
+	clear_sheet_margin()
+	team_target=""
+	target=""
+	selection=""
+	hud.show_page("")
+	hud.hover=""
+	hud.pressed=""
+	hud.drag_gate=false
+	moving=false
+	scene_click=false
+	survey.open(k,id,from_map,centre)
+	sound.action("paper")
+
+# The original session is preserved in memory, including replay history.
+# Practice has its own autosave, manual slot and independent verifier.
+func exercise(returning:bool):
+	if survey.active:survey.close(false)
+	if returning and not practice:return
+	if not returning and practice:return
+	game.paused=true
+	if not returning:
+		var fresh=Game.new()
+		var err=Primer.exercise(fresh)
+		if err:
+			hud.tell(err)
+			return
+		practice={"archive":archive,"view":view_data().duplicate(true),"plans":plan_options,"game":{},
+			"speed":game.speed}
+		for key in ["s","decisions","reports","events","_registered","notice"]:
+			practice.game[key]=game.get(key)
+			game.set(key,fresh.get(key))
+		archive=Archive.new(test_dir.path_join("WhiteElm"))
+		game.speed=1.
+		poses={}
+		plan_options={}
+		hud.skipped=true
+		hud.mail_stowed=true
+		previous="F"
+		atlas.layer="lands"
+	else:
+		for key in practice.game:game.set(key,practice.game[key])
+		game.speed=practice.speed
+		archive=practice.archive
+		plan_options=practice.plans
+		poses=practice.view.poses
+		previous=practice.view.previous
+		hud.skipped=practice.view.skipped
+		hud.mail_stowed=practice.view.mail_stowed
+		atlas.layer=practice.view.layer
+	game.clear_cache()
+	research_bookmark.clear()
+	team_target=""
+	selected_ledger=0
+	sound.reset(game.s)
+	if returning:
+		switch_scene(practice.view.area,false,true)
+		selection=practice.view.selection
+		practice={}
+		if game.s.result:hud.show_page("ending")
+		else:hud.tell("已返回进入练习前的进度。")
+	else:
+		switch_scene("F",false,true)
+		enter_survey("F")
+		survey.focus_ward("west")
+		survey.tell("在西台选相邻两块住宅，投资 14 镑。按 N 逐月推进。")

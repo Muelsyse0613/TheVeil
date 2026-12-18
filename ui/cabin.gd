@@ -136,6 +136,7 @@ static func keys(u):
 	for j in 5:
 		var x=158+j*95
 		var key=KEYS[j]
+		if j==0 and u.controller.view!="W" and u.game.s.regions[u.controller.view].city:key="survey/"+u.controller.view
 		var r=Rect2(x-43,y+16,86,80)
 		var lit=u.hit(r,key,Field.HINTS[j])
 		var on=u.panel.visible and (u.panel.page==key or (j==4 and u.panel.page=="events"))

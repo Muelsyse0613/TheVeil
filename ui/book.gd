@@ -149,7 +149,7 @@ static func cities(u,l,r):
 		var box=Rect2(x,y,w,h)
 		var hot=u.hit(box,"supply/"+k)
 		if hot:u.draw_rect(box,Color("9760232e"))
-		table(u,box,[u.game.region_name(k),b.pop*100,b.tax,b.goods.food.missing,b.goods.coal.missing,b.stopped],columns,false,b.shortage or hot)
+		table(u,box,[u.game.region_name(k),b.pop,b.tax,b.goods.food.missing,b.goods.coal.missing,b.stopped],columns,false,b.shortage or hot)
 	y+=h+8.
 	if l.end.y-y>156.:
 		var width=minf(w,427.)
@@ -244,7 +244,7 @@ static func civic(u,leaves,r):
 	if not r.migration:empty(u,l,"本月没有居民迁移","exchange")
 	for a in r.migration:
 		var msg=u.game.region_name(a.from)+"  →  "+u.game.region_name(a.to)
-		ruled(u,l.position.x,y,l.size.x,43,msg,"%s   %d 人"%[a.reason,a.amount*100],VERDIGRIS)
+		ruled(u,l.position.x,y,l.size.x,43,msg,"%s   %d 人"%[a.reason,a.amount],VERDIGRIS)
 		y+=43.
 
 static func accounts(u):

@@ -8,6 +8,7 @@ const Dispatch=preload("res://sim/dispatch.gd")
 static func send(r,kind,src,dest,item,n,path,price=0):
 	if n<=0:return
 	Net.use(path,r.net,n)
+	if kind not in ["relief","warehouse"]:r.regions[src].goods[item].sold+=n
 	r.flows.append({"mode":kind,"src":src,"dest":dest,"good":item,"amount":n,"path":path,"cost":n*price})
 	if src!=dest:
 		r.regions[src].goods[item].outbound+=n
@@ -17,7 +18,7 @@ static func warrant(s,c,r,w):
 	var source=s.regions[w.src]
 	var dest=s.regions[w.dest]
 	var key=w.good
-	var cap=Dispatch.civil_capacity(s,c,w.dest,key) if w.relief else Dispatch.capacity(s,c,w.dest,key)
+	var cap=r.regions[w.dest].goods[key].capacity if w.relief else Dispatch.capacity(s,c,w.dest,key)
 	var receive=dest.stock if w.relief else dest.reserve
 	var amount=mini(mini(w.amount,source.reserve[key]),cap-receive[key])
 	var filled=0
@@ -151,7 +152,10 @@ static func run(s,c,r):
 		var land=s.regions[id]
 		for k in goods:
 			var bill=r.regions[id].goods[k]
-			bill.spoiled=maxi(0,land.stock[k]-bill.capacity)
+			# Staff loss can close a receiving bay, never destroy its old cargo.
+			# Draw existing lots first so that no new delivery refills a closed bay.
+			var held=bill.start+bill.opened-bill.sold-bill.eaten-bill.worked
+			bill.spoiled=maxi(0,land.stock[k]-maxi(bill.capacity,held))
 			land.stock[k]-=bill.spoiled
 			bill.stock=land.stock[k]
 			bill.reserve=land.reserve[k]

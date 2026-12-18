@@ -10,6 +10,7 @@ const Dispatch=preload("res://sim/dispatch.gd")
 const Ledger=preload("res://sim/ledger.gd")
 const Counsel=preload("res://sim/counsel.gd")
 const Academy=preload("res://sim/academy.gd")
+const People=preload("res://sim/people.gd")
 const Towns=preload("res://sim/towns.gd")
 const SCENARIO="res://data/south.json"
 var c: Dictionary
@@ -46,6 +47,8 @@ func _init(seed_value: int=41,config: Dictionary={}):
 	c.works=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/works.json")))
 	c.markets=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/markets.json")))
 	c.towns=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json")))
+	c.people=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json")))
+	c.parcels=JSON.parse_string(FileAccess.get_file_as_string("res://data/parcels.json"))
 	c.academy=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/academy.json")))
 	c.tech=c.academy.tech
 	start(seed_value)
@@ -64,7 +67,7 @@ func start(seed_value: int) -> bool:
 		var start_values=p.get("start",[0,0,0])
 		s.regions[k]={"known":owned,"reached":owned,"owned":owned,"city":p.get("city",false),
 			"pop":start_values[0],"stock":{"food":start_values[1],"coal":start_values[2]},
-			"reserve":{"food":0,"coal":0},"built":{},"job":{},"blocks":[],
+			"reserve":{"food":0,"coal":0},"built":{},"job":{},"id":k,
 			"policy":{"food":{"target":0,"budget":16,"auto":1},"coal":{"target":0,"budget":16,"auto":1}},
 			"lack":0,"prices":{"food":1,"coal":1},"opened":{"food":0,"coal":0}}
 	Towns.register(s,c)
@@ -151,8 +154,11 @@ static func read_code(code: String):
 	var extras={}
 	if parts[3].is_valid_int():extras.n=int(parts[3])
 	if parts[0]=="found":
+		if extras.get("n",0) in [2,3,4]:extras.n*=100 # play back pre-0.3 route notation
 		extras.source=parts[4]
 		extras.tier=int(parts[5])
+	if parts[0] in ["street","zone","hold","unhold","withdraw","wing"] and parts[3]:
+		extras.lots=Array(parts[3].split(",",false))
 	if parts[0]=="transfer":
 		extras.to=parts[4]
 		extras.relief=parts[5]!="reserve"
@@ -173,6 +179,7 @@ func trial(code: String)->Dictionary:
 	return data
 
 func _notify():
+	People.sync(s,c)
 	clear_cache()
 	if not replaying:changed.emit()
 
@@ -187,6 +194,7 @@ func _close(state: Dictionary) -> Dictionary:
 	Towns.grow(state,c,report)
 	state.hires={}
 	Expedition.finish(state,c,report)
+	People.sync(state,c)
 	Academy.finish(state,c,report)
 	Annual.account(state,c,report)
 	state.expenses=[]

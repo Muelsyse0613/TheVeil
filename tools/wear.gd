@@ -1,6 +1,7 @@
 extends SceneTree
 ## Bake ground wear maps from the built district meshes.
 ## godot --headless --path . --script res://tools/wear.gd [-- A B ...]
+## Pass --wear-only after -- to leave existing yards and cart routes in place.
 ## Writes art/surfaces/wear_<ID>.png over the site mesh footprint:
 ## R  road verge. Paved, gravel and quay tops, softened to about 0.7 m.
 ## G  lot skirt. Anything solid standing 0.9 m over the terrain, seen from
@@ -122,6 +123,11 @@ func soften(img: Image,steps: int)->Image:
 	out.resize(SIZE,SIZE,Image.INTERPOLATE_CUBIC)
 	return out
 
+func temporary(tag: String) -> bool:
+	# Unchartered hill roads and founding cottages otherwise leave a dark
+	# permanent impression on the vacant meadow, even before the first house.
+	return tag.begins_with("work_") or tag.begins_with("done_") or tag.begins_with("floes") or tag.begins_with("bay_pioneers") or tag == "bay_upper_lane"
+
 func bake(id: String):
 	var zone=District.new()
 	root.add_child(zone)
@@ -137,7 +143,7 @@ func bake(id: String):
 	survey(zone.meshes["site"])
 	var hidden=[]
 	for tag in zone.groups:
-		if tag.begins_with("work_") or tag.begins_with("done_") or tag.begins_with("floes"):hidden.append(zone.groups[tag])
+		if temporary(tag):hidden.append(zone.groups[tag])
 	var stack=[zone]
 	while stack:
 		var node=stack.pop_back()
@@ -148,7 +154,7 @@ func bake(id: String):
 	# Instanced pieces come from the layout table. The headless renderer does
 	# not keep MultiMesh transforms, and the table is what the scene builds from.
 	for tag in zone.layout.instances:
-		if tag.begins_with("work_") or tag.begins_with("done_"):continue
+		if temporary(tag):continue
 		for key in zone.layout.instances[tag]:
 			if SKIP.any(func(s):return key.begins_with(s)) or key.begins_with("yard_") or not key in zone.meshes:continue
 			if BOULDERS.any(func(s):return key.begins_with(s)):
@@ -159,14 +165,15 @@ func bake(id: String):
 			if parts[0].is_empty() and parts[1].is_empty():continue
 			for a in zone.layout.instances[tag][key]:
 				stamp(zone.meshes[key],Transform3D(Basis(Vector3.UP,a[3]).scaled(Vector3.ONE*a[4]),Vector3(a[0],a[1],a[2])))
-	var found=plan_yards(zone)
-	var roads=cart_roads(zone)
-	var yard_path="res://art/models/yards_%s.json"%id
-	if found[0] or found[1] or roads:
-		var file=FileAccess.open(yard_path,FileAccess.WRITE)
-		file.store_string(JSON.stringify({"instances":found[0],"walks":found[1],"roads":roads},"",false))
-		file.close()
-	elif FileAccess.file_exists(yard_path):DirAccess.remove_absolute(ProjectSettings.globalize_path(yard_path))
+	if "--wear-only" not in OS.get_cmdline_user_args():
+		var found=plan_yards(zone)
+		var roads=cart_roads(zone)
+		var yard_path="res://art/models/yards_%s.json"%id
+		if found[0] or found[1] or roads:
+			var file=FileAccess.open(yard_path,FileAccess.WRITE)
+			file.store_string(JSON.stringify({"instances":found[0],"walks":found[1],"roads":roads},"",false))
+			file.close()
+		elif FileAccess.file_exists(yard_path):DirAccess.remove_absolute(ProjectSettings.globalize_path(yard_path))
 	var verge=soften(road,2)
 	var skirt=soften(roof,3)
 	var both=road.duplicate()

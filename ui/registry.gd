@@ -7,10 +7,12 @@ static func paint(u):
 	var g=u.game
 	match u.page:
 		"menu":
-			u.eyebrow="天幕  /  南岸复兴   ·   0.2"
+			u.eyebrow="天幕  /  南岸复兴   ·   0.3"
 			u.heading="调度台"
 			u.row("当前天幕","编号  %d"%s.seed)
 			u.btn("close","回到地图",true)
+			if m.practice:u.btn("restart/return","返回原来的进度")
+			else:u.btn("restart/elm","白榆湾    ·    营建练习")
 			u.pair("save","存档与读档","new","开始新局")
 			u.pair("settings","偏好设置","view","时光与镜头")
 			u.choices(["skin/field","skin/cabin"],["测绘桌","机械调度台"],int(u.hud.skin=="cabin"))
@@ -19,7 +21,7 @@ static func paint(u):
 			u.btn("about","制作与许可")
 			u.btn("quit","退出游戏")
 		"save":
-			u.eyebrow="调度台  /  本机存档"
+			u.eyebrow="营建练习  /  单独存档" if m.practice else "调度台  /  本机存档"
 			for slot in ["manual","auto"]:
 				var a=m.entries[slot]
 				u.section("手动存档" if slot=="manual" else "月初自动存档")
@@ -52,6 +54,14 @@ static func paint(u):
 			if not s.seed in c.seeds:u.btn("restart/"+str(s.seed),"当前天幕  %d"%s.seed)
 			u.btn("menu","返回调度台")
 		"restart":
+			if u.detail in ["elm","return"]:
+				var returning=u.detail=="return"
+				u.heading="返回原来的进度" if returning else "白榆湾营建练习"
+				u.body("练习的手动档和自动档单独保存。回到进入时的场景，时间暂停。" if returning else "白榆湾刚刚设市，300 名移民已抵达。试着在西台拖选两块相邻地皮，投资住宅。按 N 逐月推进，查看居民入住。")
+				if not returning:u.para("保留当前进度。练习有独立的存档，可从调度台返回原局。",16,u.VERDE)
+				u.btn("exercise/"+u.detail,"返回原局" if returning else "打开营建图",true)
+				u.btn("menu","取消")
+				return
 			u.heading="重返南岸"
 			u.body("以天幕 %s 从复兴历 17 年 4 月重新开始。未保存的进度会丢失，下次月结将替换自动档。"%u.detail)
 			u.btn("start/"+u.detail,"开始新局",true)
@@ -109,7 +119,7 @@ static func paint(u):
 			u.btn("exit_now","退出游戏")
 			u.btn("close","继续游戏")
 		"about":
-			u.eyebrow="天幕  /  试玩版 0.2"
+			u.eyebrow="天幕  /  试玩版 0.3"
 			u.heading="南岸复兴"
 			u.body("以 Godot 4.8 制作。场景、建筑、车辆、人物、界面、光照和配乐由本项目制作。")
 			u.section("材质与字体")

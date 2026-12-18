@@ -3,10 +3,17 @@ func _run():
 	await boot()
 	var g=main.game
 	var p=main.hud.panel
+	expect("national register",34000,g.preview().population)
+	var food=0
+	for district in g.preview().regions.values():food+=district.goods.food.basic
+	expect("basic grain",17,food)
 	await shot("console")
 	await b("stock/coal")
 	expect("coal","coal",p.detail)
 	expect("full",true,p.wide)
+	var mine=g.preview().regions.C.goods.coal
+	expect("mine overflow",14,mine.spoiled)
+	expect("mine keeps the filled bays",mine.capacity,mine.stock)
 	await shot("coal")
 	await b("stock/food")
 	expect("grain","food",p.detail)
@@ -34,6 +41,8 @@ func _run():
 	expect("projection",true,peek==g.preview())
 	await b("next")
 	expect("morale",peek.morale,g.s.morale)
+	expect("rations distributed once",7,peek.regions.A.goods.food.eaten)
+	expect("remaining grain fraction",140000,g.s.regions.A.grain_remainder)
 	await b("plan/ration")
 	await b("send",true)
 	await b("stock/coal")
@@ -41,8 +50,11 @@ func _run():
 	await b("plan/build/A/bunker",true)
 	await b("send",true)
 	expect("building","bunker",g.s.regions.A.job.id)
+	expect("no public capacity before delivery",0,g.Dispatch.capacity(g.s,g.c,"A","coal"))
 	expect("zero work",0.,main.hud.workload(0))
 	await b("next")
+	expect("public bunker capacity",16,g.Dispatch.capacity(g.s,g.c,"A","coal"))
+	var civil=g.Dispatch.civil_capacity(g.s,g.c,"A","coal")
 	await b("do/target/A/coal/12",true)
 	var forecast=g.preview().maint
 	await b("plan/mothball/A/coal",true)
@@ -50,6 +62,8 @@ func _run():
 	await shot("idle_quote")
 	await b("send",true)
 	expect("no purchase",0,g.preview().regions.A.goods.coal.bought)
+	expect("idle public bunker",0,g.Dispatch.capacity(g.s,g.c,"A","coal"))
+	expect("private trade is unaffected",civil,g.Dispatch.civil_capacity(g.s,g.c,"A","coal"))
 	expect("cut",forecast-1,g.preview().maint)
 	await b("close",true)
 	await b("stock/coal")

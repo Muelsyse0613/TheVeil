@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCOPES = {
     'chart': ['art/atlas02/*', 'tools/cartography/*', 'scenes/world/plate.gd*',
               'tests/plate.gd*', 'docs/02/CARTOGRAPHY.md'],
-    'elm': ['tools/model/elm*.py', 'art/models/region_F.*', 'art/models/elm*',
+    'elm': ['tools/model/elm*.py', 'art/models/elm*',
             'scenes/regions/elm_river.gd*', 'tests/elm.gd*', 'docs/02/ELM.md'],
-    'frontier': ['tools/model/frontier*.py', 'art/models/region_[GHIJKLM].*',
+    'frontier': ['tools/model/frontier*.py', 'art/models/region_[GHIJLM].*',
                  'art/models/frontier*', 'scenes/regions/traffic.gd', 'scenes/regions/atmosphere.gd',
                  'tests/frontier.gd*', 'docs/02/FRONTIER.md'],
     'annex': ['tools/model/annex*.py', 'art/models/annex*', 'tests/annex.gd*', 'docs/02/ANNEX.md'],
@@ -27,6 +27,18 @@ SCOPES = {
     'academy': ['tools/orrery.py','art/meridian/*','art/shaders/meridian.gdshader*','ui/academy.gd*','tests/planner.gd*','docs/02/ACADEMY.md'],
     'archiver': ['sim/archive.gd*','tests/archives.gd*'],
     'winters': ['tests/winters.gd*','tests/winter_routes.json','docs/02/ROUTES.md'],
+    'land': ['data/parcels.json','tools/model/land03*.py','art/models/land03*',
+             'art/models/region_[ABCFK].glb*','art/surfaces/wear_[ABCFK].png*',
+             'scenes/regions/land03.gd*','tests/land03.gd*','tools/wear.gd','docs/03/LAND.md'],
+    'quarters': ['tools/model/quarter*.py','art/models/quarter*','art/shaders/quarter*',
+                 'scenes/regions/quarters.gd*','tests/quarters.gd*','docs/03/QUARTERS.md'],
+    'people': ['sim/people.gd*','data/people.json','sim/ledger.gd*','sim/dispatch.gd*',
+               'sim/market.gd*','data/markets.json','tests/people.gd*','docs/03/PEOPLE.md'],
+    'parcels': ['sim/parcels.gd*','sim/towns.gd*','sim/primer.gd*','data/towns.json',
+                'ui/survey*.gd*','ui/borough.gd*','scenes/regions/boundaries.gd*',
+                'tests/survey.gd*','tests/parcels.gd*','tests/district_lots.gd*'],
+    'winter-lab': ['sim/elm_weather.gd*','data/elm_weather.json','tests/winter_lab.gd*',
+                   'ui/winter_lab.gd*','docs/03/WINTER.md'],
     'integration': []
 }
 

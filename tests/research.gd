@@ -32,7 +32,8 @@ func compare():
 			check(a.s.academy.progress.ephemeris==4,"retained")
 		if j==4:
 			issue(b,"study","insulate")
-			check(Dispatch.civil_capacity(b.s,b.c,"B","food")==36,"vent capacity")
+			check(Dispatch.civil_capacity(b.s,b.c,"B","food")==36+b.People.staff(b.c,b.s.regions.B).stores,"vent capacity")
+			check(Dispatch.civil_capacity(b.s,b.c,"B","food")-Dispatch.civil_capacity(b.s,b.c,"B","coal")==b.c.markets.vent,"grain only")
 		if j==6:
 			issue(a,"study","ephemeris")
 			check(Academy.terms(a.s,a.c,"ephemeris").months==4,"remaining")

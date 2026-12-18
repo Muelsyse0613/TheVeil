@@ -44,7 +44,7 @@ static func offer(u,q):
 		u.row("民生缺粮","%d → %d 批"%[u.report.missing.food,v.missing.food])
 		u.row("民生缺煤","%d → %d 批"%[u.report.missing.coal,v.missing.coal])
 		u.row("工业停工","%d → %d 批"%[u.report.stopped,v.stopped])
-	if q.get("slot","").begins_with("block"):u.row("动工地块",u.Hall.roman(q.extra.lot+1)+" 号街区")
+	if q.get("slot","")=="lots":u.row("动工地块","%d 块"%q.extra.lots.size())
 	if q.cost or q.months:
 		u.row("签发价","%d 镑"%q.cost,u.BURNT)
 		u.row("可用国库","%d → %d 镑"%[u.s.treasury,u.s.treasury-q.cost])

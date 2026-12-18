@@ -23,6 +23,8 @@ static func warehouses(u,item):
 	var output=0
 	var lack=0
 	var unworked=0
+	var overflow=0
+	var fullest=""
 	var cost=0
 	var offices=0
 	var order=r.regions.keys()
@@ -35,6 +37,9 @@ static func warehouses(u,item):
 		demand+=f.basic+f.factory
 		lack+=f.missing
 		unworked+=f.stopped
+		if f.spoiled:
+			overflow+=f.spoiled
+			if not fullest or f.spoiled>r.regions[fullest].goods[item].spoiled:fullest=k
 		cost+=f.cost
 		offices+=int(key in land.built)
 	H.heading(u,"国家%s库 %d 座    /    预计收储花费 %d 镑    /    国库 %d 镑"%[goods.short,offices,cost,s.treasury])
@@ -49,7 +54,7 @@ static func warehouses(u,item):
 	u.fade(Rect2(edge+width*.185,y,width*.185,stamp.size.y),H.CLEAR,INK,true)
 	var dial=Vector2(edge+64.,y+64)
 	H.office(u,dial,40.,1+int(item=="coal"))
-	var headers=["民间现存","国家储备","本月生产","预计消耗","供给缺口"]
+	var headers=["民间现存","国家储备","本月生产","本月需求","供给缺口"]
 	var cases=[free,state,output,demand,lack+unworked]
 	var colors=[H.WHITE,OCHRE,MINT,H.WHITE,H.RUST if lack+unworked else H.WHITE]
 	var sx=width*.254
@@ -100,15 +105,27 @@ static func warehouses(u,item):
 		if land.job.get("id","")==key:label="建设中  ·  %d 月"%land.job.left
 		H.link(u,slot.grow_individual(-8.,-2.,-8.,-2.),manage,label,false,16)
 		if show_notes:
-			var notes="本地现有  %d 批民用   ·   %d 批国储     /     月内收储  %d 批   ·   开仓  %d 批"%[land.stock[item],land.reserve[item],f.bought,f.released+f.opened]
+			var notes="民仓现存 %d / %d 批   ·   国储 %d 批     /     收储 %d 批   ·   开仓 %d 批"%[land.stock[item],f.capacity,land.reserve[item],f.bought,f.released+f.opened]
 			if severity:notes+="     /     民生缺 %d 批   ·   工场缺 %d 批"%[f.missing,f.stopped]
+			elif f.spoiled:notes+="     /     溢仓 %d 批"%f.spoiled
+			elif land.stock[item]>f.capacity:notes+="     /     限收，旧货保留"
 			u.sunk(Rect2(x0+10,y+height-42.,scope.size.x-20,33.),notes,14,H.RUST if severity else H.DIM,u.SANS,0)
 		y+=height
 		u.line(Vector2(x0,y),Vector2(x0+w,y),RULE,.87)
 	if h.end.y-y>115.:
 		var note="工场断煤会停产。提前在当地备煤，封河后仍可开仓。" if item=="coal" else "收储优先满足民用。市场有余粮、沿途有运力时，才会使用本月的采购预算。"
 		u.sunk(Rect2(x0+10,y+6,w-20,h.end.y-y-61),note,16,H.GILT,u.SERIF)
-	u.sunk(Rect2(x0,h.end.y-55,w,40),"点地区查阅地方收支    ·    点储备管理建库、设预算或调拨    ·    民间余与国储余均为月末结存",15,H.MIST,u.SANS)
+	var footer=Rect2(x0,h.end.y-55,w,40)
+	if overflow:
+		# This line also fits the twelve-region view where row notes disappear.
+		var peak=r.regions[fullest].goods[item].spoiled
+		var where=u.game.region_name(fullest)+("民仓容量不足" if peak==overflow else "损失最多，共 %d 批"%peak)
+		var split=x0+w*.36
+		u.sunk(Rect2(x0,footer.position.y,w*.36,40),"本月预计溢仓损失   %d 批"%overflow,17,OCHRE,u.SERIF)
+		u.line(Vector2(split,footer.position.y+8),Vector2(split,footer.end.y-8),H.HAIR,1.)
+		u.sunk(Rect2(split,footer.position.y,w*.64,40),where+"    ·    点地区查看收支，可安排收储或扩仓",15,H.MIST,u.SANS)
+	else:
+		u.sunk(footer,"点地区查阅地方收支    ·    点储备管理建库、设预算或调拨    ·    民间余与国储余均为月末结存",15,H.MIST,u.SANS)
 	H.shelf(u,["stock/food","stock/coal","policy","network","ledger"],["粮食","煤炭","民生与配给","运路投资","国家账簿"],int(item=="coal"),1136.)
 
 static func policy(u):
@@ -144,7 +161,7 @@ static func policy(u):
 		var id="do/priority/"+k
 		var hot=u.hit(area,id,"",priority)
 		if hot or priority:Board.mark(u,area,OCHRE if priority else MINT)
-		var cells=[g.region_name(k),str(s.regions[k].pop*100),bill.goods.food.missing,bill.goods.coal.missing,bill.stopped]
+		var cells=[g.region_name(k),str(s.regions[k].pop),bill.goods.food.missing,bill.goods.coal.missing,bill.stopped]
 		var colors=[H.LEMON if priority or hot else H.WHITE,H.MIST,H.RUST if cells[2] else H.MIST,H.RUST if cells[3] else H.MIST,OCHRE if cells[4] else H.MIST]
 		Board.line(u,area,offset,cells,false,colors)
 		if priority:
@@ -171,7 +188,7 @@ static func policy(u):
 	var h=b.size.y
 	H.office(u,Vector2(x+41.,y+46.),38,3)
 	u.sunk(Rect2(x+104,y+2,w-106,45),"民心   %d  →  %d"%[s.morale,peek.morale],25,color,u.SERIF,0)
-	u.sunk(Rect2(x+104,y+48,w-106,35),"悬停试算    ·    尚未签发" if live else ("断供地区人口    ·    %d 人"%(peek.exposed*100) if peek.exposed else "本月居民供给充足"),15,MINT if live else H.MIST,u.SANS,0)
+	u.sunk(Rect2(x+104,y+48,w-106,35),"悬停试算    ·    尚未签发" if live else ("断供地区人口    ·    %d 人"%(peek.exposed) if peek.exposed else "本月居民供给充足"),15,MINT if live else H.MIST,u.SANS,0)
 	y+=99
 	for i in 50:
 		var p=Vector2(x+(w-4.)*i/49.,y)

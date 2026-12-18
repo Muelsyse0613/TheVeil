@@ -157,6 +157,9 @@ static func commands(u):
 			var tech=s.academy.main
 			hint+="    ·    "+u.game.c.tech[tech].name
 		var id=KEYS[i]
+		if i==0 and u.controller.view!="W" and s.regions[u.controller.view].city:
+			id="survey/"+u.controller.view
+			hint="选择用地与投资    B"
 		var hot=u.hit(r,id,hint)
 		var on=hot or u.panel.visible and u.panel.page==id
 		var pressed=hot and u.pressed==id

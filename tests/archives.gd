@@ -166,7 +166,7 @@ func compatibility():
 	prototype.state.erase("year")
 	prototype.state.erase("years")
 	var foreign=[old,envelope(d,9),envelope(prototype)]
-	for row in [["version",1],["version",3],["algorithm",3],["scenario","north_line"],["scenario","delta"]]:
+	for row in [["version",1],["version",2],["algorithm",2],["version",4],["algorithm",4],["scenario","north_line"],["scenario","delta"]]:
 		var other=d.duplicate(true)
 		other.state[row[0]]=row[1]
 		other.view={}
@@ -348,8 +348,8 @@ func branches():
 const PLAN={
 	1:["build/A/home","build/C/depot","move/F/science"],
 	3:["survey/F"],4:["build/F/camp"],5:["build/F/ferry","return/A"],
-	6:["build/fb/pave","defer/C","recognize/C","found/F/farm/3/A/1"],
-	9:["govern/F/guide","quay/F","focus/F/transfer","govern/F/take","street/F/market","govern/F/auto"],
+	6:["build/fb/pave","defer/C","recognize/C","found/F/farm/300/A/1"],
+	9:["govern/F/auto","quay/F","govern/F/guide","focus/F/transfer","govern/F/take","street/F/market/E01","govern/F/auto"],
 	11:["program/lathe"],12:["build/A/bunker"],
 	13:["target/A/coal/12","budget/A/coal/32","release/A/coal/2"],
 	15:["move/D/science"],18:["build/ac/repair","pontoon/ac","survey/D"],

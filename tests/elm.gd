@@ -4,7 +4,7 @@ extends SceneTree
 const District=preload("res://scenes/regions/district.gd")
 const Maps=preload("res://scenes/maps.gd")
 const PROJECTS=["camp","ferry","town","farm","granary","bunker","mill","depot"]
-const KINDS=["house","market","store"]
+const DistrictLots=preload("res://tests/district_lots.gd")
 const VILLAGE={"camp":true,"ferry":true,"town":true}
 var checks:=0
 var errors:=0
@@ -58,7 +58,6 @@ func asset_contract():
 		if entry not in annexes:annexes.append(entry)
 	check(annexes.size()==zone.layout.props.annexes.size(),"unique secondary pick volumes")
 	var projects=PROJECTS.duplicate()
-	for i in 6:projects.append("block"+str(i))
 	for key in projects:
 		check(zone.points.has(key) and zone.layout.props.boxes.has(key),"pick volume "+key)
 		check(zone.groups.has("lot_"+key) and zone.groups.has("work_"+key),"site and scaffolds "+key)
@@ -96,29 +95,11 @@ func projects():
 	check(absf(Maps.bounds(zone,"camp").position.y)<.001,"camp pick volume after transition")
 
 func blocks():
-	for i in 6:
-		var key="block"+str(i)
-		var temporary="bay_pioneers"+str(i)
-		var occupied=i in [0,1,3]
-		apply(VILLAGE)
-		check(shown(temporary)==occupied and shown("lot_"+key)!=occupied,"pioneer plots "+key)
-		check(not zone.allows(key),"vacant block not selectable "+key)
-		apply(VILLAGE,[key])
-		check(not shown(temporary) and not shown("lot_"+key) and shown("work_"+key),"clearance "+key)
-		check(zone.allows(key),"block work selectable "+key)
-		check(shown("bay_upper_lane")==bool(i in [3,4]),"hill access "+key)
-		for kind in KINDS:
-			var ready=VILLAGE.duplicate()
-			ready[key]=kind
-			apply(ready)
-			var active=[]
-			for style in KINDS:
-				if shown("done_"+key+"_"+style):active.append(style)
-			check(active==[kind],"exclusive lease "+key+" "+kind)
-			check(not shown("work_"+key) and not shown(temporary) and not shown("lot_"+key),"clear completed block "+key)
-			check(zone.allows(key),"occupied block selectable "+key+" "+kind)
+	apply(VILLAGE)
+	check(shown("bay_pioneers0") and not shown("bay_precinct"),"founders have an old town")
+	check(DistrictLots.verify(zone,camera,VILLAGE,check)==4*zone.plots.size(),"four uses")
 	apply({})
-	check(not shown("bay_pioneers0") and shown("lot_block0"),"return land to meadow")
+	check(not shown("bay_pioneers0") and shown("bay_precinct"),"return to meadow")
 
 func machinery():
 	var built={"mill":true,"farm":true}
@@ -180,7 +161,6 @@ func camera_pose(target:Vector3,span:float,angle:float):
 func selection():
 	var complete={}
 	for key in PROJECTS:complete[key]=true
-	for i in 6:complete["block"+str(i)]=KINDS[i%3]
 	apply(complete)
 	var view=zone.layout.props.view
 	var origin=Vector3(view[0],view[1],view[2])
@@ -203,7 +183,7 @@ func selection():
 		var hit=zone.Landmarks.pick(zone,mark,Vector3.DOWN)
 		check(hit in zone.buildings and zone.buildings[hit].kind==entry[1],"wharf click "+str(entry[1]))
 	apply({})
-	for key in ["granary","bunker","mill","farm","depot","block2"]:
+	for key in ["granary","bunker","mill","farm","depot"]:
 		check(not zone.allows(key),"vacant after reload "+key)
 
 func run():

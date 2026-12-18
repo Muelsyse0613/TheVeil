@@ -179,16 +179,10 @@ func _streets() -> void:
 		var height:=4.36 if town and camp else 2.4
 		zone.points.camp.y=height*.82
 		zone.layout.props.boxes.camp[1]=height
-	for i in [0,1,3]:
-		var group:="bay_pioneers"+str(i)
-		if not zone.groups.has(group):continue
-		var plot:="block"+str(i)
-		var vacant:bool=not zone.visible_projects.has(plot) and not plot in zone.site_jobs
-		zone.groups[group].visible=vacant and town
-		zone.groups["lot_"+plot].visible=vacant and not town
+	if zone.groups.has("bay_pioneers0"):zone.groups.bay_pioneers0.visible=town
 	if zone.groups.has("bay_upper_lane"):
 		var uphill:=false
-		for key in ["farm","mill","block3","block4"]:
+		for key in ["farm","mill"]:
 			if zone.visible_projects.has(key) or key in zone.site_jobs:uphill=true
 		zone.groups.bay_upper_lane.visible=town and uphill
 	if town and zone.layout.props.has("tower"):

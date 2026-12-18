@@ -1,7 +1,7 @@
 """Archive and validate an exported South Shore application on macOS.
 
 Usage after Godot export
-    python3 tools/mac_release.py /path/to/Godot builds/0.2/天幕.app
+    python3 tools/mac_release.py /path/to/Godot builds/0.3/天幕.app
 The signed application is treated as read-only. Files and executable modes
 are verified on an independent ditto extraction before the ZIP is published.
 """
@@ -62,8 +62,8 @@ def fingerprint(app):
 
 def confirm(editor, app, stage, rounds):
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-    require(info["CFBundleIdentifier"] == "org.tianmu.southshore.demo" and
-            info["CFBundleShortVersionString"] == "0.2.0", f"Incorrect bundle {app}")
+    require(info["CFBundleIdentifier"] == "org.tianmu.southshore.parcels" and
+            info["CFBundleShortVersionString"] == "0.3.0", f"Incorrect bundle {app}")
     exe = app / "Contents/MacOS" / info["CFBundleExecutable"]
     pack, = (app / "Contents/Resources").glob("*.pck")
     run(stage, "signature", "codesign", "--verify", "--all-architectures", "--deep", "--strict", "--verbose=2", app)

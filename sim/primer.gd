@@ -1,0 +1,29 @@
+extends RefCounted
+## Play the same public orders the player can issue. No injected town, money,
+## weather, buildings, jobs, or population. This also seeds the UI smoke test.
+const Game=preload("res://sim/game.gd")
+const ACTIONS=[
+	["move/F/science","build/A/home","build/C/bunker"],
+	["target/C/coal/16","budget/C/coal/64"],
+	["survey/F"],
+	["build/F/camp","return/A"],
+	["build/F/ferry"],
+	["build/F/bunker"],
+	["found/F/farm/300/A/0","budget/C/coal/0","transfer/C/coal/6/F/reserve","transfer/C/coal/3/F/reserve","release/F/coal/2"],
+	["transfer/C/coal/7/F/reserve"]]
+
+static func exercise(g)->String:
+	g.replaying=true
+	g.start(41)
+	for month in ACTIONS:
+		for word in month:
+			var cmd=Game.read_code(word)
+			var err=g.order(cmd.op,cmd.id,cmd.arg,cmd.opts)
+			if err:
+				g.replaying=false
+				return err
+		g.skip_month()
+	g.replaying=false
+	g.paused=true
+	g.clear_cache()
+	return "" if g.s.regions.F.city else "未能建立白榆湾。"

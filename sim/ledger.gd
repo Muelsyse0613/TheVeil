@@ -2,7 +2,7 @@ extends RefCounted
 const Net=preload("res://sim/network.gd")
 
 const Academy=preload("res://sim/academy.gd")
-const Towns=preload("res://sim/towns.gd")
+const People=preload("res://sim/people.gd")
 const Calendar=preload("res://sim/calendar.gd")
 const Works=preload("res://sim/works.gd")
 const Dispatch=preload("res://sim/dispatch.gd")
@@ -43,12 +43,16 @@ static func make(s,c,k,grade,season)->Dictionary:
 	if r.civic.kind=="farm":wheat+=c.towns.focus_food
 	return {"food":maxi(0,wheat),"coal":maxi(0,coal)}
 
-static func rates(s,c,k,grade,season)->Dictionary:
+# The numerator is hundredths of a person-month. Only open_market writes the
+# carry, so forecasts, calendar queries and repeated quotes cannot consume it.
+static func rates(s,c,k,grade,season,staff: Dictionary={})->Dictionary:
 	var r=s.regions[k]
 	var m=c.markets
 	var citizens=r.pop
-	var civil=maxi(citizens,1)
-	var food=maxi(1,civil-floori(civil*m.ration_cut)) if s.ration else civil
+	if not staff:staff=People.staff(c,r)
+	var units=r.grain_remainder+citizens*(100-m.ration_cut if s.ration else 100)
+	var scale=m.grain_people*100
+	var food=floori(units/float(scale)) if citizens else m.camp_food
 	var heat=ceili(citizens/float(m.resident_heat))
 	if season.winter:
 		heat+=ceili(citizens/float(m.winter_heat))
@@ -59,15 +63,17 @@ static func rates(s,c,k,grade,season)->Dictionary:
 	if k=="B" and "farm" in r.built:factories+=1
 	if "mill" in r.built:factories+=m.mill_coal
 	if r.civic.kind=="industry":factories+=c.towns.focus_coal
-	return {"food":food,"coal":maxi(0,heat),"industry":factories}
+	return {"food":food,"carry":units%scale,"coal":maxi(0,heat),"industry":factories+staff.fuel}
 
 static func open_market(s,c,id,grade,season)->Dictionary:
 	var r=s.regions[id]
-	var need=rates(s,c,id,grade,season)
+	var staff=People.staff(c,r)
+	var need=rates(s,c,id,grade,season,staff)
+	r.grain_remainder=need.carry
 	var output=make(s,c,id,grade,season)
-	var local={"pop":r.pop,"tax":0,"shortage":0,"stopped":0,"goods":{},"maint":Works.maintenance(s,c,id)}
+	var local={"pop":r.pop,"staff":staff,"tax":0,"shortage":0,"stopped":0,"goods":{},"maint":Works.maintenance(s,c,id)}
 	for k in Dispatch.GOODS:
-		var cap=Dispatch.civil_capacity(s,c,id,k)
+		var cap=Dispatch.civil_capacity(s,c,id,k,staff)
 		var stock=r.stock[k]-r.opened[k]
 		var reserve=r.reserve[k]+r.opened[k]
 		var work=need.industry if k=="coal" else 0
@@ -76,22 +82,26 @@ static func open_market(s,c,id,grade,season)->Dictionary:
 		local.goods[k]={"start":stock,"bank":reserve,"produced":output[k],"capacity":cap,
 			"basic":need[k],"factory":work,"keep":need[k]+work+buffer,"buffer":buffer,
 			"price":Market.price(r.stock[k],need[k]+work),"opened":r.opened[k],"inbound":0,"outbound":0,
-			"bought":0,"cost":0,"despatched":0,"received":0,"released":0,"missing":0,"stopped":0}
+			"sold":0,"bought":0,"cost":0,"despatched":0,"received":0,"released":0,"missing":0,"stopped":0}
 	return local
 
 static func tax(s,c,id,local)->int:
 	var m=c.markets
 	var a=s.regions[id]
-	var value=mini(a.pop,Towns.employment(c,a))*m.tax_per_worker
+	var staff=local.staff if local.has("staff") else People.staff(c,a)
+	var value=roundi(staff.employed/float(m.workers_per_tax))
+	# Old works are first in the fuel queue. A shortage in the last street
+	# cannot erase tax already earned by a fully supplied works or market.
+	var leftover=maxi(0,staff.fuel-local.stopped)
+	People.settle(staff,leftover,local.shortage>0)
 	if local.shortage:return floori(value*.3)
-	if not local.stopped:
+	if local.stopped<=staff.fuel:
 		if a.city or id=="C":value+=m.wages.get(id,0)
 		if "mill" in a.built:value+=m.mill_tax
-		value+=mini(a.blocks.count("market"),Towns.shop_limit(c,a))*m.civic_tax
 		if "mine" in a.built:value+=3
 		if "farm" in a.built:value+=2
 		if a.civic.kind=="industry":value+=c.towns.focus_tax
-	return value
+	return value+staff.tax
 
 static func resolve(s,c,r):
 	var distressed=0
@@ -126,6 +136,7 @@ static func resolve(s,c,r):
 	if distressed and not s.flags.has("risk"):s.flags.risk=s.month
 
 static func close(s: Dictionary,c: Dictionary) -> Dictionary:
+	People.sync(s,c)
 	var before=total(s)
 	var season=Calendar.date(s.month,c)
 	var grade=Calendar.grade(s.sky.dust,c)

@@ -1,5 +1,5 @@
 extends "res://tests/audit.gd"
-## Deterministic campaigns made entirely of player orders. See docs/02/ROUTES.md.
+## Deterministic campaigns made entirely of player orders. See tests/winter_routes.json.
 ## The audit below reconstructs both annual and cumulative results from the
 ## monthly books. It never asks the annual accumulator to calculate expectations.
 const Annual=preload("res://sim/annual.gd")
@@ -25,7 +25,7 @@ func books(g,y,first,archived):
 		var zone=g.s.regions[id]
 		want.people[id]=zone.pop
 		want.blocks[id]=0
-		for slot in zone.blocks:
+		for slot in zone.lots:
 			if slot:want.blocks[id]+=1
 	for r in rows:
 		var heating=r.season.month in [11,12,1,2,3]
@@ -108,13 +108,15 @@ func before_orders(g,id,m):
 func milestones(g,id,r):
 	var m=r.month
 	var s=g.s
+	check(r.population==34000,"34,000 people in the national register")
 	if id in SHOW:check(not r.missing.food and not r.missing.coal,"all basic needs met")
 	match id:
 		"north":
 			if m==7:check(s.plates and s.teams.science.at=="A","plates delivered")
 			if m==9:check(s.academy.network==["D"],"mirror station wired")
 			if m==12:check(g.forecast().size()==6,"joint forecast")
-			if m==16:check(s.regions.K.city and s.regions.K.pop==2,"mining town")
+			if m==2:check("home" in s.regions.A.built,"capital heating upgrade")
+			if m==16:check(s.regions.K.city and s.regions.K.pop==200,"mining town")
 			if m>=25:check(g.places("city")==["A","B","C","K"],"four cities")
 		"west":
 			if m in [7,8]:
@@ -128,6 +130,7 @@ func milestones(g,id,r):
 			if m>=27:check(g.places("known").size()==12,"all districts charted")
 			if m>=29:check(g.places("city").size()==5,"five city charters")
 			if m>=35:check(g.places("owned").size()==12,"all districts settled")
+			if m>=41:check(s.links.get("ba","")=="pave","southern road ready before the floods")
 			if m>=46:check(s.academy.network==["D","J"] and g.forecast().size()==6,"two observatories")
 		"repair":
 			if m>=44:check(s.repairs=={"ac":19,"ab":43},"both rail bridges repaired")
@@ -151,7 +154,11 @@ func milestones(g,id,r):
 		check(s.teams.science.at=="A" and s.teams.army.at=="A","both teams home")
 		check(s.treasury>0 and s.morale>0,"long-term solvency")
 		check(s.year.start==m+1 and s.month==m+1,"next April playable")
-		if id in SHOW:check(s.regions.K.city and s.regions.K.pop>=2,"inhabited eastern town")
+		if id in ["west","continent"]:
+			for key in ["F","K"]:
+				var town=s.regions[key]
+				check(town.pop>g.c.towns.settlers[0] and town.pop<=g.Towns.room(g.c,town),"growth within delivered homes "+key)
+		if id in SHOW:check(s.regions.K.city and s.regions.K.pop>=200,"inhabited eastern town")
 
 func expected_loss(id,seed_id):
 	match id:
@@ -168,6 +175,7 @@ func close_month(g,m):
 	if m not in [60,120]:
 		step(g)
 		return
+	var before=g.s.duplicate(true)
 	var plan=g.preview()
 	g.auto_pause=false
 	g.paused=false
@@ -178,7 +186,7 @@ func close_month(g,m):
 	g.notice=""
 	g.auto_pause=true
 	check(g.reports.back()==plan,"clock vs projection")
-	audit(g,plan)
+	audit(g,plan,before)
 
 func replay(g):
 	var other=Game.new(g.s.seed)

@@ -62,7 +62,12 @@ func weather(seed_num,action):
 					command(g,"pontoon/ac")
 				"normal","second":command(g,"build/ac/repair")
 		if m==16 and action=="road":command(g,"build/ca/pave")
-		if m==18 and action=="road":command(g,"commodity/coal")
+		if m==18 and action=="road":
+			check(g.preview().net.ca.cap==g.c.routes.ca.cap+g.c.transport.road_bonus,"bypass completed before the break")
+			command(g,"commodity/coal")
+		if action=="road" and m<24 and g.preview().streak>=3:
+			command(g,"hire/ca")
+			check(g.preview().streak<3,"winter carriers avert a final bypass shortage")
 		if not helped and m<24 and g.preview().streak>=3 and action=="delayed":
 			helped=m
 			for code in ["hire/ca","ration","commodity/coal","build/ac/repair"]:command(g,code)
@@ -73,6 +78,7 @@ func weather(seed_num,action):
 		cuts+=g.reports[-1].missing.coal
 		if m==19 and action=="both":check(g.preview().net.ac.temporary==false,"no stale pontoon")
 	if action=="delayed":check(helped in [20,21],"last chance triggered")
+	if action=="road":check(not g.s.repairs.has("ac") and not g.s.pontoons.has("ac"),"survive using the old coal road")
 	if action=="second":check(g.s.result=="collapse" and g.s.month>=42,"second flood demands attention")
 	else:check(g.s.month==61 and not g.s.result,"five winters "+action)
 	return cuts
@@ -98,26 +104,46 @@ func post():
 func industry(hire=false):
 	var g=Game.new()
 	var tasks={1:["move/K/science"],3:["survey/K"],4:["build/K/camp","return/A"],5:["build/K/mine"],
-		7:["found/K/industry/2/B/1"],18:["build/ac/repair"],42:["build/ab/repair"]}
+		7:["found/K/industry/200/B/1"],18:["build/ac/repair"],42:["build/ab/repair"]}
 	if hire:tasks[12]=["hire/ck"]
 	var lost=0
-	var hired=0
+	var recruited=[]
+	var arrivals=0
 	for m in range(1,121):
 		if m==13 and g.preview().regions.K.goods.food.missing and not g.preview().regions.K.goods.coal.missing:
 			check(g.issue("supply-K").good=="food","message matches commodity")
 		month(g,tasks.get(m,[]))
 		if g.reports[-1].regions.get("K",{}).get("shortage",0):lost+=1
 		for move in g.reports[-1].migration:
-			if move.to=="K" and move.reason=="招工":hired+=1
-		if hire and m==12:check(not hired,"one month of requisition cannot attract permanent residents")
+			if move.to=="K" and move.reason=="招工":
+				recruited.append([m,move.amount])
+				arrivals+=move.amount
+			check(move.from!="K","a new mining household is not sent back")
+		if hire and m==12:check(g.reports[-1].net.ck.cap>g.c.routes.ck.cap,"one-month mountain haulage")
+		if hire and m==13:check(g.reports[-1].net.ck.cap==g.c.routes.ck.cap,"requisition expired")
 		if g.s.result:break
-	print("Red Rock food shortage months ",lost," returning hires ",hired)
-	check(lost<=6 and hired<=2,"no alternating recruitment and starvation")
 	var k=g.s.regions.K
-	var base=g.Ledger.tax(g.s,g.c,"K",{"stopped":0,"shortage":0})
-	var shops=g.Towns.shop_limit(g.c,k)
-	k.blocks.fill("market")
-	check(g.Ledger.tax(g.s,g.c,"K",{"stopped":0,"shortage":0})-base<=shops*g.c.markets.civic_tax,"shops tied to customers")
+	print("Red Rock food shortage months ",lost," additional arrivals ",arrivals)
+	check(lost==0 and arrivals>0 and k.pop==200+arrivals,"stable recruitment without hunger or return trips")
+	check(not g.s.result and g.s.month==121,"permanent route remains viable")
+	return recruited
+
+func customers():
+	# Lamp Harbour can staff additional storefronts. Only real customers
+	# support their tax, even if every building is on the more profitable side.
+	var g=Game.new()
+	var a=g.s.regions.A
+	var shops=g.Towns.shop_limit(g.c,a)
+	var local={"shortage":0,"stopped":0}
+	var initial=g.Ledger.tax(g.s,g.c,"A",local)
+	for key in g.c.parcels.A:
+		if g.c.parcels.A[key].zone=="east":a.lots[key]="market"
+		if a.lots.size()==shops+2:break
+	var staff=g.People.staff(g.c,a)
+	check(a.lots.size()>shops and not staff.shortage,"extra shops still have staff")
+	check(staff.tax==shops*g.c.people.lots.market.east.tax,"shops tied to customers")
+	var payroll=roundi(float(staff.employed)/g.c.markets.workers_per_tax)-roundi(float(staff.base)/g.c.markets.workers_per_tax)
+	check(g.Ledger.tax(g.s,g.c,"A",local)-initial==staff.tax+payroll,"only supported shop tax reaches the treasury")
 
 func branch():
 	var g=Game.new()
@@ -149,8 +175,10 @@ func _initialize():
 		print("Coal shortfalls ",seed_num," ",counts)
 		check(counts.both<=counts.normal and counts.delayed>=counts.both,"crisis has real costs")
 	post()
-	industry()
-	industry(true)
+	var normal=industry()
+	var hired=industry(true)
+	check(normal==hired,"a one-month requisition cannot attract permanent residents")
+	customers()
 	branch()
 	empty_store()
 	deficit()
@@ -217,8 +245,7 @@ const OVERBUILD={
 	100:["build/B/granary"],
 	101:["build/A/bunker"],
 	102:["build/B/bunker"],
-	103:["build/C/granary"],
-	110:["govern/A/guide","focus/A/industry","govern/B/guide","focus/B/industry","study/gauge"]
+	103:["build/C/granary"]
 }
 
 func empty_store():
@@ -251,8 +278,14 @@ func empty_store():
 
 func deficit():
 	var g=Game.new(41)
-	for i in range(1,111):month(g,OVERBUILD.get(i,[]))
+	for i in range(1,110):month(g,OVERBUILD.get(i,[]))
+	check(g.preview().tax<g.preview().base+g.preview().maint,"upkeep exceeds recurring revenue")
+	# Let upkeep exhaust the remaining cash. The exact date follows the
+	# actual earnings of local streets. No direct balance writes.
+	while g.s.treasury>0 and g.s.month<180 and not g.s.result:step(g)
+	month(g,["focus/A/industry","focus/B/industry","study/gauge"])
 	check(g.s.treasury<0 and g.preview().lab.hold and g.issue("funds"),"maintenance trap")
+	if not g.issue("funds"):return
 	var baseline=g.s.treasury
 	var savings=[]
 	for j in 24:
@@ -260,7 +293,9 @@ func deficit():
 		var target=r.base+r.maint+7
 		if r.tax>=target:break
 		var chosen=""
-		for code in Advice.options(g,g.issue("funds")):
+		var warning=g.issue("funds")
+		if not warning:break
+		for code in Advice.options(g,warning):
 			if not code.begins_with("mothball/") and not code.begins_with("halt/"):continue
 			var trial=g.trial(code)
 			if trial.quote.error:continue
@@ -272,7 +307,7 @@ func deficit():
 		savings.append(chosen)
 		command(g,chosen)
 	print("MAINTENANCE before=",baseline," costs=",g.preview().base+g.preview().maint," tax=",g.preview().tax," cuts=",savings)
-	check(g.preview().tax>g.preview().base+g.preview().maint,"viable monthly income")
+	check(not savings.is_empty() and g.preview().tax>g.preview().base+g.preview().maint,"viable monthly income")
 	step(g,20)
 	print("MAINTENANCE after=",g.s.treasury," tech=",g.s.learned)
 	check(not g.s.result and g.s.treasury>0 and g.s.learned.has("gauge"),"return to balanced accounts and finish studies")

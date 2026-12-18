@@ -25,7 +25,7 @@ static func summary_of(u,d):
 		"ice":
 			return "12 月封河。%s每月预计用煤 %d 至 %d 批，陆路可运 %d 批。当地煤库还存有 %d 批。"%[loc,d.needs.low,d.needs.high,r.net[d.road].cap,u.s.regions[d.at].reserve.coal]
 		"petition":
-			return "矿井下的谷地已有 %d 人常住。居民联名呈请设镇，若暂缓审批，矿场照常出煤。"%(u.s.regions[d.at].pop*100)
+			return "矿井下的谷地已有 %d 人常住。居民联名呈请设镇，若暂缓审批，矿场照常出煤。"%(u.s.regions[d.at].pop)
 		"supply":
 			var b=r.regions[d.at]
 			var v=b.goods[d.good]

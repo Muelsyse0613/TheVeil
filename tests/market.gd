@@ -16,8 +16,10 @@ func white_elm():
 	r.built.farm=1
 	r.built.town=1
 	r.city=true
-	g.s.regions.A.pop-=3
-	r.pop=3
+	g.s.regions.A.pop-=300
+	r.pop=300
+	r.civic.jobs=300
+	r.civic.homes=300
 	return g
 
 func trial(store):
@@ -100,11 +102,12 @@ func _initialize():
 
 func stranded():
 	var west=JSON.parse_string(FileAccess.get_file_as_string("res://tests/winter_routes.json")).west
-	for industry in [false,true]:
+	for kind in ["transfer","industry"]:
 		var g=Game.new(41)
 		for m in range(1,9):
 			for code in west[str(m)]:
 				var cmd=g.read_code(code)
+				if cmd.op=="found":cmd.opts.n=400
 				issue(g,cmd.op,cmd.id,cmd.arg,cmd.opts)
 			step(g)
 		var f=g.s.regions.F
@@ -112,12 +115,22 @@ func stranded():
 		var snapshot=g.s.duplicate(true)
 		for op in ["budget","release","target"]:
 			check(not g.order(op,"F","coal").is_empty() and g.s==snapshot,"missing amount "+op)
+		# The first whole ration for 400 residents is due after five months.
+		# Open the state bunker for homes through the winter. Close both routes
+		# at thaw and request industrial release with no grain at the door.
+		issue(g,"focus","F",kind)
+		issue(g,"govern","F","take")
+		issue(g,"release","F","coal",{"n":1})
 		issue(g,"commodity","coal")
-		if industry:
-			issue(g,"govern","F","guide")
-			issue(g,"focus","F","industry")
+		step(g,3)
+		issue(g,"halt","fb")
+		issue(g,"halt","fbr")
+		step(g)
+		var bank=f.reserve.coal
+		check(f.pop==400 and f.grain_remainder==160000 and not f.stock.food and bank>0,"winter bank before food is due")
+		issue(g,"release","F","coal",{"n":2})
 		step(g)
 		var report=g.reports.back().regions.F
 		var coal=report.goods.coal
-		check(report.goods.food.missing>0 and not coal.worked and report.stopped>0,"factory offline")
-		check(coal.released==3 and coal.stock==0 and f.reserve.coal==13,"release for heating only")
+		check(report.goods.food.missing==1 and not coal.worked and report.stopped==coal.factory and report.stopped>0,"no industrial use without food")
+		check(coal.released==coal.basic and coal.released>0 and coal.stock==0 and f.reserve.coal==bank-coal.basic,"release for heating only")

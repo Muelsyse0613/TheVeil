@@ -1,6 +1,7 @@
 extends RefCounted
 ## Reserve policy, freight warrants and the emergency orders are separate
 ## from investment. No civil stock may go negative to honour a public order.
+const People=preload("res://sim/people.gd")
 const Net=preload("res://sim/network.gd")
 const Works=preload("res://sim/works.gd")
 const GOODS=["food","coal"]
@@ -13,12 +14,13 @@ static func capacity(s,c,k,item)->int:
 	if item=="food" and "wing" in r.built:extra+=c.towns.wing
 	return c.markets.warehouse+extra
 
-static func civil_capacity(s,c,k,item)->int:
+static func civil_capacity(s,c,k,item,staff: Dictionary={})->int:
 	var r=s.regions[k]
 	var n=c.markets.city_capacity if r.city else c.markets.camp_capacity
 	var extra=c.markets.vent if item=="food" and "vent" in s.learned else 0
 	if r.civic.kind=="transfer":extra+=c.towns.focus_capacity
-	return n+c.markets.store*(r.blocks.count("store")-int("wing" in r.built))+c.markets.depot*int("depot" in r.built)+extra
+	if not staff:staff=People.staff(c,r)
+	return n+staff.stores+c.markets.depot*int("depot" in r.built)+extra
 
 static func requested(s,k,item) -> int:
 	var committed=0

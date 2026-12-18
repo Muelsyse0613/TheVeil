@@ -15,7 +15,7 @@ const MARKS = {
 	"K": ["turnpike", "kiln"], "L": ["lighthouse", "causeway", "foghorn"],
 	"M": ["customs", "quay", "semaphore"]
 }
-const LEASES = ["house", "market", "store"]
+const DistrictLots=preload("res://tests/district_lots.gd")
 var checks := 0
 var errors := 0
 var vp := SubViewport.new()
@@ -37,9 +37,6 @@ func shown(tag: String) -> bool:
 
 func inventory() -> Array:
 	var result = STORES + EXTRA[region]
-	if region == "K":
-		for i in 6:
-			result.append("block" + str(i))
 	return result
 
 func contract():
@@ -67,11 +64,7 @@ func contract():
 	for key in inventory():
 		check(zone.groups.has("work_" + key), "construction layer " + key)
 		check(zone.groups.has("lot_" + key) or zone.groups.has("old_" + key), "old site " + key)
-		if key.begins_with("block"):
-			for kind in LEASES:
-				check(zone.groups.has("done_" + key + "_" + kind), "finished " + key + " " + kind)
-		else:
-			check(zone.groups.has("done_" + key), "finished " + key)
+		check(zone.groups.has("done_" + key), "finished " + key)
 	for tag in props.get("group_rotors", {}):
 		for wheel in props.group_rotors[tag]:
 			check(wheel[0] in zone.meshes and wheel.size() == 7 and wheel[5] > 0 and wheel[6] != 0,
@@ -158,32 +151,9 @@ func blocks():
 			pose(point, 12., .24)
 			var found := Maps.pick(camera.unproject_position(point), zone, camera)
 			check((found == token) == (stage == 2), "starter household phase %d %s" % [stage, token])
-		for i in 6:
-			check(shown("lot_block" + str(i)), "charter retains all six sites")
-	for shift in 3:
-		var built = {"camp": true, "mine": true, "town": true}
-		for i in 6:
-			var key = "block" + str(i)
-			apply(built, [key])
-			check(shown("work_" + key) and not shown("lot_" + key) and zone.allows(key), "clear lot " + key)
-			for lease in LEASES:
-				check(not shown("done_" + key + "_" + lease), "no premature " + lease + " " + key)
-			built[key] = LEASES[(i + shift) % 3]
-			apply(built)
-			check(not shown("work_" + key) and zone.allows(key), "commissioned " + key)
-			for j in 6:
-				var row = "block" + str(j)
-				var active := []
-				for kind in LEASES:
-					if shown("done_" + row + "_" + kind):
-						active.append(kind)
-				var expected = [built[row]] if j <= i else []
-				check(active == expected and shown("lot_" + row) == (j > i),
-					"lease order %d/%d %s active %s" % [shift, i, row, active])
-		apply({})
-		for i in 6:
-			var key = "block" + str(i)
-			check(shown("lot_" + key) and not zone.allows(key), "undeveloped on reload " + key)
+		check(zone.lots.is_empty(), "charter retains all surveyed plots")
+	check(DistrictLots.verify(zone,camera,{"camp":true,"mine":true,"town":true},check)==zone.plots.size()*4,"all leases")
+	apply({})
 
 func machines():
 	apply({})
@@ -242,9 +212,9 @@ func stacks():
 	# Reuse the same visible groups throughout. A fuel shortage changes
 	# production even if the scene does not need a new lighting map.
 	var finished = {"mill": true, "mine": true, "camp": true, "town": true,
-		"bunker": true, "block0": "house"}
+		"bunker": true}
 	var smoke := {}
-	for tag in ["done_mill", "done_mine", "done_camp", "done_town", "done_bunker", "done_block0_house"]:
+	for tag in ["done_mill", "done_mine", "done_camp", "done_town", "done_bunker"]:
 		for child in zone.groups[tag].get_children():
 			if child is MultiMeshInstance3D and child.material_override == zone.atmosphere.plumes:
 				smoke[tag] = child
@@ -293,7 +263,7 @@ func selection():
 	picks(existing, "before")
 	var built := {}
 	for key in inventory():
-		built[key] = LEASES[int(key.right(1)) % 3] if key.begins_with("block") else true
+		built[key] = true
 	apply(built)
 	picks(inventory() + MARKS[region], "after")
 	zone.atmosphere.animate(.06, 1, .3, 1, "night", true, 1., true)

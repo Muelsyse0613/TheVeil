@@ -99,7 +99,7 @@ static func complete(s,c,k,job,r):
 	var p=job.id
 	var land=s.regions[k]
 	match p:
-		"town","house","market","store","wing":Towns.complete(s,c,k,job,r)
+		"town","house","market","store","workshop","wing":Towns.complete(s,c,k,job,r)
 		"pave","signal":s.links[job.target]=p
 		"rail":s.links[job.target+"x"]="rail"
 		"repair":

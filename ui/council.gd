@@ -69,7 +69,7 @@ static func region(u,k):
 		else:u.btn("map","返回国家图")
 		u.row("当地",info.resource)
 		if r.owned:
-			u.row("常住人口","%d 人"%(r.pop*100))
+			u.row("常住人口","%d 人"%(r.pop))
 			u.row("民间市场","存粮 %d   煤 %d"%( [r.stock.food,r.stock.coal] ))
 		else:u.para(info.note,16)
 		Economy.local_actions(u,k)
@@ -156,21 +156,7 @@ static func place(u,key):
 	if key=="mill" and k=="B":u.heading="穗谷水磨"
 	u.eyebrow=u.game.region_name(k)+"  /  "+u.c.regions[k].role
 	if key=="town" and u.s.regions[k].city:u.heading="市政厅"
-	if key.begins_with("block") and key.trim_prefix("block").is_valid_int():
-		var lot=int(key.trim_prefix("block"))
-		var local=u.s.regions[k]
-		if lot>=0 and lot<local.blocks.size():
-			var flag=local.blocks[lot]
-			if k=="F" and lot==2 and local.built.has("wing"):flag="wing"
-			u.heading="%s 号街区"%u.Hall.roman(lot+1)
-			for job in [local.job,local.private_job]:
-				if job.get("slot","")==key:
-					flag=job.id
-					u.row("施工中","余 %d 月"%job.left)
-			if flag:
-				u.section(u.c.works[flag].name)
-				u.body(u.c.works[flag].effect)
-	if key=="town" or key.begins_with("block") or key in ["street","bay_belfry","camp"]:Borough.entry(u,k)
+	if key=="town" or key in ["street","bay_belfry","camp"]:Borough.entry(u,k)
 	if key=="observatory" or key=="plate":u.btn("forecast","查看天幕观测",true)
 	if key in ["station","train","bridge","road"]:u.btn("network","查阅运力",true)
 	if key in ["bunker","granary"]:

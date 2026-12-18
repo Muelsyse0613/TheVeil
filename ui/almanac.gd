@@ -88,7 +88,7 @@ static func story(u,y,over,defeat):
 		var widespread=last.streak>=u.c.economy.collapse_after
 		headline="南岸运输失守" if widespread else "民心耗尽，调度中止"
 		if widespread:
-			text="连续 %d 个月，至少 %d%% 的居民所在地区缺粮或缺煤。最后一个月，%d 人受到影响。"%[last.streak,u.c.economy.failure_share,last.exposed*100]
+			text="连续 %d 个月，至少 %d%% 的居民所在地区缺粮或缺煤。最后一个月，%d 人受到影响。"%[last.streak,u.c.economy.failure_share,last.exposed]
 		else:
 			text="民心跌至零。"
 			if y.ration:text+="这段时间实行了 %d 个月的紧急配给。"%y.ration
@@ -188,8 +188,8 @@ static func citizens(u,r,y):
 	for k in y.cities:
 		var strip=Rect2(x,t,w,h)
 		u.label(strip.grow_individual(-6,0,0,0),u.game.region_name(k),16,INK,u.SERIF)
-		u.label(strip,"%d 人"%(100*y.people[k]),16,GREEN,u.SANS,1)
-		u.label(strip.grow_individual(0,0,-5,0),str(y.blocks[k])+" / 6",15,DARK,u.SANS,2)
+		u.label(strip,"%d 人"%(y.people[k]),16,GREEN,u.SANS,1)
+		u.label(strip.grow_individual(0,0,-5,0),str(y.blocks[k])+" / "+str(u.c.parcels.get(k,{}).size()) if k in y.cities else "—",15,DARK,u.SANS,2)
 		t+=h
 		u.line(Vector2(x,t),Vector2(x+w,t),RULE,.65)
 	if t<r.end.y-2.38*h:
@@ -197,7 +197,7 @@ static func citizens(u,r,y):
 		var tall=minf((r.end.y-h-t)*.74,w*.263)
 		var sz=Vector2(3.646*tall,tall)
 		u.tile(etch,Rect2(Vector2(x+w*.50,(t+r.end.y-h)*.5)-sz*.5,sz),Color("624426a6"))
-	metric(u,Rect2(x,r.end.y-h,w,h),"迁居人次",str(y.moved*100),CARMINE if y.refugees else INK)
+	metric(u,Rect2(x,r.end.y-h,w,h),"迁居人次",str(y.moved),CARMINE if y.refugees else INK)
 
 static func heat(u,r,y):
 	# Every x interval is a closed month. Compress older spans to physical

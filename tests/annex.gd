@@ -9,7 +9,7 @@ const SITES={
 	"C":["mine","mill","depot","granary","bunker"],
 	"D":["camp","observatory","granary","bunker"]
 }
-const LEASES=["house","market","store"]
+const DistrictLots=preload("res://tests/district_lots.gd")
 const BASE={"A":{},"B":{"farm":true,"hub":true},"C":{"town":true},
 	"D":{"survey":true,"plate":true,"ad":true,"de":true}}
 var vp:=SubViewport.new()
@@ -42,10 +42,14 @@ func assembly():
 	var base=read_layout("region")
 	var annex=read_layout("annex")
 	var placed=zone.layout.instances
+	var forest={}
+	var path="res://art/models/land03_%s.json"%district_id
+	if FileAccess.file_exists(path):forest=JSON.parse_string(FileAccess.get_file_as_string(path))
 	# JSON numbers become floats. Use the original indexes to reconstruct
 	# exactly which trees, tents and ruins should remain in each batch.
 	for group in annex.prune:
 		for key in annex.prune[group]:
+			if "_block" in group:continue
 			var old=base.instances[group][key]
 			var remaining=old.duplicate()
 			var indexes=annex.prune[group][key].duplicate()
@@ -53,17 +57,27 @@ func assembly():
 			indexes.reverse()
 			for idx in indexes:remaining.remove_at(int(idx))
 			remaining.append_array(annex.instances.get(group,{}).get(key,[]))
+			if not group and key in forest:
+				var tree=forest[key]
+				var removals=tree.get("remove",[]).duplicate()
+				removals.sort()
+				removals.reverse()
+				for idx in removals:remaining.remove_at(int(idx))
+				remaining.append_array(tree.get("add",[]))
+				for patch in tree.get("stands",[]):remaining.append_array(patch[1])
 			check(placed[group].get(key,[])==remaining,"original batch "+group+" "+key)
 	for group in annex.instances:
+		if "_block" in group:continue
 		for key in annex.instances[group]:
 			var expected=annex.instances[group][key]
 			var merged=placed[group].get(key,[])
-			check(merged.slice(-expected.size())==expected,"appended poses "+group+" "+key)
+			if group or key not in forest:check(merged.slice(-expected.size())==expected,"appended poses "+group+" "+key)
 			var node=zone.groups[group].get_node_or_null(NodePath(key))
 			check(node is MultiMeshInstance3D and node.multimesh.instance_count==merged.size()
 				and node.multimesh.mesh==zone.meshes[key],"instanced mesh "+group+" "+key)
 	for field in ["group_lights","group_walks","group_rotors","group_steam"]:
 		for group in annex.props[field]:
+			if "_block" in group:continue
 			var entries=annex.props[field][group]
 			var current=zone.layout.props[field].get(group,[])
 			check(group in zone.groups and current.slice(-entries.size())==entries,field+" "+group)
@@ -95,13 +109,7 @@ func refresh(built:Dictionary,jobs:=[]):
 		check(shown("work_"+key)==active,"construction "+key)
 		if zone.groups.has("lot_"+key):
 			check(shown("lot_"+key)!=live,"cleared lot "+key)
-		if key.begins_with("block"):
-			var visible=[]
-			for kind in LEASES:
-				if shown("done_"+key+"_"+kind):visible.append(kind)
-			check(visible==([built[key]] if done else []),"exclusive tenancy "+key)
-		else:
-			check(shown("done_"+key)==done,"completed building "+key)
+		check(shown("done_"+key)==done,"completed building "+key)
 		var original=district_id=="A" and key in ["home","mill"]
 		check(zone.allows(key)==(live or original),"selectability "+key)
 	if district_id=="D":
@@ -121,7 +129,6 @@ func frame(target:Vector3,yaw:float,span:float):
 func pick_geometry(key:String,stage:String):
 	if key=="plate":return
 	var tag="work_"+key if stage=="work" else "done_"+key
-	if key.begins_with("block") and stage!="work":tag+="_"+stage
 	var count=0
 	# The headless renderer has no instance buffer to read back. Apply each
 	# published pose to the imported mesh bounds, independently of Maps.boxes.
@@ -175,32 +182,21 @@ func projects():
 	for key in sites:
 		refresh(base,[key])
 		pick_area(key,"work")
-		if not key.begins_with("block"):
-			var built=base.duplicate()
-			built[key]=true
-			refresh(built)
-			pick_area(key,"done")
-	# Recreate three fully occupied towns to catch conflicts with neighbours.
-	for kind in LEASES:
-		var complete=base.duplicate()
-		for key in sites:complete[key]=kind if key.begins_with("block") else true
-		refresh(complete)
-		for key in sites:
-			pick_area(key,kind)
-			if key.begins_with("block"):leases+=1
-		if district_id=="D":
-			pick_area("plate",kind)
-			complete.erase("ad")
-			complete.erase("de")
-			refresh(complete,["ad","de"])
-			break
-	if district_id!="D":
-		var town=base.duplicate()
-		for i in 6:
-			var key="block"+str(i)
-			refresh(town,["bunker",key])
-			town[key]=LEASES[i%3]
-			refresh(town)
+		var built=base.duplicate()
+		built[key]=true
+		refresh(built)
+		pick_area(key,"done")
+	var complete=base.duplicate()
+	for key in sites:complete[key]=true
+	refresh(complete)
+	for key in sites:pick_area(key,"done")
+	if district_id=="D":
+		pick_area("plate","done")
+		complete.erase("ad")
+		complete.erase("de")
+		refresh(complete,["ad","de"])
+	else:
+		leases+=DistrictLots.verify(zone,camera,complete,check)
 	refresh({})
 
 func run():
@@ -221,13 +217,11 @@ func run():
 		zone.optics.setup(camera,zone,0)
 		zone.prepare_air()
 		sites=SITES[id].duplicate()
-		if id!="D":
-			for i in 6:sites.append("block"+str(i))
 		count+=sites.size()
 		assembly()
 		projects()
 		zone.free()
-	check(count==34 and leases==54,"site and lease coverage")
+	check(count==16 and leases>=360,"site and lease coverage")
 	vp.free()
 	print("ANNEX sites=%d leases=%d picks=%d checks=%d errors=%d"%[count,leases,clicks,checks,errors])
 	quit(int(errors>0))
