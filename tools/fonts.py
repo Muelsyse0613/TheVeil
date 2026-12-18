@@ -13,12 +13,16 @@ for i in range(0x4e00,0xa000):
     try: chr(i).encode('gb2312')
     except UnicodeEncodeError: continue
     text.add(chr(i))
-for name,w,alias in [('NotoSerifSC',700,'NorthSerif'),('NotoSansSC',490,'NorthText'),('Cinzel',600,'NorthDial'),('NotoSerifSC',610,'NorthHeading'),('Zhuque',0,'NorthPost')]:
+# NorthPost keeps its figure styles: lining by default, onum for dates and
+# prose, tnum for table columns. NorthPress is Xiangcui Kesong for headings.
+FIGURES=['onum','lnum','pnum','tnum']
+for name,w,alias,extra in [('NotoSerifSC',700,'NorthSerif',[]),('NotoSansSC',490,'NorthText',[]),('Cinzel',600,'NorthDial',[]),('NotoSerifSC',610,'NorthHeading',[]),('Zhuque',0,'NorthPost',FIGURES),('Kesong',0,'NorthPress',[])]:
     if len(sys.argv)>2 and alias not in sys.argv[2:]:continue
     font=TTFont(source/(name+'.ttf'))
     opt=subset.Options()
     opt.name_IDs=['*']
     opt.name_languages=['*']
+    opt.layout_features+=extra
     obj=subset.Subsetter(opt)
     obj.populate(text=''.join(sorted(text)))
     obj.subset(font)

@@ -31,33 +31,35 @@ static func draw(u):
 		if u.weather:Weather.draw(u)
 	if u.guide:Manual.draw(u)
 
-static func link(u,r,id,text,hot=false,fs=16,tone=IVORY):
+static func link(u,r,id,text,hot=false,fs=16,tone=IVORY,face:Font=null):
 	var on=u.hit(r,id)
 	if on or hot:
 		u.fade(r,Color("edc68903"),Color("d1a25a2f" if hot else "d8c89822"))
 		u.line(Vector2(r.position.x+6,r.end.y),r.end-Vector2(6,0),LIGHT if hot else RULE,1.32)
 		if hot:u.diamond(Vector2(r.get_center().x,r.end.y),2.8,LIGHT)
-	u.sunk(r.grow_individual(-5,0,-5,0),text,fs,LIGHT if on or hot else tone,u.SERIF if fs>15 else u.SANS)
+	if not face:face=u.SERIF if fs>15 else u.SANS
+	u.sunk(r.grow_individual(-5,0,-5,0),text,fs,LIGHT if on or hot else tone,face)
 
 static func seam(u,x,y,h):
 	u.line(Vector2(x,y),Vector2(x,y+h),RULE,.85)
 	u.diamond(Vector2(x,y+h*.5),2.3,COPPER)
 
-static func key(u,r,id,word,primary:=false,off:=false):
+static func key(u,r,id,word,primary:=false,off:=false,face:Font=null,fs:=17):
 	var hot=u.hit(r,id)
 	var down=u.pressed==id
 	if down:r.position.y+=1.
 	var tint=Color(1.07,1.08,1.08) if hot else Color.WHITE
+	if not face:face=u.SERIF
 	if not off and (primary or u.m.hud.skin=="cabin"):
 		if hot:u.fade(r.grow(2),AIR,Color("ebc47e2a"))
 		H.fitted(u,H.IVORY_KEY if primary else H.STEEL_KEY,r,26.,26.,tint)
 		var text=r.grow_individual(-19,0,-19,-2)
-		if primary:u.sunk_paper(text,word,19,u.RUBY if hot else u.SEPIA,u.SERIF,1)
-		else:u.sunk(text,word,17,LIGHT if hot else IVORY,u.SERIF)
+		if primary:u.sunk_paper(text,word,fs+2,u.RUBY if hot else u.SEPIA,face,1)
+		else:u.sunk(text,word,fs,LIGHT if hot else IVORY,face)
 	else:
 		u.plate(r,Color("102329da") if not hot else Color("254043"),RULE if off else COPPER,5)
 		u.draw_rect(r.grow(-4.4),Color("dac09532"),false,.76)
-		u.sunk(r.grow_individual(-9,0,-9,0),word,17,ASH if off else (LIGHT if hot else IVORY),u.SERIF)
+		u.sunk(r.grow_individual(-9,0,-9,0),word,fs,ASH if off else (LIGHT if hot else IVORY),face)
 
 static func top(u):
 	var w=u.size.x
@@ -72,19 +74,26 @@ static func top(u):
 	var hot=u.hit(back,"close")
 	var tip=Vector2(25,30)
 	u.path([tip+Vector2(8,-7),tip,tip+Vector2(8,7)],LIGHT if hot else PAPER,1.8)
-	u.sunk(Rect2(42,4,88,31),"大陆图" if u.return_map else "回到城中",17,LIGHT if hot else IVORY,u.SERIF)
+	# Kesong carries headings, buttons, tabs and purses; NorthPost the date.
+	# Kesong draws its face at 0.73 em against 0.93 for Noto, so its sizes run
+	# about a quarter larger than the serif they replace.
+	u.sunk(Rect2(42,4,88,31),"大陆图" if u.return_map else "回到城中",21,LIGHT if hot else IVORY,u.PRESS)
 	u.sunk(Rect2(41,33,88,21),"Esc",13,ASH,u.DIAL)
 	if not brass:seam(u,147,14,37)
 	for i in 2:
 		var purse=Rect2(154+i*145,5,138,54)
 		u.sunk(Rect2(purse.position.x,5,138,20),["国库","地方营建金"][i],14,COPPER,u.SANS)
-		u.sunk(Rect2(purse.position.x,23,138,35),"%d 镑"%[u.g.s.treasury,r.civic.purse][i],21,IVORY,u.SERIF)
+		# Purses are read at a glance, so they take Kesong's heavy figures.
+		# Dense documents and tables keep the thin NorthPost figures. Kesong digits
+		# stand 0.59 em tall against 0.77 for Noto, so 27 matches the old 21.
+		u.sunk(Rect2(purse.position.x,23,138,35),"%d 镑"%[u.g.s.treasury,r.civic.purse][i],27,IVORY,u.PRESS)
 		if not brass and not i:seam(u,295,14,36)
 	# Central hanging index plate.
 	var offset=Rect2(x-202,0,404,80)
 	u.hit(offset.grow_individual(14.,0,14.,11.),"bar")
 	var title=u.g.region_name(u.k)+"   ·   营建"
-	u.sunk(Rect2(x-169,3,338,42),title,25,IVORY,u.HEADING)
+	# Already the largest line; the 130% reading size would push it into the scrolls.
+	u.sunk(Rect2(x-169,3,338,42),title,31,IVORY,u.PRESS,1,false)
 	for i in 3:
 		var region=u.AREAS[i]
 		var title_area=WARDS[i]
@@ -92,9 +101,9 @@ static func top(u):
 			if p.zone==region:
 				title_area=p.ward
 				break
-		link(u,Rect2(x-145+98*i,44,94,35),"ward/"+region,title_area,u.over in u.plots and u.plots[u.over].zone==region,16,PAPER)
+		link(u,Rect2(x-145+98*i,44,94,35),"ward/"+region,title_area,u.over in u.plots and u.plots[u.over].zone==region,20,PAPER,u.PRESS)
 	var date=u.g.date()
-	u.sunk(Rect2(w-428,3,184,30),date.short+"  %02d 日"%u.g.s.day,17,IVORY,u.SERIF)
+	u.sunk(Rect2(w-428,3,184,30),date.short+"  %02d 日"%u.g.s.day,18,IVORY,u.date_face)
 	u.sunk(Rect2(w-426,31,180,24),("练习    ·    " if u.m.practice else "")+("已暂停" if u.g.paused else "运行中"),14,GREEN if not u.g.paused else ASH,u.SANS)
 	if not brass:seam(u,w-239,13,38)
 	var a=Vector2(w-197,32)
@@ -103,18 +112,18 @@ static func top(u):
 	if u.g.paused:u.poly([a+Vector2(-4,-8),a+Vector2(-4,8),a+Vector2(8,0)],IVORY)
 	else:
 		for i in [-1,1]:u.draw_rect(Rect2(a+Vector2(i*4-1.5,-7),Vector2(3,14)),IVORY)
-	key(u,Rect2(w-151,12,134,40),"next","结算本月")
+	key(u,Rect2(w-151,12,134,40),"next","结算本月",false,false,u.PRESS,21)
 	# A short left rail keeps authorization visible without opening a panel.
 	var mode=Rect2(8,76,293,40)
 	u.hit(mode.grow_individual(8,10,6,5),"bar")
 	for i in 3:
 		var code=["auto","guide","take"][i]
-		link(u,Rect2(11+i*72,78,71,35),"govern/"+code,c.towns.modes[code],r.civic.mode==code)
-	link(u,Rect2(228,78,70,35),"schedule","城务",u.shelf,15,COPPER)
+		link(u,Rect2(11+i*72,78,71,35),"govern/"+code,c.towns.modes[code],r.civic.mode==code,20,IVORY,u.PRESS)
+	link(u,Rect2(228,78,70,35),"schedule","城务",u.shelf,19,COPPER,u.PRESS)
 	var tools=Rect2(w-239,76,231,40)
 	u.hit(tools.grow_individual(6,10,8,5),"bar")
-	link(u,Rect2(w-238,77,115,36),"borders","隐藏地界" if u.borders else "显示地界",false,15)
-	link(u,Rect2(w-123,77,113,36),"works","公共工程",false,15)
+	link(u,Rect2(w-238,77,115,36),"borders","隐藏地界" if u.borders else "显示地界",false,19,IVORY,u.PRESS)
+	link(u,Rect2(w-123,77,113,36),"works","公共工程",false,19,IVORY,u.PRESS)
 
 static func desk(u):
 	var w=u.size.x

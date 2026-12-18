@@ -5,6 +5,11 @@ const HEADING=preload("res://art/fonts/NorthHeading.ttf")
 const SERIF=preload("res://art/fonts/NorthSerif.ttf")
 const SANS=preload("res://art/fonts/NorthText.ttf")
 const DIAL=preload("res://art/fonts/NorthDial.ttf")
+## Kesong for survey desk headings, buttons, tabs and glanced purses. NorthPost
+## figures are thin lining for dense documents; date_face switches to old style.
+const PRESS=preload("res://art/fonts/NorthPress.ttf")
+const FIGURES=preload("res://art/fonts/NorthPost.ttf")
+var date_face:=figure_style("onum")
 const GOLD=Color("deb674")
 const BRIGHT=Color("ffe0a4")
 const INK=Color("142228")
@@ -23,6 +28,12 @@ var hover:=""
 var pressed:=""
 var hits: Array=[]
 var debug_bounds:=false
+
+static func figure_style(tag:String) -> FontVariation:
+	var face:=FontVariation.new()
+	face.base_font=FIGURES
+	face.opentype_features={TextServerManager.get_primary_interface().name_to_tag(tag):1}
+	return face
 
 func title_face(title:String) -> Font:
 	for ch in title:

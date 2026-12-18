@@ -56,7 +56,7 @@ func contents():
 		eq("omitted "+file,false,ResourceLoader.exists("res://"+file))
 	for name in ["deployment","parcel_film","steam03","survey","planner","lenses","fullplay","interaction","display","film","acoustics","handbook","archives","relief"]:
 		eq("excluded "+name,false,ResourceLoader.exists("res://tests/"+name+".gd"))
-	for licence in ["Godot-LICENSE","Godot-COPYRIGHT","NotoSerifSC-OFL","NotoSansSC-OFL","Zhuque-LICENSE","Cinzel-OFL","CC0-1.0","FieldRecordings"]:
+	for licence in ["Godot-LICENSE","Godot-COPYRIGHT","NotoSerifSC-OFL","NotoSansSC-OFL","Zhuque-LICENSE","Kesong-OFL","Cinzel-OFL","CC0-1.0","FieldRecordings"]:
 		eq("licence "+licence,true,FileAccess.file_exists("res://art/licenses/"+licence+".txt"))
 	for k in REGIONS:
 		eq("scene "+k,true,ResourceLoader.exists("res://art/models/region_"+k+".glb"))

@@ -43,7 +43,8 @@
 | 文件 | 上游与作者 | 原文 |
 | --- | --- | --- |
 | NorthHeading.ttf | [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)，Adobe、Google 及 Noto 项目贡献者，标题使用 610 字重 | `licenses/NotoSerifSC-OFL.txt` |
-| NorthPost.ttf | [朱雀仿宋 0.212](https://github.com/TrionesType/zhuque/releases/tag/v0.212)，TrionesType、JadeFoci | `licenses/Zhuque-LICENSE.txt` |
+| NorthPost.ttf | [朱雀仿宋 0.212](https://github.com/TrionesType/zhuque/releases/tag/v0.212)，TrionesType、JadeFoci。保留等高、旧式与等宽数字，日期和叙述用旧式数字 | `licenses/Zhuque-LICENSE.txt` |
+| NorthPress.ttf | [香萃刻宋 1.501](https://github.com/Miiiller/Xiangcui-Kesong)，Miiiller。营建台顶栏的标题、按钮、页签与资源数 | `licenses/Kesong-OFL.txt` |
 | NorthSerif.ttf | [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)，Adobe、Google 及 Noto 项目贡献者 | `licenses/NotoSerifSC-OFL.txt` |
 | NorthText.ttf | [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc)，Adobe、Google 及 Noto 项目贡献者 | `licenses/NotoSansSC-OFL.txt` |
 | NorthDial.ttf | [Cinzel](https://github.com/google/fonts/tree/main/ofl/cinzel)，Natanael Gama 及 Cinzel 项目贡献者 | `licenses/Cinzel-OFL.txt` |
