@@ -66,17 +66,20 @@ static func frozen(s,c,at:=0)->bool:
 			return outlook(s,c)[n-1].low.ice # plan freight against the colder bound
 	return Clock.date(when,c).ice
 
-static func distance(c,id:String)->int:
+static func _separation(c,id:String)->float:
 	var p=c.parcels.F[id]
 	var hub=c.elm.works
-	# One map unit is roughly ten metres. Height gain adds pumping head.
-	return roundi(10.*Vector2(p.x-hub[0],p.z-hub[2]).length())
+	return Vector2(p.x-hub[0],p.z-hub[2]).length()
+
+static func distance(c,id:String)->int:
+	# White Elm: two metres per world unit (tools/model/elm_base.py).
+	return roundi(_separation(c,id)*2.)
 
 static func pressure(s,c,id:String)->int:
 	var cfg=c.elm
 	var loss=0
 	if id:
-		loss=roundi(distance(c,id)*cfg.loss*.1+maxf(0.,c.parcels.F[id].y-cfg.works[1])*cfg.lift)
+		loss=roundi(snappedf(_separation(c,id),.1)*cfg.loss+maxf(0.,c.parcels.F[id].y-cfg.works[1])*cfg.lift)
 	return maxi(1,cfg.head-loss+int("heating" in s.regions.F.built)*cfg.upgrade_head+int("insulate" in s.learned)*cfg.lagging)
 
 static func heating(s,c,staff:Dictionary,basic:int,eaten:int)->Dictionary:

@@ -69,7 +69,7 @@ func run():
 		main.hud.visible=false
 		# --busy shows a district at full freight and a large population.
 		if "--busy" in OS.get_cmdline_user_args() and main.district.traffic:
-			main.district.traffic.public.merge({"freight":40,"people":20},true)
+			main.district.traffic.public.merge({"freight":40,"people":40000},true)
 		main.update_camera()
 		main.air(0.,true)
 		await frames(24)

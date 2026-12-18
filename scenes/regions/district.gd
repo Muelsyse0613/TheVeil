@@ -24,6 +24,7 @@ var landmark_groups={}
 var visible_projects={}
 var site_jobs=[]
 var ferry
+var steam
 var plots={}
 var lots={}
 var preview={}
@@ -271,6 +272,11 @@ func refresh(public: Dictionary) -> void:
 			"work":groups[tag].visible=working
 			"done":groups[tag].visible=done
 	if ferry:ferry.apply_traffic(public.frozen,public.finished.has("ferry"),public.get("idle",false))
+	if region=="F" and public.get("heating",{}) and not steam:
+		steam=load("res://scenes/regions/steam03.gd").new()
+		add_child(steam)
+		steam.setup(self)
+	if steam:steam.refresh(public)
 	lots=public.get("lots",{})
 	show_lots(preview)
 	if atmosphere:atmosphere.update_lights()

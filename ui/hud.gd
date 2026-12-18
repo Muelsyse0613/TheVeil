@@ -301,7 +301,7 @@ func _dispatch(hot,rect):
 	var art=Rect2(x+4,y+4,71,71)
 	var ip=art.get_center()
 	var guide_mark=next_guide=="guide"
-	var idx={"bridge":0,"ice":1,"petition":2,"stall":2,"survey":4,"study":5}.get(issue.get("kind",""),3 if issue else 4)
+	var idx={"homes":2,"heating":1,"bridge":0,"ice":1,"petition":2,"stall":2,"survey":4,"study":5}.get(issue.get("kind",""),3 if issue else 4)
 	# A small circular contact print is paired to the same dispatch plate as the full copy.
 	disk(ip,38.,Color("101516e7"))
 	H.cameo(self,ip,34.,idx,Color.WHITE if hot else Color("ddd7c9"))

@@ -25,6 +25,7 @@ var pen="house"
 var pointer=Vector2(-1,-1)
 var over=""
 var draw_from=""
+var skipped={}
 var seen={}
 var painting=false
 var dragging=false
@@ -86,7 +87,7 @@ func open(region:String,id:String,from_map:bool,centre:bool):
 		if centre:focus_lot(id)
 		first(id)
 		stop_stroke()
-	else:reprice()
+	reprice()
 	m.update_camera()
 
 func close(resume:=true):
@@ -193,6 +194,7 @@ func stop_stroke():
 	dragging=false
 	pan_button=0
 	seen.clear()
+	skipped.clear()
 	draw_from=""
 	pressed=""
 	signed_stamp=""
@@ -255,7 +257,9 @@ func first(id:String):
 func apply_id(id:String)->bool:
 	if not id or id in seen or not id in plots:return false
 	seen[id]=true
-	if Parcels.status(r,id) not in ["free","plan"]:return false
+	if Parcels.status(r,id) not in ["free","plan"]:
+		skipped[id]=Parcels.reason(r,id,"street")
+		return false
 	if not draw_from:
 		draw_from="erase" if id in plan else "add"
 		history.append(plan.duplicate())
@@ -281,6 +285,10 @@ func stroke(to:Vector2):
 		if apply_id(m.district.parcel_at(screen,m.camera,false)):altered=true
 	last_sample=to
 	if altered:reprice()
+	if skipped:
+		var first_id=skipped.keys().front()
+		var extra="等 %d 块"%skipped.size() if skipped.size()>1 else ""
+		tell("略过"+label_of(first_id)+extra+"。"+skipped[first_id])
 
 func submit(action:String):
 	var chosen=[check_id] if action in ["unhold","wing"] else plan.duplicate()
@@ -445,7 +453,7 @@ func handle(event):
 			return
 		if event.button_index!=MOUSE_BUTTON_LEFT:return
 		var action=pressed if pressed==hover else ""
-		var invalid=action in stamp and signed_stamp!=stamp.get(action,"")
+		var invalid=action in ["street","zone","hold","withdraw","wing","unhold"] and signed_stamp!=stamp.get(action,"")
 		if painting and not hover and stroke_point.distance_to(event.position)>2.:stroke(event.position)
 		stop_stroke()
 		if invalid:tell("报价已更新。请核对后再次确认。",true)

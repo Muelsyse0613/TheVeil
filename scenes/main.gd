@@ -260,7 +260,7 @@ func refresh():
 	var status=hud.report.regions.get(view,{})
 	var idle=status.get("stopped",0)>0 or status.get("heating",{}).get("curtail",false)
 	district.refresh({"lots":Parcels.view(info),"staff_lots":hud.report.regions.get(view,{}).get("staff",{}).get("lots",{}),
-		"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice,"people":info.pop,"freight":freight})
+		"heating":status.get("heating",{}),"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice,"people":info.pop,"freight":freight})
 	if survey.active:survey.changed()
 	if district.traffic:district.traffic.animate(0.,(game.s.day-1.+game.s.part)/game.c.calendar.days,game.speed)
 

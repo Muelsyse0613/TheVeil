@@ -1,6 +1,7 @@
 extends RefCounted
 ## A bound ledger on the superintendent's desk. Paper is an unmarked asset.
 ## Dispatch numbers, date stamps, graph, rules and links are typeset in-engine.
+const Hope=preload("res://sim/hope.gd")
 const H=preload("res://ui/hall.gd")
 const Net=preload("res://sim/network.gd")
 const HEAD=Color("51362a")
@@ -9,8 +10,8 @@ const MARK=Color("78271b")
 const INK=Color("33271d")
 const RULE=Color("7a4e3364")
 const CRIMSON=Color("9e3e28")
-const TOPICS=["balance","waybills","invest","citizens"]
-const SECTIONS=["国库收支","粮煤货单","工程与研究","地方与迁居"]
+const TOPICS=["balance","waybills","invest","citizens","hope"]
+const SECTIONS=["国库收支","粮煤货单","工程与研究","地方与迁居","希望"]
 const FLOW={"buy":"收储","household":"民用","factory":"工场","buffer":"补货","warehouse":"调库","relief":"救济"}
 
 # Cloth spine, stacked folios, edge gilding, opposing light at the gutter.
@@ -267,7 +268,7 @@ static func accounts(u):
 	var tab=TOPICS.find(u.detail.get_slice("/",0))
 	var sub=int(u.detail.get_slice("/",1))
 	if tab<0:tab=0
-	H.group(u,Rect2(w*.5-391,81,782,45),TOPICS.map(func(id):return "chapter/"+id),TOPICS.map(func(id):return H.roman(TOPICS.find(id)+1)+"   "+SECTIONS[TOPICS.find(id)]),tab,17)
+	H.group(u,Rect2(w*.5-471,81,942,45),TOPICS.map(func(id):return "chapter/"+id),TOPICS.map(func(id):return H.roman(TOPICS.find(id)+1)+"   "+SECTIONS[TOPICS.find(id)]),tab,17)
 	var leaves=spread(u)
 	match tab:
 		0:
@@ -276,6 +277,7 @@ static func accounts(u):
 		1:waybills(u,leaves,r,sub)
 		2:investments(u,leaves,r,sub)
 		3:civic(u,leaves,r)
+		4:chronicle(u,leaves,r)
 	var center=Vector2(w*.5,h-43)
 	var prev=maxi(1,index-1) if old else last
 	var following=index+1 if old and index<last else 0
@@ -288,3 +290,52 @@ static func accounts(u):
 	H.link(u,Rect2(217,h-67,133,48),"stock/coal","煤炭盘点")
 	H.link(u,Rect2(w-365,h-67,138,48),"policy","民生与配给")
 	H.link(u,Rect2(w-199,h-67,138,48),"network","线路与运力")
+
+# The national ledger records the consequences already present in each
+# statement. The small district index refers to the historical period.
+static func chronicle(u,leaves,r):
+	var data=Hope.collect(u.game.reports,r)
+	var l=leaves[0]
+	var title=u.game.date(data.start).short+"   —   "+u.game.date(data.end).short
+	var y=header(u,l,"希   望",title)
+	var width=minf(l.size.x,436.)
+	var etch="station" if data.reopened else "exchange" if data.settled else "mill"
+	u.tile(u.ETCHINGS[etch],Rect2(l.get_center().x-width*.5,y,width,width*.274),Color("6b542dd1"))
+	y+=width*.274+9.
+	var rows=[
+		["设市与招工迁入","%d 人次"%data.settled,VERDIGRIS],
+		["开仓与跨区救济","%d 批"%data.relief,VERDIGRIS],
+		["大宗补给恢复","%d 次"%data.reopened,VERDIGRIS],
+		["有居民未领足粮煤","%d 个月"%data.unserved,MARK if data.unserved else INK],
+		["断供后外迁","%d 人次"%data.left,MARK if data.left else INK]]
+	var h=minf(52.,(l.end.y-y-12)/rows.size())
+	for line in rows:
+		ruled(u,l.position.x,y,l.size.x,h,line[0],line[1],line[2])
+		y+=h
+	l=leaves[1]
+	y=header(u,l,"地 方 纪 事","按所选月回溯至多十二个月")
+	h=minf(112.,(l.end.y-y-2.)/maxi(1,data.places.size()))
+	for k in data.places:
+		var entry=data.places[k]
+		var x=l.position.x
+		var w=l.size.x
+		var flags=[]
+		if entry.lack:flags.append("断供 %d 月"%entry.lack)
+		if entry.apart:flags.append("断路 %d 月"%entry.apart)
+		if entry.restored:flags.append(u.game.date(entry.restored).short+"复通")
+		if entry.exposed:flags.append("失暖 %d 人月"%entry.exposed)
+		if not flags:flags.append("粮煤按时发放" if entry.months else "本月设市")
+		var notes=[]
+		if entry.joined:notes.append("迁入 %d 人"%entry.joined)
+		if entry.fled:notes.append("外迁 %d 人"%entry.fled)
+		if entry.relief:notes.append("救济 %d 批"%entry.relief)
+		if entry.jobs:notes.append("缺工 %d 人"%entry.jobs)
+		if not notes:notes.append("空房可住 %d 人"%entry.empty)
+		var block=Rect2(x,y,w,h)
+		var hot=u.hit(block,"region/"+k)
+		if hot:u.draw_rect(block,Color("57342112"))
+		u.label(Rect2(x+4,y+2,94,h*.49),u.game.region_name(k),18,MARK if hot else HEAD,u.SERIF)
+		u.label(Rect2(x+101,y+2,w-106,h*.49),"    ·    ".join(flags),15,MARK if entry.lack or entry.disconnected or entry.exposed else VERDIGRIS,u.SANS,2)
+		u.label(Rect2(x+5,y+h*.48,w-10,h*.47),"    ·    ".join(notes),15,INK)
+		y+=h
+		u.line(Vector2(x,y),Vector2(x+w,y),RULE,.85)

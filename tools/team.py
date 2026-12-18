@@ -32,12 +32,13 @@ SCOPES = {
              'scenes/regions/land03.gd*','tests/land03.gd*','tools/wear.gd','docs/03/LAND.md'],
     'quarters': ['tools/model/quarter*.py','art/models/quarter*','art/shaders/quarter*',
                  'scenes/regions/quarters.gd*','tests/quarters.gd*','docs/03/QUARTERS.md'],
-    'people': ['sim/people.gd*','data/people.json','sim/ledger.gd*','sim/dispatch.gd*',
+    'people': ['sim/hope.gd*','sim/people.gd*','data/people.json','sim/ledger.gd*','sim/dispatch.gd*',
                'sim/market.gd*','data/markets.json','tests/people.gd*','tests/five_towns.gd*','docs/03/FIVE_TOWNS.md','docs/03/PEOPLE.md'],
     'parcels': ['sim/parcels.gd*','sim/towns.gd*','sim/primer.gd*','data/towns.json',
                 'ui/survey*.gd*','ui/borough.gd*','scenes/regions/boundaries.gd*',
-                'tests/survey.gd*','tests/parcels.gd*','tests/district_lots.gd*'],
-    'winter-lab': ['sim/elm_weather.gd*','data/elm_weather.json','tests/winter_lab.gd*',
+                'tests/letters.gd*','tests/survey.gd*','tests/parcels.gd*','tests/district_lots.gd*'],
+    'winter-lab': ['art/models/steam03*','scenes/regions/steam03.gd*','tests/steam03.gd*',
+                   'tools/model/steam03*.py','docs/03/STEAM.md','sim/elm_weather.gd*','data/elm_weather.json','tests/winter_lab.gd*',
                    'ui/observatory.gd*','tests/weather_desk.gd*','docs/03/WINTER.md'],
     'integration': []
 }
