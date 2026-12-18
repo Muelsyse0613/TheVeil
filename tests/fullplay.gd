@@ -17,6 +17,12 @@ func restore(slot):
 
 func same(g,ref):
 	expect("simulation and calendar",true,g.s==ref.s)
+	expect("all town residents",34000,g.Towns.count(g.s))
+	if g.s.month>=37:expect("five towns",5,g.places("city").size())
+	for id in g.c.towns.sites:
+		var town=g.s.regions[id]
+		expect("lots in survey "+id,true,g.c.parcels[id].has_all(town.lots.keys()))
+		expect("no double claims "+id,0,town.held.filter(func(key):return key in town.lots or key in town.plan).size())
 	expect("reports",true,g.reports==ref.reports)
 	expect("decisions",true,g.decisions==ref.decisions)
 	expect("dispatch history",true,g.events==ref.events)

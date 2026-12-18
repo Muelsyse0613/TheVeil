@@ -1,12 +1,13 @@
 extends RefCounted
 ## National docket. Counterfactual amounts always come from a fork of the
 ## current month, never from UI-side production or supply approximations.
+const Towns=preload("res://sim/towns.gd")
 const Advice=preload("res://sim/counsel.gd")
 const Net=preload("res://sim/network.gd")
 
 const H=preload("res://ui/hall.gd")
-const SKETCH={"bridge":0,"ice":1,"petition":2,"stall":2,"survey":4,"study":5}
-const GAZETTE={"bridge":"路政总局","ice":"河务所","supply":"商会","petition":"地方公署","stall":"工程处","survey":"科考队","study":"研究院","funds":"金库","civil":"民政署"}
+const SKETCH={"homes":2,"heating":1,"bridge":0,"ice":1,"petition":2,"stall":2,"survey":4,"study":5}
+const GAZETTE={"homes":"市政厅","heating":"河务局","bridge":"路政总局","ice":"河务所","supply":"商会","petition":"地方公署","stall":"工程处","survey":"科考队","study":"研究院","funds":"金库","civil":"民政署"}
 
 static func summary_of(u,d):
 	var g=u.game
@@ -22,8 +23,13 @@ static func summary_of(u,d):
 			var known=Net.describe(u.c,d.areas).replace(" → ","、") if d.areas else ""
 			var status="便桥每月可运 %d 批"%e.cap if e.temporary else "每月仅能从%s运 %d 批"%[u.c.routes[d.road].name,b.cap]
 			return "%s。%s。%s"%[d.notice.reason,status,"受影响地区有"+known+"。" if known else "各地暂能维持供给。"]
+		"homes":
+			return "%s的空房比有意迁入的人数少 %d 个名额。%s有临路空地，一块住宅用地需 %d 镑。居民还要有工作、粮食和通路才能迁来。"%[loc,d.gap,d.ward,d.cost]
+		"heating":
+			return "支线压降使 %d 人失暖，另有 %d 人受到锅炉出力限制。远郊住宅更易受寒，补煤无法弥补管线压降。"%[d.heat.pipe,d.heat.boiler]
 		"ice":
-			return "12 月封河。%s每月预计用煤 %d 至 %d 批，陆路可运 %d 批。当地煤库还存有 %d 批。"%[loc,d.needs.low,d.needs.high,r.net[d.road].cap,u.s.regions[d.at].reserve.coal]
+			var onset="河面有封冻风险。" if u.s.get("elm",{}) else "12 月封河。"
+			return onset+"%s每月预计用煤 %d 至 %d 批，陆路可运 %d 批。当地煤库还存有 %d 批。"%[loc,d.needs.low,d.needs.high,r.net[d.road].cap,u.s.regions[d.at].reserve.coal]
 		"petition":
 			return "矿井下的谷地已有 %d 人常住。居民联名呈请设镇，若暂缓审批，矿场照常出煤。"%(u.s.regions[d.at].pop)
 		"supply":
@@ -384,6 +390,12 @@ static func brief(u):
 				"study":
 					caption="前往研究院"
 					path="research"
+				"homes":
+					caption="查看"+d.ward+"空地"
+					path="survey/"+d.at+"/"+d.site
+				"heating":
+					caption="前往河务局"
+					path="observations"
 				"stall":
 					caption="查看工程"
 					path="projects/"+d.at
@@ -405,6 +417,17 @@ static func brief(u):
 	var ids=["agenda"]
 	var words=["待决事项"]
 	if d:
+		if d.kind=="homes":
+			ids.append("survey/"+d.at+"/"+d.site)
+			words.append("查看"+d.ward+"用地")
+		elif d.kind=="heating":
+			ids.append("observations")
+			words.append("查阅河务局")
+		elif u.s.regions[d.at].city and d.kind in ["supply","stall","ice"]:
+			var region=u.s.regions[d.at]
+			var ids_in_work=Towns.Parcels.ids(region.job)+Towns.Parcels.ids(region.private_job)
+			ids.append("survey/"+d.at+("/"+ids_in_work.front() if d.kind=="stall" and ids_in_work else ""))
+			words.append("查看工地" if d.kind=="stall" and ids_in_work else "当地营建")
 		if d.route:
 			ids.append("route/"+d.route)
 			words.append(u.c.routes[d.route].name)

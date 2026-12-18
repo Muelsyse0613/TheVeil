@@ -1,0 +1,7 @@
+{
+  "air":[-118,-61,61,110,159,218,241,224,176,100,28,-66],
+  "dust_cooling":255,"max_cold":188,"cold_memory":43,"soil_memory":29,"water_memory":36,
+  "freezes":-15,"breaks":8,"germination":30,"sowing":[4,5],"harvest":[6,7,8,9,10],
+  "works":[-0.45,1.18,-7.14],"base_heat":90,"head":400,"loss":5,"lift":7,
+  "boiler":285000,"upgrade_head":116,"upgrade_boiler":120000,"lagging":30,"limit":15
+}

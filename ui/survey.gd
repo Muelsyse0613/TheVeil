@@ -39,6 +39,8 @@ var message=""
 var detail=false
 var page=0
 var shelf=false
+var weather=false
+var signed_stamp=""
 var r:
 	get:return g.s.regions[k]
 var plots:
@@ -71,6 +73,7 @@ func open(region:String,id:String,from_map:bool,centre:bool):
 	page=0
 	pen="house"
 	shelf=false
+	weather=false
 	hits.clear()
 	history.clear()
 	plan.clear()
@@ -170,6 +173,7 @@ func month(report):
 	time_changed=true
 	var news=[]
 	var bank=report.enterprises.get(k,{})
+	if k in report.deliveries:news.append(report.deliveries[k].name+"竣工")
 	if bank.get("done",""):news.append("地方交付"+bank.done)
 	if bank.get("work",""):news.append("地方开建"+bank.work)
 	for row in report.news:
@@ -178,6 +182,9 @@ func month(report):
 		if row.to==k:news.append("迁入 %d 人"%row.amount)
 		if row.from==k:news.append("迁出 %d 人"%row.amount)
 	if k in report.stalled:news.append("补给中断，工期保留")
+	if k=="F" and report.regions.F.has("heating"):
+		var heat=report.regions.F.heating
+		if heat.miss:news.push_front("失暖 %d 人，请查看河务局"%heat.miss)
 	if not news and report.news:news.append(report.news[0].text)
 	tell("    ·    ".join(news.slice(0,2)) if news else "%s已结账，国库 %+d 镑"%[g.date(report.month).short,report.delta],k in report.stalled)
 
@@ -188,6 +195,7 @@ func stop_stroke():
 	seen.clear()
 	draw_from=""
 	pressed=""
+	signed_stamp=""
 	queue_redraw()
 
 func clear_plan():
@@ -200,7 +208,8 @@ func clear_plan():
 	reprice()
 
 func cancel():
-	if detail or shelf:
+	if detail or shelf or weather:
+		weather=false
 		detail=false
 		shelf=false
 		queue_redraw()
@@ -332,6 +341,19 @@ func act(id:String):
 			if err:tell(err,true)
 			elif code=="govern":tell({"auto":"地方自行选址。你仍可保留或释放公地。","take":"接管后，地方暂停新单，已签工程照常。","guide":"指导可划用途，也可逐笔投资。"}[arg])
 			else:tell(g.c.towns.kinds[arg].focus)
+		"weather":
+			if k!="F" or not g.s.get("elm",{}):return
+			weather=not weather
+			detail=false
+			shelf=false
+		"pipes":
+			weather=false
+			focus_lot("W07" if arg=="near" else "W01",19.)
+			tell("选择相邻的两处西台住宅，观察本月与严冬的压降。")
+		"heating":
+			close(false)
+			m.dispatch("plan/build/F/heating")
+			return
 		"schedule":shelf=not shelf
 		"close":leave_survey()
 		"atlas":
@@ -364,6 +386,8 @@ func act(id:String):
 func handle(event):
 	if event is InputEventKey:
 		if not event.pressed or event.echo:return
+		if weather and event.keycode not in [KEY_SPACE,KEY_N,KEY_H,KEY_ESCAPE,KEY_B,KEY_M]:
+			return
 		if event.keycode==KEY_Z and (event.meta_pressed or event.ctrl_pressed):
 			undo()
 			return
@@ -379,6 +403,7 @@ func handle(event):
 		match event.keycode:
 			KEY_ESCAPE:cancel()
 			KEY_B:leave_survey()
+			KEY_H:act("weather")
 			KEY_TAB:act("atlas")
 			KEY_SPACE:act("pause")
 			KEY_N:act("next")
@@ -399,11 +424,13 @@ func handle(event):
 		return
 	if event is InputEventMouseMotion:
 		read_pointer(event.position)
+		if weather:return
 		if dragging:
 			m.pan(event.relative)
 		elif painting and event.button_mask & MOUSE_BUTTON_MASK_LEFT and event.position.distance_to(stroke_point)>2.:
 			stroke(event.position)
 		return
+	if weather and event is InputEventGesture:return
 	if event is InputEventMagnifyGesture:
 		m.zoom(1./maxf(.01,event.factor),event.position)
 		return
@@ -418,9 +445,11 @@ func handle(event):
 			return
 		if event.button_index!=MOUSE_BUTTON_LEFT:return
 		var action=pressed if pressed==hover else ""
+		var invalid=action in stamp and signed_stamp!=stamp.get(action,"")
 		if painting and not hover and stroke_point.distance_to(event.position)>2.:stroke(event.position)
 		stop_stroke()
-		if action:act(action)
+		if invalid:tell("报价已更新。请核对后再次确认。",true)
+		elif action:act(action)
 		return
 	match event.button_index:
 		MOUSE_BUTTON_RIGHT:
@@ -430,6 +459,7 @@ func handle(event):
 				refresh_preview()
 			else:cancel()
 		MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN:
+			if weather:return
 			var steps=clampf(event.factor,.06,2.5)*(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
 			if detail and hover:page=clampi(page-signi(int(steps*100)),0,maxi(0,ceili(plan.size()/6.)-1))
 			else:m.zoom(pow(.91,steps),event.position)
@@ -437,7 +467,9 @@ func handle(event):
 			stop_stroke()
 			if hover and event.button_index==MOUSE_BUTTON_LEFT:
 				pressed=hover
+				signed_stamp=stamp.get(hover,"")
 				return
+			if weather:return
 			if event.button_index==MOUSE_BUTTON_MIDDLE or event.shift_pressed or clean or not borders:
 				dragging=true
 				pan_button=event.button_index

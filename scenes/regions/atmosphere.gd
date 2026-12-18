@@ -167,7 +167,7 @@ func setup(district):
 	zone.env.glow_strength=1.04
 	zone.env.glow_bloom=.018
 
-func animate(delta: float, month: int, fraction: float, grade: int, mode: String, running: bool, speed: float, snap:=false) -> void:
+func animate(delta: float, month: int, fraction: float, grade: int, mode: String, running: bool, speed: float, snap:=false, local_weather: Dictionary={}) -> void:
 	tick+=delta
 	var target=fposmod(fraction+.057,1.)
 	if mode!="auto":target={"day":.25,"dusk":.462,"night":.69,"dawn":.057}.get(mode,.25)
@@ -186,6 +186,15 @@ func animate(delta: float, month: int, fraction: float, grade: int, mode: String
 	var fall=lerpf(seasons[month],seasons[month+1],u)
 	var leaf=lerpf(growth[month],growth[month+1],u)
 	sky_value=grade*.5
+	if local_weather:
+		# Only the river pilot has observed ground temperatures. A late
+		# thaw keeps last season's frost without whitening a clear summer.
+		var thaw=smoothstep(-68.,48.,float(local_weather.soil))
+		var frost=1.-thaw
+		snow=maxf(snow,.82*frost)
+		leaf=lerpf(.025,leaf,thaw)
+		fall*=thaw
+		sky_value=clampf((100-local_weather.sun)*.014,0.,1.)
 	var altitude=sin(TAU*sun_angle)
 	var day=smoothstep(-.28,.36,altitude)
 	night=1.-day

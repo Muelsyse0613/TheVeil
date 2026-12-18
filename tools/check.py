@@ -11,8 +11,8 @@ import tempfile
 BASE = Path(__file__).resolve().parents[1]
 WORK = BASE / '.work' / 'south'
 LOGS = WORK / 'validation'
-CASES = {'parcels':2000,'people':7000,'balance':70000,'quarters':350,'expedition': 37, 'market': 8500, 'winters': 450000, 'archives': 1760, 'cities': 7600, 'research': 7000, 'relief': 190000, 'elm': 563, 'acoustics': 383, 'frontier': 2036, 'annex': 8796, 'plate': 862}
-WINDOW = {'survey':60, 'fieldwork': 39, 'ferries': 18, 'docket': 22, 'charter': 24, 'astrolabe': 9, 'planner': 88, 'stores': 37, 'fullplay': 185, 'handbook': 53, 'interaction': 194, 'display': 113, 'lenses': 57000, 'sound_ui': 63, 'faders': 72}
+CASES = {'winter_lab':24900,'parcels':2300,'people':7000,'balance':70000,'quarters':2698,'land03':8900,'expedition': 37, 'market': 8500, 'winters': 450000, 'archives': 1760, 'cities': 7600, 'research': 7000, 'relief': 190000, 'elm': 563, 'acoustics': 383, 'frontier': 2036, 'annex': 8796, 'plate': 862}
+WINDOW = {'five_towns':11464, 'weather_desk':38, 'survey':60, 'fieldwork': 39, 'ferries': 18, 'docket': 22, 'charter': 24, 'astrolabe': 9, 'planner': 88, 'stores': 37, 'fullplay': 277, 'handbook': 53, 'interaction': 194, 'display': 113, 'lenses': 57000, 'sound_ui': 63, 'faders': 72}
 BAD = re.compile(r'^\s*(?:SCRIPT ERROR|ERROR|FATAL|[A-Za-z]+ Error:|WARNING: .*leaked|FAIL\b)', re.M)
 
 def execute(editor, label, cmd, pattern, expect, seconds):
@@ -79,6 +79,8 @@ def main():
             continue
         label = case + ('-'+size if size else '')
         pattern = r'^' + case.upper() + r' .*checks=(\d+) errors=0$'
+        if case == 'land03':
+            pattern = r'^LAND checks=(\d+) failures=0$'
         if case == 'quarters':
             pattern = r'^QUARTERS checks=(\d+) failures=0$'
         mode = ['--headless']

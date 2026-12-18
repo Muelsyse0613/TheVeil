@@ -41,6 +41,7 @@ static func make(s,c,k,grade,season)->Dictionary:
 		"K":
 			if r.built.has("mine"):coal=m.production.K
 	if r.civic.kind=="farm":wheat+=c.towns.focus_food
+	if k=="F" and s.get("elm",{}) and s.elm.crop=="lost" and season.month in c.elm.harvest:wheat=0
 	return {"food":maxi(0,wheat),"coal":maxi(0,coal)}
 
 # The numerator is hundredths of a person-month. Only open_market writes the
@@ -57,7 +58,12 @@ static func rates(s,c,k,grade,season,staff: Dictionary={})->Dictionary:
 	if season.winter:
 		heat+=ceili(citizens/float(m.winter_heat))
 		if not r.city and "camp" in r.built and not s.learned.has("insulate"):heat+=m.camp_heat
-	if r.city:heat+=c.veil.heat[grade]
+	if k=="F" and s.get("elm",{}):
+		# In the lab, heating follows delayed air temperature rather than
+		# charging a second dust surcharge on top of the temperature effect.
+		if not season.winter and s.elm.air<c.elm.base_heat:heat+=ceili(citizens/float(m.winter_heat))
+		heat+=clampi(ceili((-100-s.elm.air)/85.),0,2)
+	elif r.city:heat+=c.veil.heat[grade]
 	if "home" in r.built:heat-=m.home_bonus
 	var factories=m.industrial.get(k,0) if r.city or k=="C" else 0
 	if k=="B" and "farm" in r.built:factories+=1
@@ -72,6 +78,8 @@ static func open_market(s,c,id,grade,season)->Dictionary:
 	r.grain_remainder=need.carry
 	var output=make(s,c,id,grade,season)
 	var local={"pop":r.pop,"staff":staff,"tax":0,"shortage":0,"stopped":0,"goods":{},"maint":Works.maintenance(s,c,id)}
+	if id=="F" and s.get("elm",{}) and Net.Elm.heating(s,c,staff,need.coal,need.coal).curtail:
+		need.industry=0
 	for k in Dispatch.GOODS:
 		var cap=Dispatch.civil_capacity(s,c,id,k,staff)
 		var stock=r.stock[k]-r.opened[k]
@@ -93,9 +101,10 @@ static func tax(s,c,id,local)->int:
 	# Old works are first in the fuel queue. A shortage in the last street
 	# cannot erase tax already earned by a fully supplied works or market.
 	var leftover=maxi(0,staff.fuel-local.stopped)
-	People.settle(staff,leftover,local.shortage>0)
+	var idle=local.get("heating",{}).get("curtail",false)
+	People.settle(staff,0 if idle else leftover,local.shortage>0)
 	if local.shortage:return floori(value*.3)
-	if local.stopped<=staff.fuel:
+	if not idle and local.stopped<=staff.fuel:
 		if a.city or id=="C":value+=m.wages.get(id,0)
 		if "mill" in a.built:value+=m.mill_tax
 		if "mine" in a.built:value+=3
@@ -110,6 +119,7 @@ static func resolve(s,c,r):
 	for id in r.regions:
 		var entry=r.regions[id]
 		var zone=s.regions[id]
+		if id=="F" and s.get("elm",{}):Net.Elm.record(s,c,entry)
 		entry.tax=tax(s,c,id,entry)
 		s.treasury+=entry.tax
 		r.tax+=entry.tax
@@ -143,7 +153,7 @@ static func close(s: Dictionary,c: Dictionary) -> Dictionary:
 	var m=c.markets
 	var r={"month":s.month,"veil":s.sky.dust,"grade":grade,"season":season,"news":[],"net":Net.edges(s,c),
 		"cost":s.spent,"expenses":s.expenses.duplicate(true),"tax":0,"regions":{},"flows":[],"warrants":[],
-		"migration":[],"enterprises":{},"stalled":[],"worst":"","missing":{"food":0,"coal":0},"stopped":0,"purchase":0,"research":0,
+		"migration":[],"deliveries":{},"enterprises":{},"stalled":[],"worst":"","missing":{"food":0,"coal":0},"stopped":0,"purchase":0,"research":0,
 		"base":m.administration+m.armament+m.survey+m.old_rail,"maint":0,"opening":s.treasury+s.spent,"ration":s.ration}
 	for id in s.regions:
 		if s.regions[id].owned:

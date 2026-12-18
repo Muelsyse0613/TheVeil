@@ -46,11 +46,11 @@ func shot(label):
 
 func contents():
 	eq("source tree absent",false,FileAccess.file_exists("res://project.godot"))
-	eq("version","0.2.0",ProjectSettings.get_setting("application/config/version"))
-	eq("storage","Tianmu/SouthShore",ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	for file in ["art/SOURCES.md","data/south.json","data/markets.json","data/works.json","data/towns.json","data/academy.json","data/Tianmu_Atlas_02.json"]:
+	eq("version","0.3.0",ProjectSettings.get_setting("application/config/version"))
+	eq("storage","Tianmu/Parcels",ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	for file in ["art/SOURCES.md","data/south.json","data/markets.json","data/people.json","data/parcels.json","art/models/quarters.json","data/works.json","data/towns.json","data/academy.json","data/Tianmu_Atlas_02.json"]:
 		eq("packaged "+file,true,FileAccess.file_exists("res://"+file))
-	for file in ["data/north_line.json","art/models/region_E.json","art/models/region_W.json","tests/winter_routes.json","docs/02/Tianmu_0.2.md","tools/check.py"]:
+	for file in ["data/north_line.json","art/models/region_E.json","art/models/region_W.json","tests/winter_routes.json","docs/02/Tianmu_0.2.md","docs/03/reference/Tianmu_Parcels.html","tools/check.py"]:
 		eq("omitted "+file,false,FileAccess.file_exists("res://"+file))
 	for file in ["art/models/region_E.glb","art/models/region_W.glb","art/drafting/orbit.svg","art/surfaces/terrain_field.png","audio/reconnected.wav"]:
 		eq("omitted "+file,false,ResourceLoader.exists("res://"+file))
@@ -155,7 +155,7 @@ func verify():
 		main.dispatch("next")
 		await frames(1)
 		if g.s.result:break
-	eq("57 decisions",57,orders)
+	eq("regional decisions",56,orders)
 	eq("five winters",5,g.s.winters)
 	eq("independent game","",g.s.result)
 	eq("fifth year","ending",p.page)
@@ -183,5 +183,33 @@ func verify():
 	main.switch_scene("W",false)
 	main.dispatch("all")
 	await shot("continent")
-	eq("all renders",28,renders)
+	var old=g.s.duplicate(true)
+	main.exercise(false)
+	var s=main.survey
+	eq("practice",true,s.active)
+	eq("all parcels",true,g.c.parcels.keys().size()==5)
+	for city in g.c.towns.sites:
+		eq("land register "+city,true,g.c.parcels[city].size()>=30)
+		eq("regrowth "+city,true,FileAccess.file_exists("res://art/models/land03_"+city+".json"))
+	for kind in ["house","market","store","workshop"]:
+		eq("die "+kind,true,ResourceLoader.exists("res://art/dies/parcel_"+kind+".png"))
+	await shot("survey")
+	for id in ["W01","W02"]:
+		var point=main.camera.unproject_position(main.district.plot_point(id))
+		eq("terrain hit "+id,id,main.district.parcel_at(point,main.camera))
+		s.first(id)
+		s.stop_stroke()
+	s.reprice()
+	eq("two cottages",14,s.bid.cost)
+	await shot("estimate")
+	s.submit("street")
+	eq("two sites",["W01","W02"],s.r.job.extra.lots)
+	await shot("excavation")
+	for i in 2:g.skip_month()
+	eq("delivered",2,s.r.lots.size())
+	eq("residents",400,s.r.pop)
+	await shot("quarter")
+	main.exercise(true)
+	eq("exit exercise",old,g.s)
+	eq("all renders",32,renders)
 	await end_test()

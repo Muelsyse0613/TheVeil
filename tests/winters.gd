@@ -70,6 +70,7 @@ func books(g,y,first,archived):
 		for account in r.enterprises.values():
 			want.local+=account.opening+account.income-account.closing
 			if account.done:want.civil_blocks+=1
+		want.projects+=r.deliveries.size()
 		for event in r.news:
 			if event.id=="works":want.projects+=1
 		for link in g.s.repairs:

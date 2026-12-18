@@ -1,6 +1,7 @@
 extends RefCounted
 ## Brass index marks stay at the edges of the view. All working lines are
 ## projected each time the camera moves; there are no labels above roofs.
+const Weather=preload("res://ui/observatory.gd")
 const H=preload("res://ui/hall.gd")
 const Parcels=preload("res://sim/parcels.gd")
 const People=preload("res://sim/people.gd")
@@ -23,6 +24,9 @@ static func draw(u):
 	desk(u)
 	if u.detail and u.plan:statement(u)
 	if u.shelf:mandate(u)
+	if u.k=="F" and u.g.s.get("elm",{}):
+		Weather.strip(u)
+		if u.weather:Weather.draw(u)
 
 static func link(u,r,id,text,hot=false,fs=16,tone=IVORY):
 	var on=u.hit(r,id)
@@ -269,6 +273,15 @@ static func describe(u,box):
 		top="%d 处已建"%u.r.lots.size()
 		text="居民 %d    ·    住房 %d    ·    缺工 %d"%[u.r.pop,staff.homes,staff.shortage]
 		note="自治中，可保留地块或切换到指导。" if u.r.civic.mode=="auto" else "选临路地块，或连同临路地一起向外延伸。"
+	if not u.plan and id and u.k=="F" and u.g.s.get("elm",{}):
+		var dist=Weather.Elm.distance(u.g.c,id)
+		var limit=Weather.deg(u.g.c.elm.base_heat-Weather.Elm.pressure(u.g.s,u.g.c,id))
+		if u.r.lots.get(id,"")=="house":
+			var loss=u.g.preview().regions.F.heating.sites.get(id,0)
+			note="距锅炉 %d 米    ·    本月压降失暖 %d 人"%[dist,loss]
+			tone=RUST if loss else GREEN
+		elif u.pen=="house" and Parcels.status(u.r,id)=="free" and Parcels.connected(u.plots[id],u.r):
+			note="距锅炉 %d 米，气温低于 %s 时住宅有失暖风险。"%[dist,limit]
 	u.sunk(Rect2(x,y+1,w-119,39),title,23,IVORY,u.HEADING,0)
 	u.sunk(Rect2(x+w-123,y+2,123,38),top,18,COPPER,u.SERIF,2)
 	u.line(Vector2(x,y+43),Vector2(x+w,y+43),RULE,.8)
@@ -278,6 +291,14 @@ static func describe(u,box):
 static func risk(u):
 	var q=u.bid
 	var staff=People.staff(u.g.c,u.r)
+	if u.g.c.towns.quay.get(u.k,"") in u.plan:return "此地是粮库分仓唯一专址。投资后将无法加建分仓。"
+	if u.pen=="house" and u.k=="F" and u.g.s.get("elm",{}):
+		var far=0
+		var head=1000
+		for id in u.plan:
+			far=maxi(far,Weather.Elm.distance(u.g.c,id))
+			head=mini(head,Weather.Elm.pressure(u.g.s,u.g.c,id))
+		return "最远 %d 米，低于 %s 后管网难保全户供暖。"%[far,Weather.deg(u.g.c.elm.base_heat-head)]
 	if u.pen=="house":
 		var offer=People.offer(u.g.s,u.g.c,u.k)
 		if offer.willing:

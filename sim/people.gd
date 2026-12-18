@@ -1,7 +1,6 @@
 extends RefCounted
 ## Local census, staffing and admission of new households. Only completed
 ## lots have residents, jobs or working storage. Tables never change on quote.
-const Calendar=preload("res://sim/calendar.gd")
 const Net=preload("res://sim/network.gd")
 
 static func register(s,c):
@@ -219,7 +218,7 @@ static func prospects(s,c,k,need,report)->int:
 	var seasons={}
 	var future=0
 	for i in range(1,horizon+1):
-		var ice=Calendar.date(s.month+i,c).ice
+		var ice=Net.Elm.frozen(s,c,s.month+i)
 		if ice not in seasons:
 			var bank=_supply(s,c,report,s.month+i)
 			var supported=_fed(c,bank,k,dest.pop,limit)

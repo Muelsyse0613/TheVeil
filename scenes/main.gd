@@ -92,6 +92,8 @@ func _ready() -> void:
 	switch_scene("W",false)
 	get_viewport().size_changed.connect(update_camera)
 	if "--white-elm" in OS.get_cmdline_user_args():exercise(false)
+	elif "--elm-winter" in OS.get_cmdline_user_args():exercise(false,48)
+	elif "--elm-fair" in OS.get_cmdline_user_args():exercise(false,44)
 
 func save_pose() -> void:
 	if view:poses[view]={"x":pivot.x,"y":pivot.y,"z":pivot.z,"angle":angle,"span":span}
@@ -255,7 +257,8 @@ func refresh():
 		if view in [line.a,line.b] and line.mode=="rail" and line.sent:planned=true
 		if view in [line.a,line.b]:freight+=line.get("sent",0)
 	if view=="D" and not (built.has("ad") and built.has("de")):planned=false
-	var idle=hud.report.regions.has(view) and hud.report.regions[view].stopped>0
+	var status=hud.report.regions.get(view,{})
+	var idle=status.get("stopped",0)>0 or status.get("heating",{}).get("curtail",false)
 	district.refresh({"lots":Parcels.view(info),"staff_lots":hud.report.regions.get(view,{}).get("staff",{}).get("lots",{}),
 		"idle":idle,"finished":built,"jobs":jobs,"planned":planned and not game.s.result,"frozen":game.date().ice,"people":info.pop,"freight":freight})
 	if survey.active:survey.changed()
@@ -492,7 +495,11 @@ func dispatch(action: String):
 		"scale":
 			if Archive.TEXT[int(arg)]!=hud.text_scale:sound.action("notch")
 	match id:
-		"exercise":exercise(arg=="return")
+		"exercise":exercise(arg=="return",int(arg) if arg in ["44","48"] else 0)
+		"observations":
+			if s.get("elm",{}):
+				enter_survey("F")
+				if survey.active:survey.act("weather")
 		"survey":enter_survey(arg.get_slice("/",0),arg.get_slice("/",1))
 		"help":
 			if current_page=="help":
@@ -709,7 +716,8 @@ func air(delta: float,snap:=false):
 	var f=(game.s.day-1.+game.s.part)/game.c.calendar.days
 	if district.traffic:district.traffic.animate(delta,f,game.speed)
 	if district.atmosphere:
-		district.atmosphere.animate(delta,game.date().month,f,game.grade(),light_mode,not game.paused,game.speed,snap)
+		district.atmosphere.animate(delta,game.date().month,f,game.grade(),light_mode,not game.paused,game.speed,snap,
+			game.s.get("elm",{}) if view=="F" else {})
 
 func aim(at:Vector2,button:String=""):
 	var k=""
@@ -979,14 +987,14 @@ func enter_survey(k:String,id:="",centre:=true):
 
 # The original session is preserved in memory, including replay history.
 # Practice has its own autosave, manual slot and independent verifier.
-func exercise(returning:bool):
+func exercise(returning:bool,climate:=0):
 	if survey.active:survey.close(false)
 	if returning and not practice:return
 	if not returning and practice:return
 	game.paused=true
 	if not returning:
 		var fresh=Game.new()
-		var err=Primer.exercise(fresh)
+		var err=Primer.exercise(fresh,climate)
 		if err:
 			hud.tell(err)
 			return
@@ -995,7 +1003,7 @@ func exercise(returning:bool):
 		for key in ["s","decisions","reports","events","_registered","notice"]:
 			practice.game[key]=game.get(key)
 			game.set(key,fresh.get(key))
-		archive=Archive.new(test_dir.path_join("WhiteElm"))
+		archive=Archive.new(test_dir.path_join("WinterLab"+str(climate) if climate else "WhiteElm"))
 		game.speed=1.
 		poses={}
 		plan_options={}
@@ -1028,4 +1036,6 @@ func exercise(returning:bool):
 		switch_scene("F",false,true)
 		enter_survey("F")
 		survey.focus_ward("west")
-		survey.tell("在西台选相邻两块住宅，投资 14 镑。按 N 逐月推进。")
+		if climate:
+			survey.act("weather")
+		else:survey.tell("在西台选相邻两块住宅，投资 14 镑。按 N 逐月推进。")

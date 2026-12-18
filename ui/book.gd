@@ -219,6 +219,9 @@ static func investments(u,leaves,r,idx):
 	for k in r.regions:
 		var m=r.regions[k].maint
 		if m:values.append([u.game.region_name(k)+"维护","%d 镑"%m])
+	for k in r.deliveries:
+		var row=r.deliveries[k]
+		values.append([u.game.region_name(k)+"交付",row.name])
 	var h=minf(42,(l.end.y-y)/values.size())
 	for row in values:
 		ruled(u,l.position.x,y,l.size.x,h,row[0],row[1])
@@ -236,7 +239,10 @@ static func civic(u,leaves,r):
 		table(u,Rect2(l.position.x,y,l.size.x,39.),[u.game.region_name(k),b.opening,b.income,b.paid,b.closing],cols)
 		y+=39.
 		if b.done or b.work:
-			u.label(Rect2(l.position.x+5,y,l.size.x,28),("动工   "+b.work) if b.work else ("竣工   "+b.done),15,VERDIGRIS)
+			var both=[]
+			if b.done:both.append("竣工  "+b.done)
+			if b.work:both.append("动工  "+b.work)
+			u.label(Rect2(l.position.x+5,y,l.size.x-10,28),"    ·    ".join(both),15,VERDIGRIS)
 			y+=28.
 	u.label(Rect2(l.position.x,l.end.y-60,l.size.x,32),"以上款项由地方商会承担，另册登记。",15,HEAD,u.SANS,1)
 	l=leaves[1]

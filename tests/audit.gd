@@ -66,7 +66,7 @@ func audit_households(g,r,before):
 		check(hired==a.employed and jobs==a.jobs,"job roll "+id)
 		check(homes==a.homes and occupied==mini(homes,people),"residence roll "+id)
 		check(taxes==a.tax and taxes<=zone.tax and stores==a.stores,"civic income and storage "+id)
-		check(fuel==a.fuel and used==a.worked and used==maxi(0,fuel-zone.goods.coal.stopped),"industrial allocation "+id)
+		check(fuel==a.fuel and used==a.worked and used==(0 if zone.get("heating",{}).get("curtail",false) else maxi(0,fuel-zone.goods.coal.stopped)),"industrial allocation "+id)
 		var scale=m.grain_people*100
 		var units=old.grain_remainder+people*(100-m.ration_cut if r.ration else 100)
 		var civilian=zone.goods.food.basic if people else 0

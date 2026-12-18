@@ -27,6 +27,7 @@ static func available(s: Dictionary,c: Dictionary,k: String)->Array:
 	for p in c.regions[k].sites:
 		if p!="town" and (r.owned or p in FREE):list.append(p)
 	if r.owned:list.append_array(["granary","bunker"])
+	if k=="F" and r.city and s.get("elm",{}):list.append("heating")
 	return list
 
 static func quote(s: Dictionary,c: Dictionary,id: String,work: String,opt: Dictionary) -> Dictionary:
@@ -110,7 +111,9 @@ static func complete(s,c,k,job,r):
 			if p=="camp":land.owned=true
 			if p=="bridge":s.pontoons.erase("gd")
 	var note=c.regions[k].name+" · "+job.title+"竣工"
-	r.news.append({"id":"works","at":k,"text":note})
+	if p in Towns.STREETS:
+		r.deliveries[k]={"text":note,"at":k,"name":job.title,"lots":job.extra.lots.duplicate(),"paid":job.paid}
+	else:r.news.append({"id":"works","at":k,"text":note})
 	land.job={}
 
 static func finish(s,c,r):

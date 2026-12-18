@@ -643,7 +643,8 @@ static func sky(u):
 	u.sunk(Rect2(left,bottom+22,w*.55,42),"国内联测站    "+network,21,Hall.LEMON,u.SERIF,0)
 	var lines=["研究尘带星历可将预报延长至三个月。","完成多站联测，使镜山口或黑杉谷的观测台与灯港保持补给畅通，即可预报半年。","联测结果按六格一档公布，实际尘值在每月初观测。"]
 	var msg=lines[s.forecast]
-	if closed:msg+="12 月至次年 2 月河面封冻，请提前安排储煤与陆路运输。"
+	if s.get("elm",{}):msg+="河冰消融受积冷影响。请查看白榆湾河务局的通航预报。"
+	elif closed:msg+="12 月至次年 2 月河面封冻，请提前安排储煤与陆路运输。"
 	Hall.prose(u,Vector2(left,bottom+73),w-left*2.-362,msg,16,Hall.MIST)
 	Hall.button(u,Rect2(w-left-292,bottom+29,292,55),"research","南岸研究院",true)
 	Hall.button(u,Rect2(w-left-292,bottom+99,292,49),"teams/science","科考记录",false,17)

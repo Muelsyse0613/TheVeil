@@ -20,5 +20,6 @@
   "rail":{"name":"增铺铁路","cost":125,"months":4,"maint":3,"effect":"沿既有陆路铺设独立铁路，每月可运 17 批，马车仍可通行。"},
   "signal":{"name":"增设闭塞所","cost":53,"months":2,"maint":1,"requires":"block","effect":"在既有铁路增加分区信号，每月多运 7 批。"},
   "repair":{"name":"修复冲毁桥墩","cost":32,"months":2,"maint":0,"effect":"委托本地桥工恢复当前受损铁路的全部运力。"},
+  "heating":{"name":"集中供热改造","cost":24,"months":2,"maint":1,"effect":"在原锅炉房增设高压循环泵并更换干线。提高供热上限，缓解远郊压降。完工后仍需足量燃煤。"},
   "workshop":{"name":"轻工坊","cost":15,"months":3,"maint":0,"effect":"需 140 人。东街满产月税 6 镑，其余 4 镑。用工和供煤共同决定产出。"}
 }

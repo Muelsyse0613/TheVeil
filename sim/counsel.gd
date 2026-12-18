@@ -45,6 +45,35 @@ static func winter(s,c,k,n):
 	var b=Ledger.rates(sample,c,k,high,climate)
 	return {"low":a.coal+a.industry,"high":b.coal+b.industry,"visible":certain}
 
+# A single actionable notice for the town, even if several plots are
+# waiting. Respect the public reservation for the separate riverside depot.
+static func housing(s,c,k,local,bank):
+	var r=s.regions[k]
+	if not r.city or local.shortage or not bank.connected:return {}
+	if r.job.get("id","")=="house" or r.private_job.get("id","")=="house":return {}
+	if bank.work or bank.done:return {}
+	var gap=Towns.People.demand(s,c,k)-maxi(0,local.staff.homes-r.pop)
+	if gap<=0:return {}
+	var best={}
+	var plots=c.parcels[k]
+	var order=r.sequence.duplicate()
+	var available=plots.keys()
+	available.sort()
+	for id in available:
+		if Towns.Parcels.status(r,id)=="free" and id!=c.towns.quay.get(k,""):order.append(id)
+	for id in order:
+		if r.plan.get(id,"house")!="house" or not Towns.Parcels.connected(plots[id],r):continue
+		var price=Towns.Parcels.price(c,r,[id],"house")
+		if not best or price.cost<best.cost:best={"site":id,"cost":price.cost,"ward":plots[id].ward}
+		if id in r.plan:break
+	if not best:return {}
+	var needed=maxi(0,best.cost-r.civic.purse)
+	if not needed and r.civic.mode!="take":return {}
+	if r.private_job and r.civic.mode!="take":return {}
+	best.gap=gap
+	best.needed=needed
+	return best
+
 static func collect(s,c,r):
 	var list=[]
 	if s.result:return list
@@ -56,6 +85,7 @@ static func collect(s,c,r):
 		var t=r.regions[k]
 		if t.shortage or t.stopped:affected.append(k)
 	for item in c.transport.emergencies:
+		if s.get("elm",{}):break
 		var remain=item.month-s.month
 		var id=item.id
 		if remain>lead or -remain>=item.span or s.repairs.get(id,0)>=item.month:continue
@@ -84,7 +114,8 @@ static func collect(s,c,r):
 		var land=s.regions[k]
 		if not land.owned or (not land.city and land.job.get("id","")!="town" and not land.built.has("ferry")):continue
 		var n=0
-		while n<=c.transport.ice_lead and not Calendar.date(s.month+n,c).ice:n+=1
+		while n<=c.transport.ice_lead and not Net.Elm.frozen(s,c,s.month+n):n+=1
+		if s.get("elm",{}) and n>c.veil.reach[s.forecast]:continue
 		if n>c.transport.ice_lead:continue
 		var primary="fb" if k=="F" else "hf"
 		var ice=primary+"r"
@@ -118,6 +149,16 @@ static func collect(s,c,r):
 		if k in linked:continue
 		if list.any(func(d):return d.key=="stall-"+k):continue
 		add(list,"stall-"+k,k,68,s.month,c.regions[k].name+"停工","工地等候大宗补给")
+	for k in r.enterprises:
+		var local=r.regions[k]
+		if local.has("heating") and (local.heating.pipe or local.heating.boiler):
+			var heat=local.heating
+			add(list,"heating-"+k,k,74,s.month,c.regions[k].name+"供热不足","设施受限    ·    %d 人失暖"%(heat.pipe+heat.boiler),{"heat":heat})
+		if k in r.stalled:continue
+		var note=housing(s,c,k,local,r.enterprises[k])
+		if note:
+			var why="地方还缺 %d 镑"%note.needed if s.regions[k].civic.mode!="take" else "等待你投资"
+			add(list,"homes-"+k,k,38,0,c.regions[k].name+"需添住房","%s    ·    %s"%[note.ward,why],note)
 	for k in c.towns.applications:
 		if Towns.pending(s,k):
 			add(list,"petition-"+k,k,47,0,c.regions[k].name+"设镇申请","可暂缓，矿井照常出煤")
@@ -189,6 +230,8 @@ static func options(g,d):
 			for edge in s.links:
 				if edge in s.halts:continue
 				if g.quote("halt",edge).get("maint_delta",0)<0:ways.append("halt/"+edge)
+		"heating":
+			if "heating" not in r.built:ways.append("build/F/heating")
 		"civil":ways.append("ration")
 		"petition":ways.append_array(["recognize/"+k,"defer/"+k])
 		"survey":

@@ -3,6 +3,7 @@ extends RefCounted
 ## recorded. No display, audio or pacing value participates in the simulation.
 const Annual=preload("res://sim/annual.gd")
 const Calendar=preload("res://sim/calendar.gd")
+const Elm=preload("res://sim/elm_weather.gd")
 const Net=preload("res://sim/network.gd")
 const Expedition=preload("res://sim/expedition.gd")
 const Works=preload("res://sim/works.gd")
@@ -44,6 +45,7 @@ func _init(seed_value: int=41,config: Dictionary={}):
 		c=config
 		return
 	c=integers(JSON.parse_string(FileAccess.get_file_as_string(SCENARIO)))
+	c.elm=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/elm_weather.json")))
 	c.works=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/works.json")))
 	c.markets=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/markets.json")))
 	c.towns=integers(JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json")))
@@ -84,7 +86,10 @@ func start(seed_value: int) -> bool:
 	return true
 
 func date(m: int=0) -> Dictionary:
-	return Calendar.date(m if m else s.month,c)
+	var when=m if m else s.month
+	var result=Calendar.date(when,c)
+	if s.get("elm",{}):result.ice=Elm.frozen(s,c,when)
+	return result
 
 func reading() -> int:return s.sky.dust
 func grade() -> int:return Calendar.grade(reading(),c)
@@ -104,6 +109,10 @@ func quote(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Dicti
 	var q={"error":"无此指令。"}
 	match op:
 		"move","survey","return","pontoon":q=Expedition.quote(s,c,op,id,arg)
+		"season_trial":
+			if id=="F" and s.seed in [44,48] and s.month==9 and s.day==1 and s.regions.F.city and not s.get("elm",{}):
+				q={"error":"","cost":0,"title":"白榆湾气候观测开始"}
+			else:q={"error":"请从调度台进入白榆湾气候对照。"}
 		"build":q=Works.quote(s,c,id,arg,opts)
 		_:
 			if op in Academy.ORDERS:q=Academy.quote(s,c,op,id,opts)
@@ -117,7 +126,10 @@ func order(op: String,id: String="",arg: String="",opts: Dictionary={}) -> Strin
 	if q.error:return q.error
 	match op:
 		"move","survey","return","pontoon":Expedition.issue(s,c,op,q)
-		"build":Works.issue(s,q)
+		"season_trial":Elm.enable(s,c)
+		"build":
+			Works.issue(s,q)
+			if arg=="heating":s.elm.total.spent+=q.cost
 		_:
 			if op in Academy.ORDERS:Academy.issue(s,op,id,opts,q)
 			elif op in Towns.ACTIONS:
@@ -203,6 +215,7 @@ func _close(state: Dictionary) -> Dictionary:
 		state.month+=1
 		state.day=1
 		state.sky=Calendar.next(state.sky,state.month,c)
+		if state.get("elm",{}):Elm.advance(state,c)
 	Academy.connect_stations(state,c)
 	return report
 

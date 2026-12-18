@@ -21,7 +21,7 @@ static func paint(u):
 			u.btn("about","制作与许可")
 			u.btn("quit","退出游戏")
 		"save":
-			u.eyebrow="营建练习  /  单独存档" if m.practice else "调度台  /  本机存档"
+			u.eyebrow=("越冬观测 %d  /  单独存档"%s.seed if s.get("elm",{}) else "营建练习  /  单独存档") if m.practice else "调度台  /  本机存档"
 			for slot in ["manual","auto"]:
 				var a=m.entries[slot]
 				u.section("手动存档" if slot=="manual" else "月初自动存档")
@@ -60,6 +60,10 @@ static func paint(u):
 				u.body("练习的手动档和自动档单独保存。回到进入时的场景，时间暂停。" if returning else "白榆湾刚刚设市，300 名移民已抵达。试着在西台拖选两块相邻地皮，投资住宅。按 N 逐月推进，查看居民入住。")
 				if not returning:u.para("保留当前进度。练习有独立的存档，可从调度台返回原局。",16,u.VERDE)
 				u.btn("exercise/"+u.detail,"返回原局" if returning else "打开营建图",true)
+				if not returning:
+					u.section("白榆湾河务局    ·    越冬观测")
+					u.para("两份独立试验档。首月加派马车，不触发预设断桥。试着把同一排住宅建在近郊或远郊，比较河冰、农时与失暖。",15,u.SUBTLE)
+					u.pair("exercise/44","常冬   ·   44","exercise/48","迟春   ·   48")
 				u.btn("menu","取消")
 				return
 			u.heading="重返南岸"

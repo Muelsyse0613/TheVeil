@@ -1,12 +1,13 @@
 extends RefCounted
 ## One physical edge per mode, in both directions. A traveller may cross a
 ## ruined bridge on foot. A cart, a reserve transfer and a trader share capacity.
-const Calendar=preload("res://sim/calendar.gd")
+const Elm=preload("res://sim/elm_weather.gd")
 
 static func other(e: Dictionary,at: String) -> String:
 	return e.a if e.b==at else (e.b if e.a==at else "")
 
 static func incident(s: Dictionary,c: Dictionary,id: String,lead: int=0) -> Dictionary:
+	if s.get("elm",{}):return {}
 	for f in c.transport.emergencies:
 		if f.id==id and s.month+lead>=f.month and s.month<f.month+f.span and f.month>s.repairs.get(id,0):
 			return f
@@ -30,7 +31,7 @@ static func edge(s: Dictionary,c: Dictionary,id: String) -> Dictionary:
 		fare=1
 		if not held or (e.has("ferry") and not s.regions[e.ferry].built.has("ferry")):
 			cause="渡口未开"
-		elif Calendar.date(s.month,c).ice:cause="河面封冻"
+		elif Elm.frozen(s,c):cause="河面封冻"
 		foot=not cause
 	elif mode=="rail":
 		fare=2

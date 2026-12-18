@@ -83,6 +83,7 @@ static func account(s,c,r):
 	for entry in r.migration:
 		y.moved+=entry.amount
 		if entry.reason=="外迁":y.refugees+=entry.amount
+	y.projects+=r.deliveries.size()
 	for row in r.news:
 		if row.id=="works":y.projects+=1
 	for k in s.repairs:
