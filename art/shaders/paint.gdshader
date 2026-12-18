@@ -81,6 +81,9 @@ void fragment(){
 	float up=max(0.,norm.y);
 	vec2 uv=UV/repeat_size;
 	vec3 extra=vec3(0.);
+	// Pane size on screen, taken before any branch. Under about four pixels a
+	// pane shows only the average of its room and curtains.
+	float pane_far=smoothstep(.2,.3,max(fwidth(UV.x),fwidth(UV.y)));
 	float occ=1.;
 	float rough=.84;
 	float metalness=metal;
@@ -251,7 +254,16 @@ void fragment(){
 		float light=k==1?smoothstep(r*.61,r*.61+.39,lamps)*step(.1,fract(r*5.71)):0.;
 		vec3 room;
 		vec3 glow;
-		if(!roof){
+		// Average room for small panes: papered walls, part curtained, lamp lit.
+		vec3 lamp_far=mix(vec3(1.,.44,.12),vec3(1.,.64,.3),fract(r*3.7))*(.85+.6*fract(r*11.3));
+		vec3 paper_far=mix(mix(vec3(.30,.22,.12),vec3(.13,.19,.14),step(.5,fract(r*3.1))),vec3(.32,.28,.22),step(.72,fract(r*7.9)));
+		if(roof){
+			room=vec3(.03,.035,.04);
+			glow=c*.6;
+		}else if(pane_far>.999){
+			room=paper_far*.45;
+			glow=lamp_far*(paper_far*2.+.42)*.9;
+		}else{
 			// A small room behind the glass, seen through the pane at this angle.
 			vec3 tn=normalize(cross(vec3(0.,1.,0.),norm)+vec3(1e-4));
 			vec3 dn=cross(tn,norm);
@@ -285,9 +297,8 @@ void fragment(){
 			room=mix(room,cloth,max(clamp(drape,0.,1.),sheer));
 			// Drawn curtains glow with the lamp behind them.
 			glow=mix(glow,lamp*(.5+cloth*2.6),max(clamp(drape,0.,1.),sheer));
-		} else {
-			room=vec3(.03,.035,.04);
-			glow=c*.6;
+			room=mix(room,paper_far*.45,pane_far);
+			glow=mix(glow,lamp_far*(paper_far*2.+.42)*.9,pane_far);
 		}
 		// Sky in the glass. Brighter towards the top of each pane.
 		vec3 sky=mix(fill_ground*.9+vec3(.015),fill_sky*1.6+vec3(.02,.03,.035),smoothstep(.95,.05,q.y));

@@ -76,7 +76,8 @@ void fragment(){
 	if(contact>0.){
 		vec4 taps;
 		vec3 n=surface_normal(uv,duv,d,taps);
-		float fine=obscurance(uv,duv,d,n,chart>.5?1.83:1.06,18,0.);
+		// Twelve taps in districts; the chart keeps eighteen for its engraving.
+		float fine=obscurance(uv,duv,d,n,chart>.5?1.83:1.06,chart>.5?18:12,0.);
 		float wide=chart>.5?0.:obscurance(uv,duv,d,n,3.4,5,.37);
 		ao=min(.78,fine+wide*ground_shade)*contact;
 		if(chart<.5){
