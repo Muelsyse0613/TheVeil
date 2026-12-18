@@ -184,8 +184,16 @@ def remesh(p, plan):
     pts = list(zip(m.p[::3],m.p[1::3],m.p[2::3]))
     revised = {}
     ramps=rises(plan)
-    from land03_green import zones,mask
+    from land03_green import zones,mask,fields
     protected=zones(plan)
+    farms=[]
+    if p.id=='B':
+        for poly in fields():
+            border=[]
+            for (x,z),(u,v) in zip(poly,poly[1:]+poly[:1]):
+                d=hypot(x-u,z-v)
+                border.append((x,z,(v-z)/d,(x-u)/d))
+            farms.append(border)
 
     def project(pt):
         if pt in revised:return revised[pt]
@@ -194,6 +202,12 @@ def remesh(p, plan):
         if ramps and (floor(x),floor(z)) in ramps:
             if not mask(protected,x,z,.178):
                 h=road_level(x,h,z,ramps)
+        if p.id=='K' and abs(h-y)>.0001:
+            margin=p.kerb(x,z)[0]
+            h=y+(h-y)*ramp(margin,.055,.245)
+        if farms and abs(h-y)>.0001:
+            if any(all((x-a)*nx+(z-b)*nz<.34 for a,b,nx,nz in q) for q in farms):
+                h=y
         if y<p.water+.03:h=y
         if abs(h-y)<.0005:h=y
         new=(x,h,z)
@@ -289,6 +303,9 @@ def trails(p,plan,land):
             d=hypot(dx,dz)
             bend=.05*sin(i*.84+j)
             scale=width*.5*(1.+.046*sin(i*.79+j))
+            # Cart marks fade in a ragged grass edge beyond the last frontage.
+            if j or p.id!='F':
+                scale*=.26+.74*ramp(len(nodes)-1-i,0.,4.)
             row=[]
             sides=[-1.-rng.random()*.091,-.78,-.66+bend,-.437+bend,
                    .414+bend,.621+bend,.78,1.+rng.random()*.113]
@@ -319,8 +336,6 @@ def landing(p,land):
         if i==2:continue
         a=(x,sill+h-.144,z)
         if i==1:
-            mid=forge.mix(prev,a,.5)
-            mid=(mid[0],mid[1]-.19,mid[2])
             for j in range(8):
                 u=forge.mix(prev,a,j/8)
                 v=forge.mix(prev,a,(j+1)/8)
@@ -328,3 +343,48 @@ def landing(p,land):
                       (v[0],v[1]-.161*sin(pi*(j+1)/8),v[2]),
                       .018,'756145',forge.TIMBER,5,caps=False)
         prev=a
+
+
+def crossings(p,land):
+    """Two timber occupation crossings used by farm carts, under the rail head."""
+    if p.id!='B':return
+    m=p.m
+    for x in (-41.05,36.02):
+        z=5.5
+        for j in range(6):
+            m.box(x,.219,z+(j-2.5)*.133,1.27,.139,.127,
+                  ('826448','8b7051','77634a')[j%3],forge.TIMBER,bottom=False)
+        for sign in (-1,1):
+            for j in range(3):
+                m.box(x,.205,z+sign*(.666+.155*j),1.27,.151,.149,
+                      ('73583f','826850','8d7758')[j],forge.TIMBER,bottom=False)
+            for side in (-1,1):
+                for j in range(3):
+                    m.cyl(x+.511*side,.287,z+sign*(.057+.133*j),.023,.018,
+                          '574e40',forge.IRONWORK,6)
+            v=z+1.71*sign
+            h=land(x,v)+.041
+            m.face([(x-.64,.279,z+sign*1.055),(x+.64,.279,z+sign*1.055),
+                    (x+.53,h,v),(x-.53,h,v)],'7f694b',forge.GRAVEL,forge.Y)
+            for side in (-1,1):
+                u=x+side*.731
+                y=land(u,v)
+                m.box(u,y+.296,v,.101,.783,.112,'644d37',forge.TIMBER)
+                m.box(u,y+.611,v,.112,.081,.121,'c8b799',forge.PAINTED)
+
+def cart_levels(p,old,land):
+    """The courier's route must meet its two outer ruts after F is graded."""
+    if p.id!='F':return {}
+    from land03 import OUT
+    routes={'roads':p.props['roads'],
+            'cart_roads':json.loads((OUT/'yards_F.json').read_text())['roads']}
+    moves={}
+    for table,roads in routes.items():
+        for group,paths in roads.items():
+            for i,row in enumerate(paths):
+                for j in range(3,len(row),3):
+                    x,y,z=row[j-1:j+2]
+                    if abs(land(x,z)-old(x,z))<.012:continue
+                    h=land(x,z)+min(.107,max(.021,y-old(x,z)))
+                    moves.setdefault(table,[]).append([group,i,j,round(h,4)])
+    return moves

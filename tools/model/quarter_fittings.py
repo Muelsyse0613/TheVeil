@@ -7,9 +7,55 @@ a four-inch pipe. Profiles have a physical lip to catch the light.
 from quarter_kit import *
 
 
+def court(m,built):
+    """Tread and footway of a single lot. Common, instanced, season-aware.
+
+    A court stops at its own walls. The last course and the sloping irregular
+    verge disappear below the actual ground. Runtime connects occupied edges.
+    """
+    rng=random.Random(74091 if built else 82259)
+    widths=[-2.451,-2.241,2.238,2.451]
+    rows=[-2.054,-1.819,.794,1.019,1.453]
+    c='796e5b' if built else '6e533f'
+    kind=TARMAC if built else SOIL
+    for j,(z,t) in enumerate(zip(rows,rows[1:])):
+        for i,(x,u) in enumerate(zip(widths,widths[1:])):
+            light=[.839,.72,.81,1.][j] if i==1 else .899
+            m.face([(x,0,z),(u,0,z),(u,0,t),(x,0,t)],tint(c,light),kind,Y)
+    corners=[(-2.451,0,-2.054),(2.451,0,-2.054),(2.451,0,1.453),(-2.451,0,1.453)]
+    for a,b in zip(corners,corners[1:]+corners[:1]):
+        p=a
+        end=(a[0]*1.089,-.133,a[2]*1.076)
+        for i in range(12):
+            q=mix(a,b,(i+1)/12)
+            edge=(q[0]*1.089,-.133,q[2]*1.076)
+            if i!=11:
+                edge=(edge[0]*rng.uniform(.991,1.012),rng.uniform(-.139,-.054),edge[2]*rng.uniform(.99,1.019))
+            m.face([p,q,edge,end],tint('705f49' if built else '68543f',rng.uniform(.83,1.078)),GRAVEL,Y)
+            p,end=q,edge
+    # Raised central crown, paired wheel tracks, outer courses and shoulder.
+    c='827666' if built else '7c6349'
+    z=[-1.18,-1.,-.84,-.61,-.466,.466,.61,.84,1.,1.18]
+    y=[-.12,-.012,-.004,0.,.001,.001,0.,-.004,-.012,-.12]
+    tones=[.749,.923,.84,1.,.828,.927,.79] if built else [.719,.977,.528,.92,.556,.942,.751]
+    def pt(side,i):
+        return side*2.281,-.015+y[i],1.894+.4185*z[i]
+    for i in range(9):
+        k=(STONE if i in (1,7) else TARMAC) if built else GRAVEL
+        col=tint(c,tones[i-1]) if 0<i<8 else '655442'
+        m.face([pt(-1,i),pt(1,i),pt(1,i+1),pt(-1,i+1)],col,GRAVEL if i in (0,8) else k,Y)
+
+
+def yard_ground():
+    m=Parcel('soil')
+    court(m,False)
+    return m
+
+
 def kerb():
     """Reclaimed granite edging, gullies and a dark cast-iron slotted grate."""
     m=Parcel('curb')
+    court(m,True)
     rng=random.Random(1857)
     for j in range(9):
         x=(j-4)*.501
@@ -162,3 +208,50 @@ def drying_pole(m,x,y,z,w):
         m.beam((u,y,z),(u,y+.407,z+.414),.036,OAK,TIMBER)
         m.beam((u,y+.397,z),(u,y+.407,z+.414),.031,FERRO,IRONWORK)
         h._profile(m,u,y+.414,z+.416,.047,.043,7,BRONZE,METAL)
+
+
+def alley(style):
+    """A short length of wall-side furnishing. Its open side faces local +X."""
+    m=Parcel('alley_%d'%style)
+    if style==0:
+        # Short firewood under a folded tarred sheet.
+        for j in range(4):
+            for i in range(5-j//2):
+                z=(i-2+j*.155)*.194
+                m.rod((-.124,.097+j*.154,z),(.148,.097+j*.154,z),
+                      .081,tint(UMBER,.964+.131*((i+j)%3)),BARK,7)
+                m.rod((.147,.097+j*.154,z),(.154,.097+j*.154,z),.059,'ac8661',TIMBER,7)
+        m.box(0,.683,0,.379,.064,1.113,'504b41',TIMBER)
+        for s in EDGES:
+            m.box(-.138,.331,s*.489,.051,.674,.049,OAK,TIMBER)
+            m.box(.124,.342,s*.487,.042,.673,.047,FERRO,METAL)
+    elif style==1:
+        # Miniature raised bed behind cast posts. Foliage is geometric, with
+        # separate little yellow and rust flower heads rather than a texture.
+        m.box(0,.133,0,.312,.261,1.376,UMBER,TIMBER)
+        for s in EDGES:
+            m.box(s*.149,.253,0,.048,.067,1.483,LARCH,TIMBER)
+        for j in range(5):
+            crock(m,.029*cos(5*j),.191,(j-2)*.267,.113)
+        for j in range(9):
+            u=.078*sin(j*7)
+            y=.582+.057*cos(j*5)
+            z=(j-4)*.146
+            m.beam((0,.362,z),(u,y,z+.027),.027,'526047',LEAF)
+            m.cyl(u,y,z+.027,.032,.046,'965033' if j%2 else 'b1914c',LEAF,6,.063)
+    elif style==2:
+        # A covered ash bin, two refuse cans and the coalman's measuring scuttle.
+        m.box(0,.228,-.283,.342,.456,.59,'624638',TIMBER)
+        m.box(0,.466,-.295,.385,.067,.659,'48504d',METAL)
+        for z in (.271,.614):
+            m.cyl(0,.007,z,.128,.354,'626861',ALLOY,9,.152)
+            for y in (.032,.317):
+                m.cyl(0,y,z,.158,.033,FERRO,IRONWORK,9)
+            m.cyl(0,.351,z,.166,.039,LEAD,METAL,9,.149)
+            m.box(0,.412,z,.121,.043,.041,FERRO,IRONWORK)
+    else:
+        cask(m,.023,.009,.254,.148)
+        cask(m,.019,.009,.612,.136)
+        crate(m,0,.016,-.261,.289,.547,.344,.013)
+        crate(m,.017,.362,-.296,.25,.414,.247,-.063)
+    return m

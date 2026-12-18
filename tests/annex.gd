@@ -69,8 +69,19 @@ func assembly():
 	for group in annex.instances:
 		if "_block" in group:continue
 		for key in annex.instances[group]:
-			var expected=annex.instances[group][key]
+			var expected=annex.instances[group][key].duplicate(true)
 			var merged=placed[group].get(key,[])
+			# The 0.3 land survey trims only listed trees. Preserve positions,
+			# the order of the old batch, and every unlisted transform.
+			for fix in forest.get("@pruning",{}).get(group,[]):
+				if fix[0]!=key:continue
+				var at=int(fix[1])-(merged.size()-expected.size())
+				if at<0:continue
+				check(at<expected.size() and fix[3]>0 and fix[3]<=expected[at][4],"crown limited to approved tree")
+				if at>=expected.size():continue
+				check(expected[at].slice(0,3)==merged[int(fix[1])].slice(0,3),"root untouched")
+				expected[at][3]=fix[2]
+				expected[at][4]=fix[3]
 			if group or key not in forest:check(merged.slice(-expected.size())==expected,"appended poses "+group+" "+key)
 			var node=zone.groups[group].get_node_or_null(NodePath(key))
 			check(node is MultiMeshInstance3D and node.multimesh.instance_count==merged.size()

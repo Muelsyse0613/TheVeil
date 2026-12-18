@@ -9,7 +9,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "art" / "models"
-PLOTS = ROOT / "data" / "parcels.json"
 ZONES = {"W": "west", "E": "east", "R": "river"}
 
 
@@ -285,7 +284,7 @@ def sheaves():
     # to make room, including the field on the former second building site.
     p.frontage("E01",43.02,-4.52,pi+.018,[4.62,4.65],.08,
                [4.05,3.98,4.13],[0,1],rear=[4.02,3.94,3.87],bow=.04)
-    p.frontage("E05",34.49,-11.34,.095,[5.54],1.29,[3.91,3.86],[0],rear=[3.76,3.89])
+    p.frontage("E05",35.12,-11.34,.095,[5.21],1.29,[3.91,3.86],[0],rear=[3.76,3.89])
     p.frontage("E07",36.98,8.15,-1.568,[4.45,4.54],.57,[4.37,4.54,4.39],[0],bow=.07)
     p.frontage("E09",36.64,18.97,pi+.025,[5.13,4.94],1.82,
                [4.33,4.64,4.68],[0],bow=.11)
@@ -333,13 +332,13 @@ def ironpine():
                [4.22,4.37,4.24],[0],bow=-.097)
     p.frontage("R03",-3.33,18.89,pi-.016,[5.09,4.62],1.13,
                [4.58,4.45,4.34],[0,1],bow=.07)
-    p.frontage("R05",14.05,20.87,pi-.052,[5.18,5.13,5.17],1.41,
+    p.frontage("R05",13.74,20.87,pi-.052,[5.18,5.13,5.17],1.41,
                [4.26,3.86,4.07,4.12],[1,2],bow=-.076)
     p.frontage("R08",30.45,19.57,pi-.056,[4.98,5.02,4.91],1.72,
                [4.12,4.28,4.34,4.23],[1,2],bow=.13)
     p.bench(-27.43,20.09,-14.88,26.63,1.24,(2.84,.94,.75,1.31))
     p.bench(-13.69,18.04,-2.96,24.17,1.13,(.76,.83,1.13,1.37))
-    p.bench(-2.20,18.99,14.49,25.32,1.41,(.88,.82,.92,1.57))
+    p.bench(-2.20,18.99,14.49,25.78,1.41,(.88,.82,.92,1.57))
     p.bench(15.12,18.11,31.12,24.48,1.72,(.69,.97,2.79,1.84))
     p.path([(-14.16,17.63),(-14.27,18.51),(-16.41,19.53),(-19.11,20.06)],.77)
     p.path([(-14.23,18.22),(-10.34,17.95),(-5.77,17.99),(-3.39,18.11),
@@ -414,8 +413,79 @@ def redrock():
             (-7.81,28.19),(-10.28,27.98)],.77)
     p.path([(-.31,22.86),(.46,24.23),(1.34,26.21),(3.22,27.97),(5.77,27.96)],.78)
     p.profiles={
-        3:[1.09,1.32,1.79,1.79,1.79,1.79],
-        4:[-1.46,-.83,.03,1.13,1.61,1.61],
-        5:[-1.19,-.61,.19,1.04,1.79]
+        3:[1.09,.746,1.62,1.79,1.79,1.79],
+        4:[-1.64,-1.09,-.15,1.03,1.59,1.61],
+        5:[-1.43,-.92,-.08,.89,1.74]
     }
     return p
+
+
+CITIES = {"F":bend,"A":harbour,"B":sheaves,"C":ironpine,"K":redrock}
+
+
+def records(plans):
+    """One line per land title. A moved corner should not bury a code review."""
+    def line(k,v):return '    "' + k + '": ' + json.dumps(v,ensure_ascii=False,separators=(',',':'))
+    return '{\n'+',\n'.join('  "' + city + '": {\n'+',\n'.join(line(k,v) for k,v in plans[city].items())
+                           +'\n  }' for city in CITIES if city in plans)+'\n}\n'
+
+
+def build(city,dest):
+    import land03_audit as checks
+    import land03_ground as ground
+    import land03_green as botany
+    plan=CITIES[city]()
+    district=ground.source(city)
+    checks.original_buildings(district,plan)
+    old,land=ground.remesh(district,plan)
+    problems=checks.audit(plan,land)
+    if problems:raise ValueError((city,problems))
+    checks.gradients(plan,old,land)
+    ground.trails(district,plan,land)
+    ground.landing(district,land)
+    ground.crossings(district,land)
+    forest=botany.forest(district,plan,old,land)
+    checks.overhangs(district,plan,forest)
+    carts=ground.cart_levels(district,old,land)
+    if carts:forest['@roads']=carts
+    (dest/f'land03_{city}.json').write_text(json.dumps(forest,separators=(',',':'))+'\n')
+    ground.save(district,dest)
+    result=plan.result()
+    count=sum(len(v) for k,o in forest.items() for _,v in o.get('stands',[]))
+    print(city,len(result),'parcels,',sum(q['road'] for q in result.values()),'accessible,',count,'removable instances',flush=True)
+    return result
+
+
+def main():
+    import argparse
+    import tempfile
+    import shutil
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('cities',nargs='*',help='Default F A B C K')
+    parser.add_argument('--output',default=ROOT,type=Path,help='Target project root')
+    parser.add_argument('--check',action='store_true',help='Rebuild and compare without writing to the target')
+    args=parser.parse_args()
+    cities=args.cities or list(CITIES)
+    if any(city not in CITIES for city in cities):parser.error('expected F A B C K')
+    target=args.output/'art'/'models'
+    dest=args.output/'data'/'parcels.json'
+    plans=json.loads(dest.read_text()) if dest.is_file() else {}
+    with tempfile.TemporaryDirectory(prefix='parish-survey-') as directory:
+        tmp=Path(directory)
+        for city in cities:
+            plans[city]=build(city,tmp)
+        data=records(plans)
+        if args.check:
+            if not dest.exists() or data!=dest.read_text():raise ValueError(str(dest))
+            for src in sorted(tmp.iterdir()):
+                other=target/src.name
+                if not other.exists() or src.read_bytes()!=other.read_bytes():raise ValueError(str(other))
+            print('Land, vegetation and parcel data agree with source.')
+        else:
+            target.mkdir(parents=True,exist_ok=True)
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            for src in sorted(tmp.iterdir()):shutil.copyfile(src,target/src.name)
+            dest.write_text(data)
+
+
+if __name__=='__main__':main()

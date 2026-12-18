@@ -45,6 +45,21 @@ func setup(district: Node3D, plots: Dictionary) -> void:
 	if not FileAccess.file_exists(path):
 		return
 	var forest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var corrections: Dictionary = forest.get("@roads", {})
+	for table in corrections:
+		if not district.layout.props.has(table):
+			continue
+		for fix in corrections[table]:
+			var row: Array = district.layout.props[table][fix[0]][int(fix[1])]
+			row[int(fix[2])] = fix[3]
+	forest.erase("@roads")
+	var pruning: Dictionary = forest.get("@pruning", {})
+	for group in pruning:
+		for fix in pruning[group]:
+			var tree: Array = district.layout.instances[group][fix[0]][int(fix[1])]
+			tree[3] = fix[2]
+			tree[4] = fix[3]
+	forest.erase("@pruning")
 	var always: Dictionary = district.layout.instances[""]
 	for key in forest:
 		var series: Dictionary = forest[key]

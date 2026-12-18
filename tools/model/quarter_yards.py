@@ -169,6 +169,37 @@ def _boathouse(m,w,d,ht,c,paint):
     m.box(0,ht+.073,0,.123,.211,d+.257,FERRO,IRONWORK)
 
 
+def _drive_bay(m,ht,c,paint,style):
+    """Open machine recess, load-bearing cast bracket and driven countershaft."""
+    # The shaft ends in iron cheek blocks, not in the adjacent glazed sash.
+    h._panel(m,0,ht/2,0,1.37,ht,c,MASONRY)
+    m.box(0,.973,.024,.916,1.154,.051,SOOT,IRONWORK)
+    for j in range(8):
+        u=(j-3.5)*.108
+        h._panel(m,u,.968,.054,.093,1.126,tint(paint,.276+.124*(j%2)),PAINTED)
+    for s in EDGES:
+        x=s*.482
+        m.box(x,1.021,.082,.106,1.221,.169,'6e6355',STONE)
+        m.box(x,1.506,.088,.131,.121,.192,STONECAP,PLASTER)
+        m.box(s*.321,.921,.119,.067,1.039,.097,FERRO,METAL)
+        m.box(s*.316,.6,.107,.123,.183,.152,LEAD,METAL)
+        m.box(s*.373,1.098,.124,.057,.535,.091,BRONZE,METAL)
+    m.box(0,.447,.104,1.103,.117,.233,ASPHALT,STONE)
+    m.box(0,1.633,.071,1.171,.139,.204,STONECAP,PLASTER)
+    m.box(0,.61,.124,.704,.122,.169,FERRO,METAL)
+    m.box(0,.874,.143,.256,.407,.146,paint,PAINTED)
+    m.box(0,1.435,.122,.663,.127,.126,FERRO,METAL)
+    for u in (-.219,.219):m.box(u,1.483,.171,.102,.197,.109,LEAD,METAL)
+    m.rod((0,1.051,.112),(0,1.051,.383),.069,BRONZE,METAL,9)
+    h._profile(m,0,1.051,.162,.132,.059,9,LEAD,METAL)
+    m.rotor('qm_flywheel',0,1.051,.299,[2.416,1.846,2.124][style],size=.576)
+    for s in EDGES:
+        m.beam((s*.244,1.051,.305),(s*.087,1.473,.305),.038,UMBER,TIMBER,.021)
+    m.rod((0,1.473,.108),(0,1.473,.364),.089,FERRO,IRONWORK,9)
+    h._profile(m,0,1.473,.366,.058,.021,8,BRONZE,BRASSWORK)
+    if ht>2.14:vents(m,0,1.835,.011,.911,.163,3)
+
+
 def workshop(style):
     if style==3:return _engine_house()
     m=Parcel('workshop_%d'%style)
@@ -193,7 +224,8 @@ def workshop(style):
         with m.at(z=d/2):
             for s in EDGES:
                 with m.at(s*1.297):
-                    h._opening(m,1.37,ht,.403,.422,ht-.719,c,True,False,STONECAP,.071,7)
+                    if s<0:_drive_bay(m,ht,c,paint,style)
+                    else:h._opening(m,1.37,ht,.403,.422,ht-.719,c,True,False,STONECAP,.071,7)
             h._panel(m,0,ht*.5,.001,1.233,ht,c,MASONRY)
             with m.at(y=.074,z=.013):h._sliding_door(m,.912,1.162,paint)
             vents(m,0,1.621,.011,.924,.231,4)
@@ -217,7 +249,7 @@ def workshop(style):
                 sloped_panel(m,0,1.632,.081,1.361,.159,.642,UMBER)
             else:
                 crate(m,-1.271,.014,.271,.597,.417,.496,.061)
-                crate(m,-1.335,.511,.228,.414,.346,.388,-.061)
+                crate(m,-1.335,.511,.224,.414,.338,.219,-.061)
                 m.box(0,1.792,.289,w+.158,.099,.614,LOW_GREEN,ROOF)
                 brackets(m,0,1.736,.147,w-.159,5)
         roof(m,w,d,ht,c,paint)
@@ -242,6 +274,9 @@ def workshop(style):
             m.n[i]*=-1.
         for j in range(0,len(m.idx),3):m.idx[j+1],m.idx[j+2]=m.idx[j+2],m.idx[j+1]
         for anchor in m.smoke+m.lamps:anchor[0]*=-1.
+        for rotor in m.gear:
+            rotor[1]*=-1.
+            rotor[6]*=-1.
     return m
 
 
@@ -395,10 +430,16 @@ def _engine_house():
         m.box(0,.126,0,.973,.27,.661,'70645b',STONE)
         m.box(0,.451,-.042,.759,.5,.529,FERRO,IRONWORK)
         m.rod((0,.716,-.331),(0,.716,.438),.069,BRONZE,ALLOY,10)
-        wheel(m,0,.714,.365,.434,8,WINE,FERRO)
+        m.rotor('qm_flywheel',0,.714,.365,1.947)
         m.box(0,1.427,0,1.087,.089,.961,LOW_GREEN,METAL)
         for s in EDGES:
             m.box(s*.479,.746,-.373,.069,1.407,.074,DEEP,METAL)
             m.beam((s*.479,1.002,-.359),(s*.479,1.395,.314),.053,FERRO,METAL)
         h._pipe(m,[(0,.993,-.17),(0,.993,-.764),(0,1.347,-.764),(0,1.347,-1.319)],.074,BRONZE,METAL,9,1.481,True)
+    return m
+
+
+def flywheel():
+    m=Parcel('flywheel')
+    wheel(m,0,0,0,.434,8,WINE,FERRO)
     return m

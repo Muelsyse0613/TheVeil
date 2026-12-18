@@ -5,13 +5,15 @@ that batch can overlap a parcel border; their visibility follows every touched
 parcel, not simply the location of the stem.
 """
 import json
+import struct
 from math import cos, sin, hypot, pi
 from random import Random
+from functools import lru_cache
 from collections import defaultdict
 
 import forge
 from botany import card
-from land03 import OUT, edges, inside
+from land03 import OUT, edges
 
 RADII = {'elm_bay':3.15,'elm':2.31,'fir':2.04,'pine':2.00,
          'bush_bent':.49,'bush':.69,'crag':1.52,'bay_bloom':.38,
@@ -71,6 +73,22 @@ def segment(x,z,p,q):
     return hypot(u-d*dx,v-d*dz)
 
 
+@lru_cache(None)
+def fields():
+    """All original tenancies, including grass fallow and uncropped margins."""
+    import valley
+    import land03_ground
+    from contextlib import ExitStack
+    polygons=[]
+    with ExitStack() as context:
+        for name in ('_fence_row','_wall','_path'):
+            context.enter_context(land03_ground.override(valley,name,lambda *a,**opts:None))
+        context.enter_context(land03_ground.override(valley,'_cornfield',
+            lambda m,c,*a,**opts:polygons.append(c)))
+        valley._fields(type('Site',(),{'m':None,'put':lambda *args:None})())
+    return polygons
+
+
 def zones(plan):
     result=[]
     for key,lot in plan.lots.items():
@@ -98,10 +116,84 @@ def size(key):
     return 0.
 
 
+@lru_cache(None)
+def common_foliage(name):
+    """Source geometry of the shared tree and talus variants, in local XZ."""
+    result={}
+    with (OUT/(name+'.glb')).open('rb') as source:
+        n=struct.unpack_from('<I',source.read(20),12)[0]
+        gltf=json.loads(source.read(n))
+        for mesh in gltf['meshes']:
+            key=mesh['name']
+            if not size(key):continue
+            points=set()
+            for primitive in mesh['primitives']:
+                data=gltf['accessors'][primitive['attributes']['POSITION']]
+                view=gltf['bufferViews'][data['bufferView']]
+                assert data['type']=='VEC3' and data['componentType']==5126
+                start=28+n+view.get('byteOffset',0)+data.get('byteOffset',0)
+                stride=view.get('byteStride',12)
+                source.seek(start)
+                blob=source.read(stride*data['count'])
+                for i in range(data['count']):
+                    points.add(struct.unpack_from('<f4xf',blob,i*stride))
+            result[key]=points
+    return result
+
+
+def canopies(p):
+    points=dict(common_foliage('works'))
+    if p.id=='K':points.update(common_foliage('frontier'))
+    for mesh in p.meshes:
+        if size(mesh.name):
+            points[mesh.name]=set(zip(mesh.p[::3],mesh.p[2::3]))
+    # The original designer's clearance is a minimum. Individual asymmetric
+    # crowns occasionally reach a little farther than the species average.
+    reach={name:max(size(name),max(hypot(x,z) for x,z in shape)+.007)
+           for name,shape in points.items()}
+    return points,reach
+
+
+def pollard(data,cells,points,reach):
+    """Old public works have independent visibility. Keep their trees in the
+    same group, turning or shortening overhanging branches at the plot edge.
+    A crown may stay if it is wholly outside any one supporting line per lot.
+    """
+    changes={}
+    for group,items in data['instances'].items():
+        if not group or 'block' in group or group.startswith('bay_pioneers'):continue
+        for key,poses in items.items():
+            if key not in points:continue
+            for i,(x,_,z,yaw,s) in enumerate(poses):
+                touched=mask(cells,x,z,s*reach[key]+.02)
+                if not touched:continue
+                def fit(angle):
+                    ratio=1.
+                    c,t=cos(angle),sin(angle)
+                    for name,_,_,_,border in cells:
+                        if name not in touched:continue
+                        legal=0.
+                        for u,v,nx,nz in border:
+                            gap=(x-u)*nx+(z-v)*nz-.02
+                            if gap<=0:continue
+                            dx,dz=-nx*c+nz*t,-nx*t-nz*c
+                            extent=max(a*dx+b*dz for a,b in points[key])*s
+                            legal=max(legal,gap/max(extent,1e-5))
+                        ratio=min(ratio,legal)
+                    return ratio
+                if fit(yaw)>=1.:continue
+                candidates=(j*pi/16*sign for j in range(17) for sign in (1,-1))
+                ratio,_,angle=max((fit(yaw+r),-abs(r),r) for r in candidates)
+                assert ratio>.60,(group,key,i,'trunk in plot')
+                changes.setdefault(group,[]).append([key,i,round(yaw+angle,5),round(s*ratio,5)])
+    return changes
+
+
 def forest(p,plan,old,land):
     data=layout(p.id)
     p.meshes.append(bent_grass(p.id))
     cells=zones(plan)
+    points,reach=canopies(p)
     removed=defaultdict(list)
     additions=defaultdict(list)
     stands=defaultdict(lambda:defaultdict(list))
@@ -117,7 +209,7 @@ def forest(p,plan,old,land):
 
     def plant(key,pose,guard=None):
         x,y,z,a,s=pose
-        cut=mask(cells,x,z,s*size(key))
+        cut=mask(cells,x,z,s*reach[key])
         if guard:cut=(*cut,guard)
         target=stands[key][cut] if cut else additions[key]
         target.append([round(n,4) for n in pose])
@@ -144,12 +236,29 @@ def forest(p,plan,old,land):
                 dy=land(x,z)-old(x,z)
                 stone=key.startswith(('crag','fr_shale'))
                 trimmed=verge(x,z,min(radius*.52,.44)*s)
+                if p.id=='B' and key.startswith('bush') and 30.<x<36.:
+                    # Keep both ruts of the old valley road clear through
+                    # the junction with the new eastern farm crossing.
+                    if segment(x,z,(31.418,-4.61),(35.038,-7.792))<.56:
+                        trimmed=True
                 if not retired and not (touch or abs(dy)>.013 or trimmed):
-                    if key.startswith(('elm','pine','fir')):trunks.append((x,z,s))
+                    if reach[key]>radius and mask(cells,x,z,s*reach[key]):
+                        removed[key].append(i)
+                        plant(key,pose)
+                    elif key.startswith(('elm','pine','fir')):
+                        trunks.append((x,z,s))
                     continue
                 if not retired:removed[key].append(i)
                 if trimmed or (touch and mask(cells,x,z,.03)):continue
                 if stone and abs(dy)>.36:continue
+                if touch and p.id!='F' and key.startswith(('pine','elm','fir')):
+                    # Feather thickets into the town. A uniform ring around
+                    # every clearing would disclose the land plan in winter.
+                    keep=(sin(x*12.9898+z*78.233)*43758.5453)%1.
+                    edge=mask(cells,x,z,.85)
+                    if keep<(.68 if edge else .29):continue
+                    if p.id=='C' and z>13 and keep<.79:continue
+                    if p.id=='C' and z>13:s*=.82
                 if abs(dy)>.014:
                     sink=.09
                     if stone:sink=.23*s
@@ -241,6 +350,8 @@ def forest(p,plan,old,land):
             plant(key,(u,land(u,v)-depth,v,rng.uniform(-pi,pi),sc))
 
     result={}
+    pruning=pollard(data,cells,points,reach)
+    if pruning:result['@pruning']=pruning
     for key in sorted(set(additions)|set(stands)|set(removed)):
         obj={}
         if removed[key]:obj['remove']=removed[key]

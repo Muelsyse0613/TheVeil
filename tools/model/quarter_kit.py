@@ -38,7 +38,11 @@ class Parcel(Pattern):
     def anchors(self):
         def compact(rows):
             return [[round(v,4) for v in row] for row in rows]
-        return dict(lamps=compact(self.lamps), steam=compact(self.smoke))
+        data=dict(lamps=compact(self.lamps), steam=compact(self.smoke))
+        if self.gear:
+            assert all(row[0]=='qm_flywheel' for row in self.gear)
+            data['shafts']=compact([row[1:] for row in self.gear])
+        return data
 
 
 def coping(m,w,d,y,height,chamfer,c,k=STONE):
