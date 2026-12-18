@@ -27,8 +27,9 @@
 
 ## 现场录音与室内乐
 
-2026-12-17 使用 30 份 Freesound 录音与空间脉冲响应、19 份乐器单音。均按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。[录音清单](licenses/FieldRecordings.txt) 列出每一位作者、标题与对应的公开页面。源文件摘要和直达录音的链接保留在源码包的 `tools/recordings.json` 和 `tools/instruments.json`。发布应用内只使用剪辑和混音后的 37 个片段，其中包括 14 个环境声层。
+截至 2026-12-19 使用 34 份 Freesound 录音与空间脉冲响应、19 份乐器单音。均按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。[录音清单](licenses/FieldRecordings.txt) 列出每一位作者、标题与对应的公开页面。源文件摘要和直达录音的链接保留在源码包的 `tools/recordings.json` 和 `tools/instruments.json`。发布应用内使用剪辑和混音后的 52 个片段，其中包括 14 个环境声层、15 个施工动作片段。
 
+- 施工采用 Mihacappy 的[手锯](https://freesound.org/people/Mihacappy/sounds/850179/)与[钉木](https://freesound.org/people/Mihacappy/sounds/850175/)、dr19 的[铲土](https://freesound.org/people/dr19/sounds/353907/)和 be_a_hero_not_a_patriot 的[抹灰](https://freesound.org/people/be_a_hero_not_a_patriot/sounds/460800/)。木夯由土面与木料接触声叠合。每次下铲、落夯、抹灰、落锤和横锯使用三种剪辑中的一种，另有短促的实录空间反射。
 - 调速开关取自 SoundsofTheMachine 的[老式黄铜开关](https://freesound.org/people/SoundsofTheMachine/sounds/797930/)，纸张取自 [TRP](https://freesound.org/people/TRP/sounds/577292/)、[jephwallace](https://freesound.org/people/jephwallace/sounds/318615/) 等作者。签发声包含 I.fekry 的[橡皮印章](https://freesound.org/people/I.fekry/sounds/470710/)。
 - 新电报使用 yottasounds 的[三个独立打字机按键录音](https://freesound.org/people/yottasounds/sounds/380136/)，按五次机械动作重新编排。预警来自 Kinoton 的[座钟](https://freesound.org/people/Kinoton/sounds/347139/)。新城授印用近处的签发、公簿和翻页实录，远处保留座钟原音和楼梯间响应。
 - 矿场与灯港使用 pnwheeler 录制的[维多利亚时期梁式蒸汽机](https://freesound.org/people/pnwheeler/sounds/832099/)和[泄压阀](https://freesound.org/people/pnwheeler/sounds/832100/)。谷地使用 pcwvdmark 录制的[荷兰传统风车](https://freesound.org/people/pcwvdmark/sounds/345846/)。

@@ -53,6 +53,8 @@ var _finish: ShaderMaterial
 var _labels: Array
 var _clock := -1.
 var _batches := [[],[]]
+# The local mixer follows the very same clock, pose, offset and pace as the shader.
+var sound_sources: Array = []
 
 
 func setup(district, sites: Array) -> void:
@@ -136,9 +138,11 @@ func _add(side: int,id: String,lot: Transform3D,task: String,feet: Vector3,yaw: 
 	var world := lot*Transform3D(Basis(Vector3.UP,yaw),feet)
 	var rate: float = {"spade":.349,"ram":.702,"trowel":.483,"peg":.789,
 			"peg_low":.758,"saw":.811,"roof":.754}[task]
-	_batches[side].append({"id":id,"task":task,"feet":feet,"world":world,
+	var instance := {"id":id,"task":task,"feet":feet,"world":world,
 		"offset":(seed_value%1193)/1193.,"tempo":rate*(.929+(seed_value>>8)%147*.001),
-		"dye":((seed_value>>11)%113)/113.})
+		"dye":((seed_value>>11)%113)/113.}
+	_batches[side].append(instance)
+	sound_sources.append(instance)
 
 
 func _sync_time() -> void:

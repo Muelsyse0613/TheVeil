@@ -74,7 +74,7 @@ def confirm(editor, app, stage, rounds):
         "--", "--fit-window", "--verify-package", "--qa-dir=" + str(stage / "native"),
         stamp=r"^Metal .*Using Device .*")
     tests = [("deployment", "1440x900", r"^DEPLOYMENT orders=56 frames=37 checks=503 errors=0$"),
-             ("acoustics", "1440x900", r"^ACOUSTICS mix checks=383 errors=0$")]
+             ("acoustics", "1440x900", r"^ACOUSTICS mix checks=492 errors=0$")]
     for j in range(1, rounds):
         tests.append(("deployment", "1280x800" if j % 2 else "1920x1080",
                       r"^DEPLOYMENT orders=56 frames=37 checks=503 errors=0$"))

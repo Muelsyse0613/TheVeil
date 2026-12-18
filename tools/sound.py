@@ -311,6 +311,38 @@ def loops():
     murmur=blend(murmur,bed(850562,35.8,49.7,164,1160,-3,0,.71),-4)
     write('platform',murmur,2.72)
 
+def construction():
+    """Dry field takes with short, measured early reflections. Never loop a strike."""
+    (out/'worksite').mkdir(exist_ok=True)
+    def finish(name, index, x, energy, send=-18):
+        # A little width remains for the reflection. The game positions each
+        # source at its own worker, including the two mirrored variants.
+        emit('worksite/'+name+'_'+str(index+1),room(focus(x,width=.42),send),
+             target=energy,win=80,ceiling=-4.8)
+    def wood(i):
+        a=[.274,.505,.733][i]
+        return slice_fx(104002,a,a+.166,.84,78,1470,-4,.35,(.001,.038),1.3)
+    for i,(a,b,speed) in enumerate([(2.133,2.45,.922),(5.644,6.024,1.013),(9.852,10.24,.978)]):
+        nail=slice_fx(850175,a,b,speed,85,5350,-3,.72,(.002,.091),-.9)
+        finish('hammer',i,layer((0,nail,-1,0),(.013,wood(i),[-4,-5,-8][i],.04)),-16)
+    for i,(a,b) in enumerate([(.305,.612),(1.625,1.92),(4.974,5.153)]):
+        thump=slice_fx(353907,a,b,.78,54,1530,-3,.5,(.002,.051),2)
+        finish('ram',i,layer((0,thump,.2,0),(.013,wood(i),-6,.03)),-17)
+    for i,(a,b,start,end) in enumerate([(3.247,3.842,5.359,5.748),
+                                      (4.97,5.791,7.295,7.718),(6.947,7.713,3.448,3.81)]):
+        # The loaded spade rises before the loose soil falls away.
+        bite=slice_fx(353907,a,b,.948,96,4560,-3.7,.68,(.002,.054))
+        drop=slice_fx(353907,start,end,.91,102,3100,-3.8,.6,(.018,.053))
+        finish('spade',i,layer((0,bite,0,0),(1.45,drop,-7,-.12)),-17,-20)
+    for i,(a,b) in enumerate([(5.19,5.97),(8.277,8.985),(10.752,11.539)]):
+        paste=slice_fx(460800,a,b,1.03,250,4670,-3.1,.55,(.035,.066))
+        finish('trowel',i,paste,-19,-20)
+    for i,(a,x,z) in enumerate([(.62,.92,1.267),(1.942,2.264,2.617),(3.206,3.533,3.912)]):
+        # Two strokes per cycle. Ease off the blade on the return.
+        cut=slice_fx(850179,a,x,.81,234,6300,-3.9,.37,(.026,.046))
+        draw=slice_fx(850179,x,z,.844,219,5200,-4.3,.5,(.03,.054))
+        finish('saw',i,layer((0,cut,0,0),(.578,draw,-6,0)),-18.5,-19)
+
 def credits():
     rows=[]
     lines=['Tianmu - Southern Shore | Recording credits','',
@@ -344,4 +376,5 @@ if __name__=='__main__':
     notifications()
     endings()
     loops()
+    construction()
     credits()

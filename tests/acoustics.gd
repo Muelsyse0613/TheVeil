@@ -288,6 +288,116 @@ func steer():
 	var port=await probe("busy quay",false,.64)
 	expect(port.rms<.025,"quay under notices")
 
+func crew_step(when: float):
+	zone.traffic.elapsed=when
+	sound.tick(.016,zone,camera,game)
+
+func crew_contact(worker: Dictionary):
+	# Sample the animation on either side of the tool touching its surface.
+	var f=sound.worksite
+	f.hush()
+	var hit: float=(2.+f.CONTACT[worker.task]-worker.offset)/worker.tempo
+	crew_step(hit-.003)
+	var count: int=f.strikes
+	crew_step(hit+.003)
+	expect(f.strikes==count+1,"single contact "+worker.task)
+	crew_step(hit+.005)
+	expect(f.strikes==count+1,"no double trigger "+worker.task)
+	return f.voices[0]
+
+func active_tools() -> int:
+	var total:=0
+	for v in sound.worksite.voices:
+		if v.playing:total+=1
+	return total
+
+func worksite_mix():
+	place("F")
+	sound.office("")
+	var f=sound.worksite
+	var rng_before=sound.rng.state
+	var initial=sound.interactions
+	for key in f.CLIPS:
+		expect(f.takes[key].size()==3,"three field takes "+key)
+		for wav in f.takes[key]:
+			expect(wav is AudioStreamWAV and wav.stereo and wav.mix_rate==44100 and
+				wav.format==AudioStreamWAV.FORMAT_16_BITS,"stereo PCM "+key)
+			expect(wav.get_length()>.33 and wav.loop_mode==AudioStreamWAV.LOOP_DISABLED,"no tool loops "+key)
+	for p in sound.outputs():
+		p.bus="ShoreMix" if p.get_parent()==f else "ShoreIsolated"
+	var state={"finished":{"town":true},"jobs":[],"lots":{},"people":10800,"frozen":false,"idle":false}
+	zone.refresh(state)
+	pose(zone.plot_point("W01")+Vector3.UP,10.)
+	zone.show_lots({"W01":"house"})
+	var initial_count=f.strikes
+	crew_step(.01)
+	crew_step(.16)
+	expect(active_tools()==0 and initial_count==f.strikes,"silent trial")
+	zone.show_lots({})
+	var last={}
+	for stage in [0.,.45,.80]:
+		state.lots.W01={"state":"work","kind":"house","ratio":stage}
+		zone.refresh(state)
+		var team=zone.get_node(f.TEAM)
+		expect(team.sound_sources.size()>=2,"visible actors with tools")
+		for actor in team.sound_sources:
+			var key=actor.task if actor.task in f.LEVEL else "hammer"
+			var at=actor.world*f.AT[actor.task]
+			pose(at,10.)
+			var voice=crew_contact(actor)
+			expect(voice.stream in f.takes[key],"right material "+actor.task)
+			expect(voice.stream!=last.get(key),"separate take "+actor.task)
+			last[key]=voice.stream
+			expect(voice.get_meta("origin").distance_to(at)<.001,"at tool "+actor.task)
+			expect(voice.volume_db< -15. and voice.volume_db> -40.,"physical gain "+actor.task)
+	expect(last.size()==5,"all trades")
+	var saw: Dictionary=zone.get_node(f.TEAM).sound_sources[1]
+	expect(saw.task=="saw","saw over street")
+	var point: Vector3=saw.world*f.AT.saw
+	for factor in [1.,-1.]:
+		f.hush()
+		await create_timer(.26).timeout
+		pose(point+Vector3.RIGHT*4.1*factor,10.)
+		var voice=crew_contact(saw)
+		var sample=await probe("hand saw left" if factor>0 else "hand saw right",false,.27,0.)
+		expect(sample.side*factor>1.8,"stereo side")
+		var before=voice.volume_db
+		pose(point+Vector3.RIGHT*4.1*factor,25.)
+		crew_step(zone.traffic.elapsed+.01)
+		expect(voice.volume_db<before-2.,"distant rolloff")
+	sound.office("ledger")
+	crew_step(zone.traffic.elapsed+.01)
+	expect(active_tools()==0,"silence at desk")
+	sound.office("")
+	pose(point,10.)
+	crew_contact(saw)
+	sound.set_level("world",0)
+	expect(active_tools()==0,"world fader")
+	sound.set_level("world",78)
+	crew_contact(saw)
+	sound.quiet(true)
+	expect(active_tools()==0,"mute")
+	sound.quiet(false)
+	crew_contact(saw)
+	pose(point,42.)
+	crew_step(zone.traffic.elapsed+.01)
+	expect(active_tools()==0,"distant district")
+	pose(point,10.)
+	crew_contact(saw)
+	state.lots.W01.state="stalled"
+	zone.refresh(state)
+	crew_step(zone.traffic.elapsed+.01)
+	expect(active_tools()==0,"laid off")
+	await probe("stalled site",true,.2,.17)
+	state.lots.W01.state="built"
+	zone.refresh(state)
+	crew_step(zone.traffic.elapsed+.02)
+	expect(active_tools()==0,"delivered")
+	expect(sound.interactions==initial and sound.rng.state==rng_before,"separate from controls")
+	solo()
+	place("W")
+	settle()
+
 func priorities():
 	var count=sound.interactions
 	for i in 24:sound.action("paper")
@@ -361,6 +471,7 @@ func run():
 	await transport()
 	await interiors()
 	await steer()
+	await worksite_mix()
 	await priorities()
 	await founding()
 	sound.stop_all()

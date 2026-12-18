@@ -45,6 +45,15 @@
     "sha256": "7b3b9e62885fc65c090d450cc2698358a8900e498e8bcc1bce339f52ee1cf596"
   },
   {
+    "id": "353907",
+    "title": "Shovel_dirt.wav",
+    "author": "dr19",
+    "page": "https://freesound.org/people/dr19/sounds/353907/",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/353/353907_5984825-hq.mp3",
+    "sha256": "9c34566e583e9aa94e6aa69140ab6b7e62fc538e8a27ac310bfd747959bfb57f"
+  },
+  {
     "id": "380136",
     "title": "Typewriter - single key - type 3.wav",
     "author": "yottasounds",
@@ -70,6 +79,15 @@
     "license": "CC0-1.0",
     "preview": "https://cdn.freesound.org/previews/380/380138_3249786-hq.mp3",
     "sha256": "3ef4947d89daadd9d2649f1c6350e50dcafceaa36a33b45a5a3c1bb44bb26cf9"
+  },
+  {
+    "id": "460800",
+    "title": "trowel, mortar, clay and sand, scrape off, throw (soft), spread and flatten a few times.wav",
+    "author": "be_a_hero_not_a_patriot",
+    "page": "https://freesound.org/people/be_a_hero_not_a_patriot/sounds/460800/",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/460/460800_5804919-hq.mp3",
+    "sha256": "668b177f26ab2afd1f02e7692e63d870e7c1ce53dfe8d1d9e6233d090251cfb9"
   },
   {
     "id": "470710",
@@ -259,6 +277,24 @@
     "license": "CC0-1.0",
     "preview": "https://cdn.freesound.org/previews/837/837996_11519060-hq.mp3",
     "sha256": "700d12990edded84c9fdf105635714b30c7afd85b9365fef0d6c3eb9caea289a"
+  },
+  {
+    "id": "850175",
+    "title": "nailing.wav",
+    "author": "Mihacappy",
+    "page": "https://freesound.org/people/Mihacappy/sounds/850175/",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/850/850175_10594370-hq.mp3",
+    "sha256": "2ae3994abe284f85bcd371ac73b1063c0ffb0a4744aae0a5e4d4f122794a6558"
+  },
+  {
+    "id": "850179",
+    "title": "sawing_wood_plank.wav",
+    "author": "Mihacappy",
+    "page": "https://freesound.org/people/Mihacappy/sounds/850179/",
+    "license": "CC0-1.0",
+    "preview": "https://cdn.freesound.org/previews/850/850179_10594370-hq.mp3",
+    "sha256": "b654c47e9afb8c2ffb50834c50d1eedee86f9477dc1b8330b122a55f052cff0c"
   },
   {
     "id": "850562",

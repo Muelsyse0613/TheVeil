@@ -61,6 +61,7 @@ var interior:=""
 var had_packet:=false
 var packet_last:=Vector3.ZERO
 var packet_speed:=0.
+var worksite=preload("res://audio/worksite.gd").new()
 
 func office(page:String):
 	# A side sheet retains the district air. Only a full page enters the hall.
@@ -69,6 +70,8 @@ func office(page:String):
 func setup(silent):
 	demo_silent=silent or DisplayServer.get_name()=="headless"
 	rng.seed=465901
+	add_child(worksite)
+	worksite.setup()
 	for group in GROUPS.values():
 		for id in group:_load_cue(id)
 	for id in NOTICES+MUSIC:_load_cue(id)
@@ -106,7 +109,7 @@ func _voice():
 	return p
 
 func outputs()->Array:
-	return voices+beds.values()
+	return voices+beds.values()+worksite.voices
 
 func stop_all():
 	demo_silent=true
@@ -128,6 +131,7 @@ func quiet(value: bool):
 	_clear_gates()
 
 func _stop_beds():
+	worksite.hush()
 	had_packet=false
 	had_train=false
 	for k in beds:
@@ -257,6 +261,7 @@ func events(s,monthly:bool):
 	elif monthly:action("calendar")
 
 func reset(s):
+	worksite.hush()
 	watched=s.flags.duplicate()
 	last_event=""
 	had_packet=false
@@ -501,6 +506,9 @@ func tick(delta,zone,camera,game):
 	var power:=0.
 	for source in field.values():power+=source[0]*source[0]
 	var room=_gain("world")*duck*minf(1.,.356/sqrt(maxf(.0001,power)))
+	# Keep the sound of tools behind hand controls and clear of a full desk.
+	var space=0. if audition or interior else room*(.42 if clock<touch_time+.13 else 1.)
+	worksite.tick(zone,camera,viewport_size,space)
 	for key in LOOPS:
 		var source=field.get(key,[0.,0.])
 		var target=source[0]*room

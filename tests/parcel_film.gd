@@ -172,6 +172,8 @@ func run():
 	require(survey.detail,"signed estimate shown")
 	await frames(60)
 	await click("details",9)
+	var work=main.sound.worksite
+	var sound_start=work.strikes
 	await click("street",21)
 	require(game.s.treasury==cash-14 and survey.r.job.left==2,"single charge")
 	stylus.visible=false
@@ -190,6 +192,7 @@ func run():
 	await move(Vector3(-27.79,1.68,-5.17),6.05,.12,49)
 	require(gang and gang._clock>dig_clock,"moving tools")
 	await move(SITE,LENS,SWING,57)
+	var earth_end=work.strikes
 	await key(KEY_N)
 	mark("raising")
 	require(survey.r.job.left==1,"one month to handover")
@@ -201,6 +204,7 @@ func run():
 	await move(SITE,LENS,SWING,48)
 	# Stay on the building as the two-month contract reaches the trusses.
 	# Only days are advanced here. The worker positions and skinning are live.
+	var brick_end=work.strikes
 	for day in 13:game.advance_day()
 	require(main.district.quarters._physical.W01[0]=="qm_site_2b","roof beams before handover")
 	require(survey.r.job.left==1 and survey.r.pop==300,"workers before tenants")
@@ -214,6 +218,10 @@ func run():
 	snap("06_build")
 	await key(KEY_N)
 	mark("delivery")
+	if not main.sound.demo_silent and not short:
+		print("SITES earth=",earth_end-sound_start," brick=",brick_end-earth_end," frame=",work.strikes-brick_end)
+		require(earth_end>sound_start and brick_end>earth_end and work.strikes>brick_end,"sound at each construction phase")
+		require(work._team_id==0,"worksite quiet on delivery")
 	require(game.s.month==15 and survey.r.pop==400 and survey.r.lots.size()==2,"first residents")
 	await frames(59)
 	snap("07_home")
