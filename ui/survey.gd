@@ -24,6 +24,16 @@ var check_id=""
 var pen="house"
 var pointer=Vector2(-1,-1)
 var over=""
+var ground=""
+const REGULATIONS={
+	"road":["公用路廊","道路与桥头需留给往来车马。"],
+	"water":["河道","河面留作行船与泄洪，封冻时也不能动土。"],
+	"shore":["低岸","这段岸地易受涨水侵袭，须留出河滩。"],
+	"slope":["岩坡","山石陡峭，难以安放地基。"],
+	"field":["穗谷农田","耕地受保护，须留给当地农户。"],
+	"built":["旧城地界","已有建筑或公共工程占用此处。"],
+	"outside":["地界以外","此处尚未划入可营建的街区。"]
+}
 var draw_from=""
 var skipped={}
 var seen={}
@@ -41,7 +51,15 @@ var detail=false
 var page=0
 var shelf=false
 var weather=false
+var guide=false
+var guide_resume=false
+var last_sign=-1000
+var sign_at=Vector2.ZERO
 var signed_stamp=""
+var signed_month=0
+var signed_block=""
+var block={}
+const PERMITS=["street","zone","hold","withdraw","wing","unhold"]
 var r:
 	get:return g.s.regions[k]
 var plots:
@@ -66,6 +84,7 @@ func open(region:String,id:String,from_map:bool,centre:bool):
 	active=true
 	ink=preload("res://scenes/regions/boundaries.gd").new()
 	m.district.add_child(ink)
+	m.district.survey_ground()
 	m.hud.visible=false
 	visible=true
 	clean=false
@@ -75,10 +94,14 @@ func open(region:String,id:String,from_map:bool,centre:bool):
 	pen="house"
 	shelf=false
 	weather=false
+	guide=false
+	guide_resume=false
+	last_sign=-1000
 	hits.clear()
 	history.clear()
 	plan.clear()
 	pointer=Vector2(-1,-1)
+	ground=""
 	hover=""
 	check_id=""
 	over=""
@@ -92,7 +115,9 @@ func open(region:String,id:String,from_map:bool,centre:bool):
 
 func close(resume:=true):
 	if not active:return
+	if guide:toggle_guide()
 	active=false
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	if is_instance_valid(ink):
 		ink.visible=false
 		ink.queue_free()
@@ -148,6 +173,7 @@ func refresh_preview():
 
 func reprice():
 	stamp.clear()
+	block.clear()
 	bid={}
 	page=0
 	if plan:
@@ -155,10 +181,12 @@ func reprice():
 		for action in ["street","zone","hold","withdraw"]:
 			var q=bid if action=="street" else g.quote(action,k,pen,{"lots":plan})
 			stamp[action]=q.get("stamp","")
+			block[action]=q.error
 	elif check_id and check_id in r.held:
 		for action in ["wing","unhold"]:
 			var q=g.quote(action,k,"",{"lots":[check_id]})
 			stamp[action]=q.get("stamp","")
+			block[action]=q.error
 			if action=="wing":bid=q
 	refresh_preview()
 
@@ -166,6 +194,10 @@ func changed():
 	if not active:return
 	var prior=stamp.duplicate()
 	reprice()
+	# Expire a held press even if another order restores the same terms
+	# before mouse-up. The engine still re-quotes every accepted permit.
+	if pressed in PERMITS and (signed_stamp!=stamp.get(pressed,"") or signed_block!=block.get(pressed,"")):
+		signed_month=0
 	if prior and prior!=stamp and (plan or check_id in r.held):
 		tell("地块、补给、授权或报价已变。请核对后再次确认。",true)
 	queue_redraw()
@@ -198,6 +230,8 @@ func stop_stroke():
 	draw_from=""
 	pressed=""
 	signed_stamp=""
+	signed_block=""
+	signed_month=0
 	queue_redraw()
 
 func clear_plan():
@@ -243,7 +277,7 @@ func tool(kind:String):
 
 func first(id:String):
 	if not id or not id in plots:return
-	if Parcels.status(r,id) in ["reserved","work","stalled","built"]:
+	if id not in plan and Parcels.status(r,id) in ["reserved","work","stalled","built"]:
 		if plan:
 			tell(Parcels.reason(r,id,"street"),true)
 			return
@@ -257,7 +291,10 @@ func first(id:String):
 func apply_id(id:String)->bool:
 	if not id or id in seen or not id in plots:return false
 	seen[id]=true
-	if Parcels.status(r,id) not in ["free","plan"]:
+	# A newly occupied plot can only be erased from a pre-existing draft.
+	# Its actual contract remains intact even if undo restores the draft.
+	var erase_stale=id in plan and draw_from!="add"
+	if not erase_stale and Parcels.status(r,id) not in ["free","plan"]:
 		skipped[id]=Parcels.reason(r,id,"street")
 		return false
 	if not draw_from:
@@ -315,6 +352,8 @@ func submit(action:String):
 			check_id=chosen.front()
 			reprice()
 			tell("国库已付 %d 镑。%s将在 %d 个月后交付。"%[q.cost,q.title,q.months])
+	last_sign=Time.get_ticks_msec()
+	sign_at=pointer
 	m.sound.action("seal")
 
 func control_at(point:Vector2)->String:
@@ -326,16 +365,61 @@ func control_at(point:Vector2)->String:
 func read_pointer(point:Vector2):
 	pointer=point
 	hover=control_at(point)
-	over="" if hover or clean or dragging or not borders else m.district.parcel_at(point,m.camera)
+	var in_scene=not (hover or guide or weather or clean or dragging or not borders) and Rect2(Vector2.ZERO,size).has_point(point)
+	over=m.district.parcel_at(point,m.camera) if in_scene else ""
+	ground=classify() if in_scene and not over and not painting and not plan else ""
+	var shape=Input.CURSOR_ARROW
+	if dragging:shape=Input.CURSOR_MOVE
+	elif hover and hover!="bar":shape=Input.CURSOR_POINTING_HAND
+	elif over:shape=Input.CURSOR_CROSS
+	Input.set_default_cursor_shape(shape)
+	queue_redraw()
+
+# A trip to the archive can interrupt a draft. Keep it in memory only, never
+# in view_data or a save envelope. A load, scene change or new game drops it.
+func visit_archive():
+	if plan:
+		m.survey_return={"region":k,"from_map":return_map,"plan":plan.duplicate(),"history":history.duplicate(true),
+			"pen":pen,"borders":borders}
+	close(false)
+	m.dispatch("save")
+
+func recall(draft):
+	return_map=draft.from_map
+	plan=draft.plan
+	history=draft.history
+	pen=draft.pen
+	borders=draft.borders
+	reprice()
+	tell("草案已保留在桌面，未写入存档。请核对当前报价。")
+
+func toggle_guide():
+	stop_stroke()
+	if guide:
+		guide=false
+		if guide_resume and not g.s.result:g.paused=false
+		guide_resume=false
+	else:
+		if clean:
+			clean=false
+			refresh_preview()
+		guide_resume=not g.paused
+		g.paused=true
+		guide=true
+	hover=""
+	over=""
+	hits.clear()
+	m.sound.action("paper")
 	queue_redraw()
 
 func act(id:String):
 	if not id or id=="bar":return
-	if id in ["zone","hold","unhold","withdraw","street","wing"]:
+	if id in PERMITS:
 		submit(id)
 		return
 	var arg=id.get_slice("/",1)
 	match id.get_slice("/",0):
+		"guide":toggle_guide()
 		"tool":tool(arg)
 		"ward":focus_ward(arg)
 		"orient":
@@ -352,6 +436,9 @@ func act(id:String):
 		"weather":
 			if k!="F" or not g.s.get("elm",{}):return
 			weather=not weather
+			if clean:
+				clean=false
+				refresh_preview()
 			detail=false
 			shelf=false
 		"pipes":
@@ -372,6 +459,7 @@ func act(id:String):
 		"borders":
 			borders=not borders
 			refresh_preview()
+			read_pointer(pointer)
 		"details":
 			detail=not detail
 			page=0
@@ -392,8 +480,25 @@ func act(id:String):
 	queue_redraw()
 
 func handle(event):
+	if guide:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F1,KEY_ESCAPE]:
+			toggle_guide()
+		elif event is InputEventMouseMotion:
+			read_pointer(event.position)
+		elif event is InputEventMouseButton:
+			read_pointer(event.position)
+			if event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:toggle_guide()
+			elif event.button_index==MOUSE_BUTTON_LEFT:
+				if event.pressed:pressed=hover
+				elif pressed=="guide" and hover==pressed:toggle_guide()
+				else:pressed=""
+				queue_redraw()
+		return
 	if event is InputEventKey:
 		if not event.pressed or event.echo:return
+		if event.keycode==KEY_F1:
+			toggle_guide()
+			return
 		if weather and event.keycode not in [KEY_SPACE,KEY_N,KEY_H,KEY_ESCAPE,KEY_B,KEY_M]:
 			return
 		if event.keycode==KEY_Z and (event.meta_pressed or event.ctrl_pressed):
@@ -402,6 +507,7 @@ func handle(event):
 		if event.keycode==KEY_F2:
 			clean=not clean
 			stop_stroke()
+			read_pointer(pointer)
 			refresh_preview()
 			return
 		if clean and event.keycode in [KEY_ESCAPE,KEY_B]:
@@ -421,12 +527,7 @@ func handle(event):
 			KEY_F3:
 				m.dispatch("skin/field" if m.hud.skin=="cabin" else "skin/cabin")
 				queue_redraw()
-			KEY_F5:
-				close(false)
-				m.dispatch("save")
-			KEY_F1:
-				close(false)
-				m.dispatch("leaf/2")
+			KEY_F5:visit_archive()
 			KEY_MINUS:m.zoom(1.18)
 			KEY_EQUAL:m.zoom(.84)
 		return
@@ -447,16 +548,27 @@ func handle(event):
 		return
 	if not event is InputEventMouseButton:return
 	read_pointer(event.position)
+	# The signed receipt replaces the tender keys. A second click on the
+	# disappearing key must not open whatever lies under it now.
+	if event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		var repeat=hover not in PERMITS and event.position.distance_to(sign_at)<8. and Time.get_ticks_msec()-last_sign<(650 if event.double_click else 340)
+		last_sign=-1000
+		if repeat:
+			stop_stroke()
+			return
 	if not event.pressed:
 		if dragging and event.button_index==pan_button:
 			stop_stroke()
+			read_pointer(event.position)
 			return
 		if event.button_index!=MOUSE_BUTTON_LEFT:return
 		var action=pressed if pressed==hover else ""
-		var invalid=action in ["street","zone","hold","withdraw","wing","unhold"] and signed_stamp!=stamp.get(action,"")
+		var invalid=action in PERMITS and (signed_month!=g.s.month or signed_stamp!=stamp.get(action,"") or signed_block!=block.get(action,""))
+		var refused=signed_block if action in PERMITS else ""
 		if painting and not hover and stroke_point.distance_to(event.position)>2.:stroke(event.position)
 		stop_stroke()
 		if invalid:tell("报价已更新。请核对后再次确认。",true)
+		elif refused:tell(refused,true)
 		elif action:act(action)
 		return
 	match event.button_index:
@@ -476,6 +588,8 @@ func handle(event):
 			if hover and event.button_index==MOUSE_BUTTON_LEFT:
 				pressed=hover
 				signed_stamp=stamp.get(hover,"")
+				signed_month=g.s.month
+				signed_block=block.get(hover,"")
 				return
 			if weather:return
 			if event.button_index==MOUSE_BUTTON_MIDDLE or event.shift_pressed or clean or not borders:
@@ -501,12 +615,15 @@ func handle(event):
 	queue_redraw()
 
 func restriction()->String:
+	return REGULATIONS[ground if ground else classify()][1]
+
+func classify()->String:
 	var landmark=m.Maps.pick(pointer,m.district,m.camera)
-	if landmark in ["train","station","road","ferry","bridge"]:return "公共交通走廊，不能划地。"
-	if landmark:
-		if k=="B" and landmark=="farm":return "穗谷保留耕地，不能占用。"
-		return "此处已有建筑或公共工程专址。"
-	return "超出地界。河道、陡坡、主路与保留地不可建。"
+	if landmark in ["train","station","road","ferry","bridge"]:return "road"
+	if landmark=="slope":return "slope"
+	if landmark=="farm" and k=="B":return "field"
+	if landmark:return "built"
+	return m.district.survey_ground().sample(m.district,pointer,m.camera)
 
 func _draw():
 	hits.clear()
@@ -517,7 +634,7 @@ func _draw():
 			var rr=r
 			for id in plots:
 				var state=Parcels.status(rr,id)
-				if id in plan:styles[id]="error" if id in bid.get("missing",[]) else "choice"
+				if id in plan:styles[id]="error" if state not in ["free","plan"] or id in bid.get("missing",[]) else "choice"
 				elif id==check_id:styles[id]="inspect"
 				elif id==over:styles[id]="hot"
 				elif state=="free":styles[id]="free" if Parcels.connected(plots[id],rr) else "future"

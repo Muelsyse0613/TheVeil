@@ -16,6 +16,7 @@ var muted=false
 var reflections=true
 var paper_labels=true
 var entries={}
+var survey_return={}
 var qa_mode=false
 var motion_art=true
 var selected_ledger=0
@@ -99,6 +100,7 @@ func save_pose() -> void:
 	if view:poses[view]={"x":pivot.x,"y":pivot.y,"z":pivot.z,"angle":angle,"span":span}
 
 func switch_scene(id: String, transition:=true,rebuild:=false):
+	survey_return={}
 	if survey.active:survey.close(false)
 	if id!="W":
 		if not id in game.s.regions:return
@@ -275,6 +277,9 @@ func on_month(report):
 	if not game.s.result:
 		var err=archive.save("auto",game,view_data(),options())
 		if err:hud.tell(err)
+		if current_page=="save":
+			refresh_slots()
+			hud.panel.queue_redraw()
 	if district:air(0.,true)
 	if game.s.result:
 		hud.visible=true
@@ -318,7 +323,7 @@ func view_data():
 	return {"area":view,"previous":previous,"selection":selection,"poses":poses,
 		"skipped":hud.skipped,"mail_stowed":hud.mail_stowed,"layer":atlas.layer}
 
-func slot_list():
+func refresh_slots():
 	entries.clear()
 	for slot in ["manual","auto"]:
 		var record=archive.slot_info(slot)
@@ -327,6 +332,9 @@ func slot_list():
 		else:
 			var obj=record.data.state
 			entries[slot]={"error":"","warning":record.get("warning",""),"msg":game.date(obj.month).short+" %02d 日   ·   天幕 %d"%[obj.day,obj.seed]}
+
+func slot_list():
+	refresh_slots()
 	hud.show_page("save")
 
 func save_here(confirmed:=false):
@@ -513,7 +521,13 @@ func dispatch(action: String):
 				sound.action("paper")
 				hud.show_page("help",arg)
 		"close":
-			if current_page=="help" and handbook_return:
+			if current_page=="save" and survey_return and survey_return.region==view and not game.s.result:
+				var draft=survey_return
+				survey_return={}
+				enter_survey(view,"",false)
+				if survey.active:survey.recall(draft)
+			elif current_page in ["overwrite","restore"] and survey_return:slot_list()
+			elif current_page=="help" and handbook_return:
 				hud.show_page(handbook_return.page,handbook_return.detail)
 				hud.panel.scroll=handbook_return.scroll
 				handbook_return={}
@@ -965,6 +979,7 @@ func leave():
 	get_tree().quit()
 
 func enter_survey(k:String,id:="",centre:=true):
+	survey_return={}
 	if game.s.result or k not in game.s.regions or not game.s.regions[k].city:return
 	if not game.c.parcels.get(k,{}):
 		hud.tell("尚无地方测绘记录。")

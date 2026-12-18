@@ -30,6 +30,11 @@ var lots={}
 var preview={}
 var land=preload("res://scenes/regions/land03.gd").new()
 var quarters
+var ground_index
+
+func survey_ground():
+	if not ground_index:ground_index=preload("res://scenes/regions/ground_index.gd").new(self)
+	return ground_index
 
 func _load_meshes(scene: PackedScene) -> void:
 	var source = scene.instantiate()

@@ -61,19 +61,26 @@ func run() -> void:
 		expect(not district.has_node("TownQuarters/qm_soil"),city+" survey does not disturb grass")
 		expect(not district.has_node("TownQuarters/qm_curb"),city+" reservation has no paving")
 		lots[a].state="work"
+		var mirror := (int(a.substr(1))%2)==1
+		var side := "b" if mirror else ""
 		for i in 3:
 			lots[a].ratio = i/3.
 			district.refresh(public_state(lots))
-			expect(district.has_node("TownQuarters/qm_site_%d"%i),city+" progress "+str(i))
+			expect(district.has_node("TownQuarters/qm_site_%d"%i+side),city+" progress "+str(i))
 			expect(q.bounds(a).has_volume(),city+" construction picking")
 			expect(district.has_node("TownQuarters/qm_soil"),city+" work tracks at stage "+str(i))
 			expect(not district.has_node("TownQuarters/qm_curb"),city+" pavement too early at stage "+str(i))
 			expect(district.atmosphere.active_groups.size()==lights+1,city+" site lamps")
 			expect(district.traffic.crowds.size()==crowds+1,city+" builders")
+		lots[b]={"state":"work","kind":"house","ratio":.72}
+		district.refresh(public_state(lots))
+		expect(q._physical[a][0]!=q._physical[b][0],city+" adjacent work types differ")
+		expect(q._physical[a][1]!=q._physical[b][1],city+" gate and supply variation")
+		lots.erase(b)
 		lots[a].state="stalled"
 		district.refresh(public_state(lots))
-		expect(district.has_node("TownQuarters/qm_stalled"),city+" stalled overlay")
-		expect(district.has_node("TownQuarters/qm_site_2"),city+" stall retains frame")
+		expect(district.has_node("TownQuarters/qm_stalled"+("_b" if mirror else "")),city+" stalled overlay")
+		expect(district.has_node("TownQuarters/qm_site_2"+side),city+" stall retains frame")
 		expect(district.atmosphere.active_groups.size()==lights,city+" idle lamps removed")
 		expect(district.traffic.crowds.size()==crowds,city+" idle site empty")
 		expect(district.traffic.folk.size()==walkers,city+" no orphan walker data")

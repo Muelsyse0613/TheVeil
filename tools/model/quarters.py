@@ -23,8 +23,10 @@ def library():
         models.extend(build(style) for style in range(6 if build is house else 4))
     models.extend([wing(),kerb(),yard_ground(),flywheel()])
     models.extend(alley(i) for i in range(4))
-    models.extend(stage(i) for i in range(3))
-    models.extend([activity(False),activity(True),marker(False),marker(True)])
+    for second in (False,True):
+        models.extend(stage(i,second) for i in range(3))
+        models.extend([activity(False,second),activity(True,second)])
+    models.extend([marker(False),marker(True)])
     return models
 
 

@@ -40,22 +40,36 @@ def _spoil(m,x,z,width,depth,height,seed):
                   tint('695846',rng.uniform(.77,1.61)),ROCK,5,.027)
 
 
-def _stocks(m):
-    rng=random.Random(21294)
+def _stocks(m,second):
+    rng=random.Random(91835 if second else 21294)
     for j in range(4):
-        for i in range(4-j//2):
+        for i in range(4-j//2-int(second and j==3)):
             m.box(-.421+i*.22+.078*(j%2),.069+.122*j,1.134,.212,.115,.357,
                   tint('955037',rng.uniform(.729,1.33)),MASONRY)
         for i in range(3):
+            if second and j==3 and i==2:continue
             m.box(-1.423+rng.uniform(-.046,.046),.087+.094*j,1.034+.121*i,
-                  1.346,.085,.11,tint(LARCH,rng.uniform(.78,1.31)),TIMBER)
+                  1.346-.18*int(second and j>1),.085,.11,tint(ASH if second else LARCH,rng.uniform(.78,1.19)),TIMBER)
     for s in EDGES:
         m.box(-1.411+.561*s,.021,1.164,.074,.039,.433,OAK,TIMBER)
-    cask(m,1.873,.015,1.13)
-    crate(m,1.421,.017,1.141,.401,.371,.35,-.137)
+    if second:
+        # A low mortar tub, spare bricks and two iron dogs keeping the ash
+        # boards off the damp ground. Keep the contractor's path clear.
+        m.cyl(1.827,.016,1.081,.224,.314,'6a5641',TIMBER,12,.31)
+        m.cyl(1.827,.309,1.081,.312,.029,FERRO,IRONWORK,12)
+        m.cyl(1.827,.333,1.081,.272,.013,'c2b8a1',GRAVEL,12)
+        m.beam((1.763,.339,1.131),(1.593,.757,1.194),.027,LARCH,TIMBER)
+        for x in [-1.881,-.956]:
+            m.box(x,.418,1.103,.039,.026,.262,FERRO,IRONWORK)
+        for j in range(3):
+            for i in range(2):
+                m.box(1.244+i*.171,.073+j*.114,1.137,.163,.107,.288,tint(RUSSET,.85+.1*j),MASONRY)
+    else:
+        cask(m,1.873,.015,1.13)
+        crate(m,1.421,.017,1.141,.401,.371,.35,-.137)
 
 
-def _trench(m,w,d):
+def _trench(m,w,d,second):
     """Deep-looking cut above the unmodified terrain, retained with timber."""
     with m.at(z=-.453):
         m.box(0,.024,0,w+.319,.079,d+.312,'524232',SOIL,.59,False)
@@ -74,11 +88,11 @@ def _trench(m,w,d):
                         for j in range(5):
                             m.box(-1.671+.396*j,.163,b-.208,.366,.109,.239,
                                   tint(ASPHALT,.91+.12*(j%3)),STONE)
-        for j in range(3):
+        for j in range(4 if second else 3):
             m.box(.777+j*.114,.293,d/2-.189,.109,.074,1.056,LARCH,TIMBER)
-        _spoil(m,-.931,.073,.701,.427,.422,117)
-        _spoil(m,1.531,-.351,.407,.451,.327,661)
-        _spoil(m,-1.521,-1.304,.593,.231,.316,778)
+        _spoil(m,-.931,.073,.701,.427,.414 if second else .422,97 if second else 117)
+        _spoil(m,1.531,-.351,.407,.451,.252 if second else .327,55 if second else 661)
+        _spoil(m,-1.521,-1.304,.593,.231,.316,142 if second else 778)
         # Two shovel shafts and blades left against the dump.
         for j in EDGES:
             p=(-.834+j*.161,.183,.37)
@@ -88,7 +102,7 @@ def _trench(m,w,d):
             m.box(*p,.13,.201,.037,FERRO,IRONWORK)
 
 
-def _brickwork(m,w,d,roof):
+def _brickwork(m,w,d,roof,second):
     with m.at(z=-.537):
         m.box(0,.091,0,w+.293,.218,d+.322,'706454',STONE,.67,False)
         m.box(0,.224,0,w,.049,d,'736457',GRAVEL,bottom=False)
@@ -102,7 +116,7 @@ def _brickwork(m,w,d,roof):
         for j in range(6):
             x=w*(j/5-.5)
             for q in EDGES:
-                high=hgt-.123*((j+q)%3)
+                high=hgt-.123*((j+q+int(second))%3)
                 m.box(x,high*.5+.127,q*d/2,.218,high,.232,'8e4933',MASONRY)
                 m.box(x,.519*high+.206,q*d/2,.084,high+.189,.096,LARCH,TIMBER)
                 if j==5:continue
@@ -131,24 +145,39 @@ def _brickwork(m,w,d,roof):
         ladder(m,(.681,.022,1.958),(.681,1.411,1.534))
 
 
-def stage(i):
-    m=Parcel('site_%d'%i)
-    if i==0:_trench(m,4.041,1.981)
-    else:
-        _brickwork(m,4.043,1.878,i==2)
-        crane(m,2.404,0,-.337,-.219,1.432,3.183 if i==1 else 3.978)
-    _stocks(m)
+def _opposite(m,suffix):
+    # Alternate street works keep the gate facing the same approach. Bake the
+    # reflection before export so winding, brass lamps and dirt all agree.
+    assert not m.gear and not m.panes
+    for i in range(0,len(m.p),3):
+        m.p[i]=-m.p[i]
+        m.n[i]=-m.n[i]
+    for i in range(0,len(m.idx),3):
+        m.idx[i+1],m.idx[i+2]=m.idx[i+2],m.idx[i+1]
+    for item in m.lamps+m.smoke:item[0]=-item[0]
+    m.name+=suffix
     return m
 
 
-def activity(stalled):
+def stage(i,second=False):
+    m=Parcel('site_%d'%i)
+    if i==0:_trench(m,4.041,1.981,second)
+    else:
+        _brickwork(m,4.043,1.878,i==2,second)
+        if second:crane(m,2.414,0,-.702,-.333,1.573,2.84 if i==1 else 4.142)
+        else:crane(m,2.404,0,-.337,-.219,1.432,3.183 if i==1 else 3.978)
+    _stocks(m,second)
+    return _opposite(m,'b') if second else m
+
+
+def activity(stalled,second=False):
     """Canvas over brick stacks and a chained gate when the job is idle."""
     m=Parcel('stalled' if stalled else 'active')
     if not stalled:
         with m.at(-2.286,0,.678):
             m.box(0,.693,0,.076,1.421,.076,OAK,TIMBER)
             utility(m,0,1.253,.039,size=.749)
-        return m
+        return _opposite(m,'_b') if second else m
     for s in EDGES:
         x=.971+s*.314
         m.box(x,.389,1.39,.051,.792,.063,LARCH,TIMBER)
@@ -174,4 +203,4 @@ def activity(stalled):
             def q(u,v):return u,1.441-v-u*.251,.049+.077*sin(u*7.)
             for s in EDGES:
                 m.face([q(x0,0),q(x1,0),q(x1,.315),q(x0,.315)],CHERRY if j!=1 else PALE,PLAIN,(0,0,s))
-    return m
+    return _opposite(m,'_b') if second else m

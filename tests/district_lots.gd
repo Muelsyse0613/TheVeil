@@ -34,8 +34,9 @@ static func verify(zone,camera,base,check)->int:
 			var occupied=stage=="work" or stage=="stalled"
 			check.call(not model.is_empty(),"attached "+stage+id)
 			if model:
-				check.call(model[0]==("qm_site_1" if occupied else "qm_reserve" if stage=="reserved" else "qm_plan"),"correct construction "+stage+id)
-				check.call(not occupied or model[1]==("qm_stalled" if stage=="stalled" else "qm_active"),"working status "+stage+id)
+				var alternate=int(id.substr(1))%2==1
+				check.call(model[0]==(("qm_site_1b" if alternate else "qm_site_1") if occupied else "qm_reserve" if stage=="reserved" else "qm_plan"),"correct construction "+stage+id)
+				check.call(not occupied or model[1]==("qm_stalled" if stage=="stalled" else "qm_active")+("_b" if alternate else ""),"working status "+stage+id)
 			check.call((id in zone.land._cleared)==occupied,"clearing "+id)
 	for use in KINDS:
 		public.lots={}

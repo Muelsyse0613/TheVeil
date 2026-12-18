@@ -32,7 +32,8 @@ static func paint(u):
 				if slot=="manual" and a.error not in [m.Archive.OLD,m.Archive.BLOCKED]:u.btn("store","保存当前进度",true)
 				if not a.error:u.btn("load/"+slot,"读取"+("手动档" if slot=="manual" else "月初档"))
 				u.rule()
-			u.para("每次进入新月份时自动保存，读档后保持暂停。终局保留最后一个月初。",15,u.SUBTLE)
+			if m.survey_return:u.para("存档不含未签草案。按 Esc 合上存档室可继续划地。",15,u.BURNT)
+			else:u.para("每次进入新月份时自动保存，读档后保持暂停。终局保留最后一个月初。",15,u.SUBTLE)
 			u.btn("menu","返回调度台")
 		"overwrite":
 			u.heading="覆盖手动存档"

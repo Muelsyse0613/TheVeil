@@ -138,7 +138,9 @@ func refresh(lots: Dictionary, preview: Dictionary={}) -> void:
 		elif state in ["work","stalled"]:
 			var ratio: float = lot.get("ratio",0.)
 			var stage := 0 if ratio<.3 else (1 if ratio<.65 else 2)
-			solid[id] = ["qm_site_%d"%stage,"qm_stalled" if state=="stalled" else "qm_active",false]
+			var opposite := (int(id.substr(1))%2)==1
+			var gate := "qm_stalled" if state=="stalled" else "qm_active"
+			solid[id] = ["qm_site_%d"%stage+("b" if opposite else ""),gate+("_b" if opposite else ""),false]
 		elif state in ["plan","reserved"]:
 			solid[id] = ["qm_reserve" if state=="reserved" else "qm_plan","",false]
 	for id in preview:
@@ -199,6 +201,7 @@ func _rebuild(ghost: bool) -> void:
 	var smoke := []
 	var walks := []
 	var shafts := []
+	var active_sites := []
 	var streets := {}
 	var ids = source.keys()
 	ids.sort()
@@ -232,7 +235,9 @@ func _rebuild(ghost: bool) -> void:
 		elif plots[id].road:_apron(pose,id,item[2])
 		if not ghost:
 			_bounds[id] = pose * zone.meshes[item[0]].get_aabb()
-			if item[1]!="qm_stalled":_walk(walks,line[0],line[1])
+			if not item[1].begins_with("qm_stalled"):_walk(walks,line[0],line[1])
+			if item[1] in ["qm_active","qm_active_b"]:
+				active_sites.append([id,pose,int(item[0].trim_prefix("qm_site_").left(1)),item[1]=="qm_active_b"])
 	for link in _links:
 		var a: String = link[0]
 		var b: String = link[1]
@@ -254,6 +259,10 @@ func _rebuild(ghost: bool) -> void:
 		root.add_child(ground)
 	_surface = null
 	if not ghost:
+		if active_sites and zone.traffic:
+			var team=load("res://scenes/regions/quarter_crew.gd").new()
+			root.add_child(team)
+			team.setup(zone,active_sites)
 		_install_shafts(root,shafts)
 		_effects(root,lamps,smoke,walks)
 

@@ -2,6 +2,7 @@ extends RefCounted
 ## Brass index marks stay at the edges of the view. All working lines are
 ## projected each time the camera moves; there are no labels above roofs.
 const Plates=preload("res://ui/survey_plates.gd")
+const Manual=preload("res://ui/survey_guide.gd")
 const Weather=preload("res://ui/observatory.gd")
 const H=preload("res://ui/hall.gd")
 const Parcels=preload("res://sim/parcels.gd")
@@ -28,6 +29,7 @@ static func draw(u):
 	if u.k=="F" and u.g.s.get("elm",{}):
 		Weather.strip(u)
 		if u.weather:Weather.draw(u)
+	if u.guide:Manual.draw(u)
 
 static func link(u,r,id,text,hot=false,fs=16,tone=IVORY):
 	var on=u.hit(r,id)
@@ -158,7 +160,8 @@ static func desk(u):
 		for p in [bar.position.x+12,bar.end.x-12]:u.diamond(Vector2(p,bar.get_center().y),2.75,COPPER)
 		u.sunk(bar.grow_individual(-22,0,-22,0),u.message,16,RUST if u.urgent else PAPER,u.SANS)
 	elif not u.detail and not u.shelf:
-		u.sunk(Rect2(mid-430,y-42,860,36),"拖动划地      Shift + 拖动平移      Q / E 旋转      右键撤回      G 地界",14,ASH,u.SANS)
+		u.sunk(Rect2(mid-493,y-42,856,36),"拖动划地      Shift + 拖动平移      Q / E 旋转      右键撤回      G 地界",14,ASH,u.SANS)
+		link(u,Rect2(mid+310,y-42,139,34),"guide","F1  营建手册",false,14,PAPER)
 
 static func describe(u,box):
 	var x=box.position.x
@@ -234,6 +237,11 @@ static func describe(u,box):
 			if tag=="plan":
 				var bank=u.m.hud.report.enterprises.get(u.k,{})
 				note=bank.get("skipped",{}).get(id,"接管中，等待你投资或恢复地方建设。" if u.r.civic.mode=="take" else "地方按划定顺序承接。")
+	elif u.ground and u.borders:
+		title=u.g.region_name(u.k)+"   ·   "+u.REGULATIONS[u.ground][0]
+		top="不可建"
+		text=u.REGULATIONS[u.ground][1]
+		note="沿街选有界线的地块，或从临路地向外连片划地。"
 	else:
 		var staff=People.staff(u.g.c,u.r)
 		title=u.g.region_name(u.k)+"   ·   "+("选择用地" if u.borders else "实景")
