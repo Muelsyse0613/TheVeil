@@ -1,4 +1,4 @@
-《天幕》0.3.0 · 6ed8755 · Godot 4.8.0 · Apple M4
+《天幕》0.3.0 · 16f4e70 · Godot 4.8.0 · Apple M4
 目录名已简化。每节为程序输出、检测标记或按采样数据排列的统计。
 
 —— 扩展回归 ——
@@ -39,7 +39,7 @@ relief
 elm
   ELM district checks=2939 errors=0
 acoustics
-  ACOUSTICS mix checks=383 errors=0
+  ACOUSTICS mix checks=492 errors=0
 frontier
   FRONTIER districts=7 checks=4372 errors=0
 annex
@@ -117,9 +117,9 @@ display-1440x900
 display-1280x800
   DISPLAY checks=114 errors=0
 lenses-1440x900
-  LENSES poses=4608 names=744 charts=120 checks=68068 errors=0
+  LENSES poses=4608 names=745 charts=120 checks=68112 errors=0
 lenses-1280x800
-  LENSES poses=4608 names=745 charts=120 checks=68108 errors=0
+  LENSES poses=4608 names=745 charts=120 checks=68112 errors=0
 sound_ui-1440x900
   SOUND_UI inputs=64 checks=63 errors=0
 sound_ui-1280x800
@@ -198,15 +198,15 @@ Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
 QUARTER_CREW checks=3487 failures=0
 
 —— 录像检测 ——
-[test]/.work/south/film/play-5ry0geic
+[test]/.work/south/film/play-ikbsvcn0
 Recording parcels
-FILM frames=2254 orders=37 checks=42 errors=0
+FILM frames=2254 orders=37 checks=44 errors=0
 Decoded 2254 frame fingerprints, checked 8 moving shots
-Input -42.4 LUFS, true peak -16.1 dB. Gain +14.0 dB
-[test]/.work/south/film/play-5ry0geic/parcels/parcels.mp4   2254 frames   -28.5 LUFS   -2.0 dBTP
+Input -42.3 LUFS, true peak -16.1 dB. Gain +14.0 dB
+[test]/.work/south/film/play-ikbsvcn0/parcels/parcels.mp4   2254 frames   -28.4 LUFS   -2.0 dBTP
 
 —— 只读磁盘映像 ——
-Disk check [test]/.work/south/delivery/disc03-s05zftoe
+Disk check [test]/.work/south/delivery/disc03-rg8frhjh
 extract
 image
 image-check
@@ -218,7 +218,7 @@ executable
 1-deployment
   DEPLOYMENT orders=56 frames=37 checks=503 errors=0
 2-acoustics
-  ACOUSTICS mix checks=383 errors=0
+  ACOUSTICS mix checks=492 errors=0
 white-elm
   Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
   entered WhiteElm
@@ -226,11 +226,11 @@ elm-winter
   Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
   entered WinterLab48
 detach
-PASS [test]/.work/macos-verified/天幕-南岸复兴-macOS.dmg
-GUIDE [test]/.work/macos-verified/从白榆湾开始.html
+PASS [test]/.work/macos-sfx/天幕-南岸复兴-macOS.dmg
+GUIDE [test]/.work/macos-sfx/从白榆湾开始.html
 
 —— 最终映像三次直接启动 ——
-LOGS [test]/.work/native03-aqgp3ijz
+LOGS [test]/.work/native03-ogjgh5ac
 mount
 verify
 white-elm
@@ -246,7 +246,7 @@ NATIVE launches 3 / 3
 detach
 
 —— Mac ZIP ——
-Logs and images in [project]/.work/south/delivery/mac-qdaly7gj
+Logs and images in [project]/.work/south/delivery/mac-r9va7rht
 extract
 signature
 universal
@@ -255,12 +255,12 @@ executable
 1-deployment
   DEPLOYMENT orders=56 frames=37 checks=503 errors=0
 2-acoustics
-  ACOUSTICS mix checks=383 errors=0
+  ACOUSTICS mix checks=492 errors=0
 3-deployment
   DEPLOYMENT orders=56 frames=37 checks=503 errors=0
 4-deployment
   DEPLOYMENT orders=56 frames=37 checks=503 errors=0
-PASS 7 files. [project]/builds/0.3/天幕-南岸复兴-macOS.zip
+PASS 7 files. [project]/.work/dispatch03-sfx/天幕-南岸复兴-macOS.zip
 
 —— 实录分镜 ——
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -274,6 +274,7 @@ REEL 10.87 trial month=13 scene=F page=
 REEL 18.97 foundation month=13 scene=F page=
 REEL 27.37 raising month=14 scene=F page=
 REEL 39.9 delivery month=15 scene=F page=
+SITES earth=10 brick=13 frame=14
 REEL 42.3 roofline month=15 scene=F page=
 REEL 48.63 wet stone month=17 scene=F page=
 REEL 52.8 hope month=17 scene=F page=ledger
@@ -281,14 +282,35 @@ REEL 56.47 pilot month=9 scene=F page=
 REEL 63.3 waterworks month=11 scene=F page=
 REEL 67.97 lanterns month=11 scene=F page=
 REEL 72.37 end month=11 scene=F page=
-FILM frames=2254 orders=37 checks=42 errors=0
+FILM frames=2254 orders=37 checks=44 errors=0
 --------------------------------------------------------------------------------
-Done recording movie at path: [test]/.work/south/film/play-5ry0geic/parcels/timeline.avi
+Done recording movie at path: [test]/.work/south/film/play-ikbsvcn0/parcels/timeline.avi
 2254 frames at 30 FPS (movie length: 00:01:15:04), recorded in 00:01:17 (97% of real-time speed).
 CPU render time: 0.50 seconds (average: 0.22 ms/frame)
-GPU render time: 30.32 seconds (average: 13.45 ms/frame)
-Encoding time: 24.58 seconds (average: 10.90 ms/frame)
+GPU render time: 29.67 seconds (average: 13.16 ms/frame)
+Encoding time: 24.98 seconds (average: 11.08 ms/frame)
 --------------------------------------------------------------------------------
+
+—— 加入施工声前后的画面核对 ——
+Matching downsampled frame hashes 2254/2254. Exact PNG 11/11. Identical chapter timing 9/9.
+
+—— 施工动作声音重建 ——
+worksite/hammer_1  0.475s   peak  -4.8   rms -28.1   active -19.8
+worksite/hammer_2  0.445s   peak  -4.8   rms -30.1   active -22.0
+worksite/hammer_3  0.468s   peak  -4.8   rms -29.5   active -21.1
+worksite/ram_1  0.486s   peak  -4.8   rms -25.5   active -17.0
+worksite/ram_2  0.486s   peak  -4.8   rms -26.9   active -18.4
+worksite/ram_3  0.567s   peak  -7.1   rms -25.4   active -16.1
+worksite/spade_1  2.165s   peak  -4.8   rms -36.1   active -22.5
+worksite/spade_2  2.032s   peak  -4.8   rms -29.7   active -16.4
+worksite/spade_3  2.139s   peak  -4.8   rms -32.6   active -19.2
+worksite/trowel_1  1.027s   peak  -5.6   rms -27.0   active -18.8
+worksite/trowel_2  1.026s   peak  -4.8   rms -29.0   active -21.3
+worksite/trowel_3  1.121s   peak  -4.8   rms -30.6   active -21.7
+worksite/saw_1  1.295s   peak  -7.5   rms -26.6   active -18.1
+worksite/saw_2  1.291s   peak  -6.8   rms -27.0   active -18.2
+worksite/saw_3  1.308s   peak  -7.6   rms -26.6   active -18.2
+REBUILD sources 34 files 15 matched PCM
 
 —— 首次试装的音频异常 · 此轮未发布 ——
 sandbox_extension_issue_file_to_process failed for [temporary]/mounted/天幕.app: 1 (Operation not permitted)
@@ -298,25 +320,25 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 Metal 4.0 - Forward Mobile - Using Device #0: Apple - Apple M4 (Apple9)
 
 —— 1440x900 Metal · VSync 1 · 240 rendered frames per row ——
-old1 bank   fps 60.004 ms p50 16.667 p95 16.821 peak 24.051 calls 283 prim 577942
-old1 ice    fps 59.749 ms p50 16.689 p95 17.853 peak 24.575 calls 461 prim 666112
-old1 lamps  fps 60.004 ms p50 16.702 p95 17.753 peak 24.937 calls 244 prim 383832
-new1 bank   fps 59.982 ms p50 16.684 p95 17.760 peak 19.445 calls 238 prim 598718
-new1 built  fps 60.009 ms p50 16.664 p95 18.038 peak 20.217 calls 348 prim 715777
-new1 ice    fps 60.016 ms p50 16.727 p95 18.060 peak 18.503 calls 334 prim 645087
-new1 lamps  fps 59.985 ms p50 16.697 p95 18.058 peak 23.407 calls 192 prim 518025
-new1 works  fps 60.004 ms p50 16.730 p95 18.033 peak 19.546 calls 327 prim 1200084
-new2 bank   fps 60.016 ms p50 16.677 p95 17.525 peak 19.523 calls 238 prim 598718
-new2 built  fps 59.994 ms p50 16.679 p95 17.879 peak 19.391 calls 348 prim 715777
-new2 ice    fps 59.998 ms p50 16.711 p95 17.939 peak 18.596 calls 335 prim 647485
-new2 lamps  fps 59.981 ms p50 16.656 p95 18.143 peak 22.459 calls 192 prim 518025
-new2 works  fps 59.986 ms p50 16.692 p95 17.992 peak 19.761 calls 327 prim 1200084
-old2 bank   fps 60.004 ms p50 16.661 p95 17.710 peak 18.580 calls 283 prim 577942
-old2 ice    fps 60.005 ms p50 16.691 p95 18.206 peak 18.745 calls 461 prim 666112
-old2 lamps  fps 59.998 ms p50 16.662 p95 17.861 peak 20.450 calls 244 prim 383832
+old1 bank   fps 59.999 ms p50 16.672 p95 17.861 peak 19.045 calls 283 prim 577942
+old1 ice    fps 60.020 ms p50 16.704 p95 18.325 peak 20.516 calls 461 prim 666112
+old1 lamps  fps 59.769 ms p50 16.665 p95 18.467 peak 34.217 calls 244 prim 383832
+new1 bank   fps 59.992 ms p50 16.689 p95 17.896 peak 19.900 calls 238 prim 598718
+new1 built  fps 60.002 ms p50 16.693 p95 17.754 peak 21.086 calls 348 prim 715777
+new1 ice    fps 60.008 ms p50 16.662 p95 18.318 peak 20.810 calls 334 prim 645087
+new1 lamps  fps 60.001 ms p50 16.695 p95 18.422 peak 20.265 calls 192 prim 518025
+new1 works  fps 60.006 ms p50 16.673 p95 17.929 peak 20.484 calls 327 prim 1200084
+new2 bank   fps 59.999 ms p50 16.685 p95 17.921 peak 20.404 calls 238 prim 598718
+new2 built  fps 60.000 ms p50 16.679 p95 17.944 peak 21.448 calls 348 prim 715777
+new2 ice    fps 60.019 ms p50 16.681 p95 18.239 peak 19.169 calls 334 prim 645087
+new2 lamps  fps 59.985 ms p50 16.726 p95 18.333 peak 22.823 calls 192 prim 518025
+new2 works  fps 60.007 ms p50 16.677 p95 17.966 peak 20.872 calls 327 prim 1200084
+old2 bank   fps 59.984 ms p50 16.684 p95 18.005 peak 20.253 calls 283 prim 577942
+old2 ice    fps 60.002 ms p50 16.678 p95 18.098 peak 19.904 calls 461 prim 666112
+old2 lamps  fps 59.731 ms p50 16.678 p95 18.339 peak 33.125 calls 244 prim 383832
 
 —— 本地离线图册 · 状态、检查数、有效视口、文档高度 ——
-final-test-1280-800 PASS-120-1280x657-657
-final-test-1440-900 PASS-120-1440x757-757
-final-test-1920-1080 PASS-120-1920x937-937
-final-test-500-900 PASS-120-500x757-964
+fullaudio-test-1280-800 PASS-120-1280x657-657
+fullaudio-test-1440-900 PASS-120-1440x757-757
+fullaudio-test-1920-1080 PASS-120-1920x937-937
+fullaudio-test-500-900 PASS-120-500x757-964

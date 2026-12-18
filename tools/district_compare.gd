@@ -31,7 +31,7 @@ func run():
 		await shot(["F","dusk",10,"dusk",Vector3(-26.43,2.22,-5.36),9.,-.34],true)
 		await shot(["F","summer",7,"day",Vector3(-20.5,1.6,-5.2),21.,.29])
 		print("DONE detail errors=",failures)
-		quit(int(failures>0))
+		await finish()
 		return
 	for spec in [
 		["A","lamps",7,"day",Vector3(0.,1.5,-3.),33.,.36],
@@ -42,6 +42,16 @@ func run():
 		await shot(["F","built",7,"day",Vector3(-20.5,1.6,-5.2),21.,.29],true)
 		await shot(["F","works",7,"day",Vector3(-20.5,1.6,-5.2),21.,.29],true)
 	print("DONE comparison errors=",failures)
+	await finish()
+
+func finish():
+	# The final sample may still be playing a streamed sound. Let the
+	# mix thread consume its stop queue outside the measured frame window.
+	m.set_process(false)
+	m.sound.stop_all()
+	await create_timer(.34).timeout
+	m.queue_free()
+	await frames(4)
 	quit(int(failures>0))
 
 func shot(spec,busy:=false):
