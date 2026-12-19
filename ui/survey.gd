@@ -5,6 +5,7 @@ const Parcels=preload("res://sim/parcels.gd")
 const People=preload("res://sim/people.gd")
 const H=preload("res://ui/hall.gd")
 const Paint=preload("res://ui/survey_desk.gd")
+const Glass=preload("res://ui/glass.gdshader")
 const NAMES={"house":"住宅","market":"商栈","store":"货仓","workshop":"轻工坊","wing":"分仓"}
 const TOOLS=["house","market","store","workshop"]
 const AREAS=["west","east","river"]
@@ -59,6 +60,9 @@ var signed_stamp=""
 var signed_month=0
 var signed_block=""
 var block={}
+## Rectangles shared by the smoked glass behind and the desk drawn on top.
+var layout={}
+var glass:ColorRect
 const PERMITS=["street","zone","hold","withdraw","wing","unhold"]
 var r:
 	get:return g.s.regions[k]
@@ -73,6 +77,39 @@ func setup(main):
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	resized.connect(moved)
+	glass=ColorRect.new()
+	glass.show_behind_parent=true
+	glass.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	glass.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade=ShaderMaterial.new()
+	shade.shader=Glass
+	glass.material=shade
+	glass.visible=false
+	add_child(glass)
+
+## Lay out before drawing so the glass and the type share one frame.
+func _process(_delta):
+	if not glass:return
+	var shown=visible and active and not clean
+	layout=Paint.layout(self) if shown else {}
+	glass.visible=shown
+	if shown:glass_sync()
+
+func glass_sync():
+	if not glass or not layout:return
+	var rects=[]
+	var depth=[]
+	for pane in layout.panes.slice(0,8):
+		var b:Rect2=pane[0]
+		rects.append(Vector4(b.position.x,b.position.y,b.end.x,b.end.y))
+		depth.append(pane[1])
+	var count=rects.size()
+	while rects.size()<8:
+		rects.append(Vector4.ZERO)
+		depth.append(0.)
+	glass.material.set_shader_parameter("rects",rects)
+	glass.material.set_shader_parameter("shade",PackedFloat32Array(depth))
+	glass.material.set_shader_parameter("count",count)
 
 func open(region:String,id:String,from_map:bool,centre:bool):
 	k=region
@@ -430,6 +467,8 @@ func act(id:String):
 			var code=id.get_slice("/",0)
 			if r.civic["mode" if code=="govern" else "kind"]==arg:return
 			var err=g.order(code,k,arg)
+			# Choosing a regime closes the shelf it was picked from.
+			if code=="govern":shelf=false
 			if err:tell(err,true)
 			elif code=="govern":tell({"auto":"地方自行选址。你仍可保留或释放公地。","take":"接管后，地方暂停新单，已签工程照常。","guide":"指导可划用途，也可逐笔投资。"}[arg])
 			else:tell(g.c.towns.kinds[arg].focus)

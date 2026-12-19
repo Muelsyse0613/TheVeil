@@ -6,6 +6,7 @@ func sign_order(code):
 	await b("send",true)
 
 func tap(id):
+	if id.get_slice("/",0) in ["govern","focus"] and not main.survey.shelf:await tap("schedule")
 	for item in main.survey.hits:
 		if item.id==id:
 			await press(item.rect.get_center())

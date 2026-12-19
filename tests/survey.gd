@@ -4,6 +4,8 @@ var s
 var g
 
 func tap(id):
+	# Regime and focus live on the town shelf behind the regime tag.
+	if id.get_slice("/",0) in ["govern","focus"] and not s.shelf:await tap("schedule")
 	for item in s.hits:
 		if item.id==id:
 			await press(item.rect.get_center())
